@@ -1,0 +1,1245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interior Design Judgment Round — Complete Room Design</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Libre+Caslon+Display:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f7f5ee;
+      --card-bg: #ffffff;
+      --ink: #24271e;
+      --muted: #787b6e;
+      --line: #dfdfd3;
+      --accent: #eb542e;
+      --subtle: #e8ecd9;
+      --font-display: 'Libre Caslon Display', Georgia, serif;
+      --font-body: 'DM Sans', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #111116; font-family: var(--font-body); }
+
+    .deck-viewport { position: fixed; inset: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #0c0d10; }
+    .deck-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: var(--paper); overflow: hidden; }
+
+    .slide {
+      position: absolute; inset: 0; width: 1920px; height: 1080px; padding: 100px 130px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.4s ease;
+      background: var(--paper); color: var(--ink);
+    }
+    .slide.active { opacity: 1; visibility: visible; pointer-events: auto; z-index: 2; }
+
+    .eyebrow { font-size: 18px; text-transform: uppercase; letter-spacing: 3px; color: var(--accent); font-weight: 700; display: flex; align-items: center; gap: 12px; }
+    .eyebrow::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    h1.display { font-family: var(--font-display); font-size: 88px; line-height: 1.05; letter-spacing: -2px; font-weight: 400; margin-top: 24px; color: var(--ink); }
+    h2.slide-title { font-family: var(--font-display); font-size: 64px; line-height: 1.1; letter-spacing: -1.5px; font-weight: 400; color: var(--ink); margin-top: 16px; }
+    p.subtitle { font-size: 26px; line-height: 1.6; color: var(--muted); max-width: 1100px; margin-top: 24px; }
+    h3 { font-size: 36px; font-weight: 700; color: var(--ink); margin: 24px 0 16px 0; }
+    ul { font-size: 24px; line-height: 1.6; color: var(--ink); margin-left: 32px; }
+    li { margin-bottom: 12px; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      background: var(--subtle);
+      color: var(--ink);
+      padding: 8px 16px;
+      border-radius: 8px;
+      display: block;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      margin: 16px 0;
+    }
+    pre {
+      background: var(--subtle);
+      color: var(--ink);
+      padding: 24px;
+      border-radius: 12px;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      line-height: 1.5;
+      overflow-x: auto;
+      border-left: 4px solid var(--accent);
+      margin: 16px 0;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 40px; flex: 1; align-content: center; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 50px; flex: 1; align-content: center; }
+    .card { background: var(--card-bg); border: 1px solid var(--line); border-radius: 16px; padding: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); }
+    .card h3 { font-size: 28px; font-weight: 700; margin-bottom: 20px; color: var(--ink); }
+    .card p { font-size: 20px; line-height: 1.6; color: var(--muted); }
+    .tag { align-self: flex-start; background: var(--subtle); color: var(--ink); padding: 6px 14px; border-radius: 20px; font-size: 14px; font-weight: 600; margin-bottom: 20px; }
+
+    .furniture-card {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+      margin-bottom: 24px;
+    }
+    .furniture-image {
+      background: var(--subtle);
+      border-radius: 12px;
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border: 2px dashed var(--line);
+    }
+    .furniture-image img {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+    .dimension-overlay {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(255,255,255,0.9);
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+    }
+    .dimension-overlay.w { top: 10px; left: 50%; transform: translateX(-50%); }
+    .dimension-overlay.h { top: 50%; right: 10px; transform: translateY(-50%); writing-mode: vertical-rl; }
+    .dimension-overlay.d { bottom: 10px; left: 50%; transform: translateX(-50%); }
+    .furniture-details {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+    .detail-row {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-label { font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--muted); }
+    .detail-value { font-size: 20px; color: var(--ink); font-weight: 500; }
+    .detail-value.accent { color: var(--accent); font-family: var(--font-mono); }
+    .furniture-name {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .furniture-category {
+      font-size: 16px;
+      color: var(--accent);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .approach-card {
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+      margin-bottom: 24px;
+    }
+    .approach-card h3 {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .approach-card h3::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .approach-card p { font-size: 20px; line-height: 1.6; color: var(--muted); margin-bottom: 16px; }
+    .approach-card ul { font-size: 20px; line-height: 1.7; color: var(--ink); margin-left: 24px; }
+    .approach-card li { margin-bottom: 10px; }
+
+    .slide-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px; font-size: 16px; color: var(--muted); }
+
+    .room-specs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-top: 40px;
+    }
+    .spec-card {
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 32px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    }
+    .spec-value {
+      font-family: var(--font-display);
+      font-size: 48px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .spec-label {
+      font-size: 18px;
+      color: var(--muted);
+      margin-top: 8px;
+      font-weight: 500;
+    }
+
+    .controls { position: fixed; bottom: 24px; right: 24px; z-index: 100; display: flex; gap: 10px; }
+    .ctrl-btn { background: rgba(36,39,30,0.85); color: #fff; border: none; border-radius: 8px; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(8px); }
+
+    @page { size: A4 landscape; margin: 15mm; }
+    @media print {
+      html, body { width: 100% !important; height: auto !important; margin: 0 !important; overflow: visible !important; background: transparent !important; font-size: 14px !important; }
+      .deck-viewport, .deck-stage { position: static !important; transform: none !important; width: 100% !important; height: auto !important; overflow: visible !important; }
+      .slide { position: relative !important; inset: auto !important; width: 100% !important; height: auto !important; min-height: 100vh; display: block !important; opacity: 1 !important; visibility: visible !important; break-after: page !important; page-break-after: always !important; padding: 40px 60px !important; }
+      .slide:last-child { break-after: auto !important; }
+      .controls { display: none !important; }
+      .furniture-card { grid-template-columns: 1fr !important; break-inside: avoid; page-break-inside: avoid; }
+      .furniture-image { min-height: 200px !important; }
+      .grid-2, .grid-3, .room-specs { display: block !important; }
+      .grid-2 > *, .grid-3 > *, .room-specs > * { break-inside: avoid; page-break-inside: avoid; margin-bottom: 20px !important; }
+      .approach-card { break-inside: avoid; page-break-inside: avoid; }
+      h1.display { font-size: 48px !important; }
+      h2.slide-title { font-size: 36px !important; }
+      p.subtitle { font-size: 18px !important; }
+      .furniture-name { font-size: 24px !important; }
+      .detail-row { grid-template-columns: 140px 1fr !important; font-size: 14px !important; }
+      .spec-value { font-size: 32px !important; }
+      .card, .spec-card { box-shadow: none !important; border: 1px solid var(--line) !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-viewport">
+    <div class="deck-stage" id="deckStage">
+
+      <!-- Slide 1: Title -->
+      <section class="slide active">
+        <div class="eyebrow">Interior Design Judgment Round</div>
+        <div>
+          <h1 class="display">Complete Room Design Proposal</h1>
+          <p class="subtitle">Master Bedroom Suite — Furniture Specifications, Layout Approaches & Dimensional Analysis</p>
+        </div>
+        <div class="slide-footer">
+          <span>Prepared for Design Review Panel</span>
+          <span class="slide-num">01 / 18</span>
+        </div>
+      </section>
+
+      <!-- Slide 2: Project Overview -->
+      <section class="slide">
+        <div>
+          <div class="eyebrow">Project Brief</div>
+          <h2 class="slide-title">Room Overview & Design Intent</h2>
+        </div>
+        <div style="max-width: 1400px;">
+          <p style="font-size: 24px; line-height: 1.6; color: var(--ink); margin-bottom: 24px;">
+            Design a complete master bedroom suite (4.8m × 3.6m) with cohesive furniture selection, optimized spatial flow, and three distinct design approaches for stakeholder review.
+          </p>
+        </div>
+        <div class="room-specs">
+          <div class="spec-card">
+            <div class="spec-value">17.28 m²</div>
+            <div class="spec-label">Total Floor Area</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-value">2.8 m</div>
+            <div class="spec-label">Ceiling Height</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-value">2</div>
+            <div class="spec-label">Windows (South-facing)</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-value">1</div>
+            <div class="spec-label">En-suite Door</div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>Room Dimensions: 4800mm × 3600mm × 2800mm (H)</span>
+          <span class="slide-num">02 / 18</span>
+        </div>
+      </section>
+
+      <!-- Slide 3: Furniture Inventory -->
+      <section class="slide">
+        <div>
+          <div class="eyebrow">Furniture Schedule</div>
+          <h2 class="slide-title">Complete Furniture Inventory</h2>
+        </div>
+        <div style="max-width: 1400px; margin-bottom: 24px;">
+          <p style="font-size: 24px; line-height: 1.6; color: var(--ink);">All pieces specified with nominal dimensions, material palette, and procurement classification.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <span class="tag">Zone: Sleep</span>
+            <h3>Bed Frame — King Platform</h3>
+            <p>2000 × 1800 × 300mm (W×D×H)<br>Solid oak, floating design</p>
+          </div>
+          <div class="card">
+            <span class="tag">Zone: Sleep</span>
+            <h3>Mattress — Hybrid Pocket Spring</h3>
+            <p>1800 × 2000 × 280mm<br>Medium-firm, zoned support</p>
+          </div>
+          <div class="card">
+            <span class="tag">Zone: Sleep</span>
+            <h3>Bedside Tables (×2)</h3>
+            <p>500 × 400 × 550mm each<br>Walnut, 2-drawer, soft-close</p>
+          </div>
+          <div class="card">
+            <span class="tag">Zone: Storage</span>
+            <h3>Wardrobe — 3-Door Sliding</h3>
+            <p>2400 × 650 × 2400mm<br>Mirror finish, internal fit-out</p>
+          </div>
+          <div class="card">
+            <span class="tag">Zone: Storage</span>
+            <h3>Chest of Drawers — 6-Drawer</h3>
+            <p>1200 × 500 × 1100mm<br>Oak veneer, dovetail joints</p>
+          </div>
+          <div class="card">
+            <span class="tag">Zone: Seating</span>
+            <h3>Accent Chair + Ottoman</h3>
+            <p>Chair: 750 × 800 × 950mm<br>Ottoman: 600 × 450 × 400mm</p>
+          </div>
+          <div class="card">
+            <span class="tag">Zone: Work</span>
+            <h3>Writing Desk — Wall-mounted</h3>
+            <p>1400 × 550 × 750mm<br>Floating, cable management</p>
+          </div>
+          <div class="card">
+            <span class="tag">Zone: Work</span>
+            <h3>Ergonomic Task Chair</h3>
+            <p>650 × 650 × 1150mm (adjustable)<br>Mesh back, lumbar support</p>
+          </div>
+          <div class="card">
+            <span class="tag">Zone: Ambient</span>
+            <h3>Floor Lamp + Table Lamps (×2)</h3>
+            <p>Floor: 400 × 400 × 1600mm<br>Table: 300 × 300 × 550mm</p>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>9 Core Pieces + Lighting Accessories</span>
+          <span class="slide-num">03 / 18</span>
+        </div>
+      </section>
+
+      <!-- Slide 4: Bed Frame - Detail -->
+      <section class="slide">
+        <div>
+          <div class="eyebrow">Furniture Detail — Zone: Sleep</div>
+          <h2 class="slide-title">King Platform Bed Frame</h2>
+        </div>
+        <div class="furniture-card">
+          <div class="furniture-image">
+            <div style="font-family: var(--font-mono); color: var(--muted); font-size: 16px; text-align: center; padding: 20px;">
+              [BED FRAME IMAGE PLACEHOLDER]<br>
+              Source: Manufacturer CAD / Photography<br>
+              Solid Oak, Floating Platform Design
+            </div>
+            <div class="dimension-overlay w">W 2000mm</div>
+            <div class="dimension-overlay h">H 300mm</div>
+            <div class="dimension-overlay d">D 1800mm</div>
+          </div>
+          <div class="furniture-details">
+            <div class="furniture-name">King Platform Bed</div>
+            <div class="furniture-category">Sleep Zone — Primary Anchor</div>
+            <div class="detail-row">
+              <span class="detail-label">Overall Dimensions</span>
+              <span class="detail-value accent">2000 × 1800 × 300 mm</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Mattress Recess</span>
+              <span class="detail-value">1800 × 2000 mm (standard king)</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Clearance Height</span>
+              <span class="detail-value">150 mm (under-bed storage)</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Material</span>
+              <span class="detail-value">Solid European Oak, FSC-certified</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Finish</span>
+              <span class="detail-value">Natural oil, matte sheen</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Construction</span>
+              <span class="detail-value">Mortise & tenon, floating slats</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Weight Capacity</span>
+              <span class="detail-value">400 kg (static load)</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Lead Time</span>
+              <span class="detail-value">6–8 weeks (made-to-order)</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Approx. Cost</span>
+              <span class="detail-value accent">₹1,85,000 + GST</span>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>Platform height: 300mm | Slat spacing: 65mm | No box spring required</span>
+          <span class="slide-num">04 / 18</span>
+        </div>
+      </section>
+
+      <!-- Slide 5: Wardrobe - Detail -->
+      <section class="slide">
+        <div>
+          <div class="eyebrow">Furniture Detail — Zone: Storage</div>
+          <h2 class="slide-title">3-Door Sliding Wardrobe</h2>
+        </div>
+        <div class="furniture-card">
+          <div class="furniture-image">
+            <div style="font-family: var(--font-mono); color: var(--muted); font-size: 16px; text-align: center; padding: 20px;">
+              [WARDROBE IMAGE PLACEHOLDER]<br>
+              Source: Manufacturer CAD / Photography<br>
+              Mirror-Finish Doors, Internal Fit-out
+            </div>
+            <div class="dimension-overlay w">W 2400mm</div>
+            <div class="dimension-overlay h">H 2400mm</div>
+            <div class="dimension-overlay d">D 650mm</div>
+          </div>
+          <div class="furniture-details">
+            <div class="furniture-name">3-Door Sliding Wardrobe</div>
+            <div class="furniture-category">Storage Zone — Full-Height</div>
+            <div class="detail-row">
+              <span class="detail-label">Overall Dimensions</span>
+              <span class="detail-value accent">2400 × 650 × 2400 mm</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Door Configuration</span>
+              <span class="detail-value">3 equal panels, 800mm each</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Door Material</span>
+              <span class="detail-value">4mm toughened mirror + aluminium frame</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Internal Fit-out (L→R)</span>
+              <span class="detail-value">Hanging (900mm) | Shelves+Drawers | Hanging (900mm)</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Drawer Module</span>
+              <span class="detail-value">3 drawers, 150mm/200mm/250mm heights</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Shelving</span>
+              <span class="detail-value">4 adjustable shelves, 32mm pitch</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Hardware</span>
+              <span class="detail-value">Soft-close rollers, anti-jump guides</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Carcass Material</span>
+              <span class="detail-value">18mm MR-grade plywood, melamine</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Approx. Cost</span>
+              <span class="detail-value accent">₹2,45,000 + GST (incl. fit-out)</span>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>Requires 50mm clearance from ceiling for track installation | Mirror doors add perceived depth</span>
+          <span class="slide-num">05 / 18</span>
+        </div>
+      </section>
+
+      <!-- Slide 6: Bedside Tables - Detail -->
+      <section class="slide">
+        <div>
+          <div class="eyebrow">Furniture Detail — Zone: Sleep</div>
+          <h2 class="slide-title">Pair of Bedside Tables</h2>
+        </div>
+        <div class="furniture-card">
+          <div class="furniture-image">
+            <div style="font-family: var(--font-mono); color: var(--muted); font-size: 16px; text-align: center; padding: 20px;">
+              [BEDSIDE TABLE IMAGE PLACEHOLDER]<br>
+              Source: Manufacturer CAD / Photography<br>
+              Walnut, 2-Drawer, Soft-Close
+            </div>
+            <div class="dimension-overlay w">W 500mm</div>
+            <div class="dimension-overlay h">H 550mm</div>
+            <div class="dimension-overlay d">D 400mm</div>
+          </div>
+          <div class="furniture-details">
+            <div class="furniture-name">Bedside Table (×2)</div>
+            <div class="furniture-category">Sleep Zone — Symmetric Pair</div>
+            <div class="detail-row">
+              <span class="detail-label">Overall Dimensions</span>
+              <span class="detail-value accent">500 × 400 × 550 mm each</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Drawer Configuration</span>
+              <span class="detail-value">2 drawers: 120mm (top) / 200mm (bottom)</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Material</span>
+              <span class="detail-value">Solid American Walnut, FSC-certified</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Finish</span>
+              <span class="detail-value">Hand-rubbed oil, satin sheen</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Joinery</span>
+              <span class="detail-value">Dovetail drawers, dowel carcass</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Hardware</span>
+              <span class="detail-value">Blum TandemBox, soft-close, push-to-open</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Top Surface</span>
+              <span class="detail-value">Integrated wireless charger (optional)</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Clearance to Bed</span>
+              <span class="detail-value">50mm gap (visual lightness)</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Approx. Cost</span>
+              <span class="detail-value accent">₹42,000 + GST (pair)</span>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>Top drawer: felt-lined for jewelry | Bottom drawer: deeper for books/devices</span>
+          <span class="slide-num">06 / 18</span>
+        </div>
+      </section>
+
+      <!-- Slide 7: Chest of Drawers - Detail -->
+      <section class="slide">
+        <div>
+          <div class="eyebrow">Furniture Detail — Zone: Storage</div>
+          <h2 class="slide-title">6-Drawer Chest</h2>
+        </div>
+        <div class="furniture-card">
+          <div class="furniture-image">
+            <div style="font-family: var(--font-mono); color: var(--muted); font-size: 16px; text-align: center; padding: 20px;">
+              [CHEST OF DRAWERS IMAGE PLACEHOLDER]<br>
+              Source: Manufacturer CAD / Photography<br>
+              Oak Veneer, 6-Drawer, Dovetail Joints
+            </div>
+            <div class="dimension-overlay w">W 1200mm</div>
+            <div class="dimension-overlay h">H 1100mm</div>
+            <div class="dimension-overlay d">D 500mm</div>
+          </div>
+          <div class="furniture-details">
+            <div class="furniture-name">6-Drawer Chest</div>
+            <div class="furniture-category">Storage Zone — Secondary</div>
+            <div class="detail-row">
+              <span class="detail-label">Overall Dimensions</span>
+              <span class="detail-value accent">1200 × 500 × 1100 mm</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Drawer Heights (T→B)</span>
+              <span class="detail-value">140, 140, 160, 160, 200, 200 mm</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Internal Drawer Dim.</span>
+              <span class="detail-value">1120 × 420 mm (usable)</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Material</span>
+              <span class="detail-value">Oak veneer on MDF core, solid oak edges</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Finish</span>
+              <span class="detail-value">Water-based lacquer, 15% sheen</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Joinery</span>
+              <span class="detail-value">Full dovetail, Blum undermount slides</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Anti-tip Kit</span>
+              <span class="detail-value">Included, wall-mount mandatory</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Top Surface Load</span>
+              <span class="detail-value">50 kg (display/decor)</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Approx. Cost</span>
+              <span class="detail-value accent">₹98,000 + GST</span>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>Graduated drawer heights optimize for folded clothing (top) → bulk items (bottom)</span>
+          <span class="slide-num">07 / 18</span>
+        </div>
+      </section>
+
+      <!-- Slide 8: Accent Chair + Ottoman - Detail -->
+      <section class="slide">
+        <div>
+          <div class="eyebrow">Furniture Detail — Zone: Seating</div>
+          <h2 class="slide-title">Accent Chair & Ottoman</h2>
+        </div>
+        <div class="furniture-card">
+          <div class="furniture-image">
+            <div style="font-family: var(--font-mono); color: var(--muted); font-size: 16px; text-align: center; padding: 20px;">
+              [ACCENT CHAIR + OTTOMAN IMAGE PLACEHOLDER]<br>
+              Source: Manufacturer CAD / Photography<br>
+              Upholstered, Oak Legs, Bouclé Fabric
+            </div>
+            <div class="dimension-overlay w">W 750mm</div>
+            <div class="dimension-overlay h">H 950mm</div>
+            <div class="dimension-overlay d">D 800mm</div>
+          </div>
+          <div class="furniture-details">
+            <div class="furniture-name">Accent Chair + Ottoman</div>
+            <div class="furniture-category">Seating Zone — Reading Nook</div>
+            <div class="detail-row">
+              <span class="detail-label">Chair Dimensions</span>
+              <span class="detail-value accent">750 × 800 × 950 mm (W×D×H)</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Ottoman Dimensions</span>
+              <span class="detail-value">600 × 450 × 400 mm</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Seat Height</span>
+              <span class="detail-value">420 mm (chair) / 400 mm (ottoman)</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Seat Depth</span>
+              <span class="detail-value">580 mm (chair)</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Frame</span>
+              <span class="detail-value">Solid European Oak, mortise & tenon</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Upholstery</span>
+              <span class="detail-value">Bouclé fabric, 45,000 Martindale</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Cushion Fill</span>
+              <span class="detail-value">HR foam (35kg/m³) + feather wrap</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Fabric Options</span>
+              <span class="detail-value">Oat, Charcoal, Sage, Terracotta</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Approx. Cost</span>
+              <span class="detail-value accent">₹1,25,000 + GST (set)</span>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>Chair swivel base option available (+₹18,000) | Fabric swatches recommended for approval</span>
+          <span class="slide-num">08 / 18</span>
+        </div>
+      </section>
+
+      <!-- Slide 9: Writing Desk - Detail -->
+      <section class="slide">
+        <div>
+          <div class="eyebrow">Furniture Detail — Zone: Work</div>
+          <h2 class="slide-title">Wall-Mounted Writing Desk</h2>
+        </div>
+        <div class="furniture-card">
+          <div class="furniture-image">
+            <div style="font-family: var(--font-mono); color: var(--muted); font-size: 16px; text-align: center; padding: 20px;">
+              [WRITING DESK IMAGE PLACEHOLDER]<br>
+              Source: Manufacturer CAD / Photography<br>
+              Floating Design, Integrated Cable Management
+            </div>
+            <div class="dimension-overlay w">W 1400mm</div>
+            <div class="dimension-overlay h">H 750mm</div>
+            <div class="dimension-overlay d">D 550mm</div>
+          </div>
+          <div class="furniture-details">
+            <div class="furniture-name">Wall-Mounted Writing Desk</div>
+            <div class="furniture-category">Work Zone — Floating</div>
+            <div class="detail-row">
+              <span class="detail-label">Overall Dimensions</span>
+              <span class="detail-value accent">1400 × 550 × 750 mm</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Mounting Height</span>
+              <span class="detail-value">750mm AFFL (standard desk height)</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Wall Fixing</span>
+              <span class="detail-value">4 × M10 chemical anchors + steel brackets</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Top Material</span>
+              <span class="detail-value">25mm solid oak, CNC-machined cable trough</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Cable Management</span>
+              <span class="detail-value">Recessed trough + magnetic cover strip</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Load Rating</span>
+              <span class="detail-value">80 kg uniformly distributed</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Leg Option</span>
+              <span class="detail-value">None (floating) or 2 rear legs (+₹12,000)</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Power Integration</span>
+              <span class="detail-value">2× USB-C PD, 2× AC, pop-up module</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Approx. Cost</span>
+              <span class="detail-value accent">₹78,000 + GST</span>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>Requires solid masonry/concrete wall | Drywall requires plywood backing (300mm wide)</span>
+          <span class="slide-num">09 / 18</span>
+        </div>
+      </section>
+
+      <!-- Slide 10: Ergonomic Task Chair - Detail -->
+      <section class="slide">
+        <div>
+          <div class="eyebrow">Furniture Detail — Zone: Work</div>
+          <h2 class="slide-title">Ergonomic Task Chair</h2>
+        </div>
+        <div class="furniture-card">
+          <div class="furniture-image">
+            <div style="font-family: var(--font-mono); color: var(--muted); font-size: 16px; text-align: center; padding: 20px;">
+              [ERGONOMIC CHAIR IMAGE PLACEHOLDER]<br>
+              Source: Manufacturer CAD / Photography<br>
+              Mesh Back, Adjustable Lumbar, 5-Star Base
+            </div>
+            <div class="dimension-overlay w">W 650mm</div>
+            <div class="dimension-overlay h">H 1150mm</div>
+            <div class="dimension-overlay d">D 650mm</div>
+          </div>
+          <div class="furniture-details">
+            <div class="furniture-name">Ergonomic Task Chair</div>
+            <div class="furniture-category">Work Zone — Performance Seating</div>
+            <div class="detail-row">
+              <span class="detail-label">Overall Dimensions</span>
+              <span class="detail-value accent">650 × 650 × 980–1150 mm</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Seat Height Range</span>
+              <span class="detail-value">420–520 mm (pneumatic)</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Seat Depth</span>
+              <span class="detail-value">460 mm (adjustable ±30mm)</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Backrest Height</span>
+              <span class="detail-value">580 mm (mesh, height-adjustable)</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Lumbar Support</span>
+              <span class="detail-value">Dynamic, depth + height adjustable</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Armrests</span>
+              <span class="detail-value">4D: height, width, depth, pivot</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Mechanism</span>
+              <span class="detail-value">Synchro-tilt, 3 lock positions, tension</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Base & Castors</span>
+              <span class="detail-value">Aluminium 5-star, 65mm PU castors</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Approx. Cost</span>
+              <span class="detail-value accent">₹55,000 + GST</span>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>BIFMA 5.1 certified | 12-year warranty | Mesh: polyester-elastane blend</span>
+          <span class="slide-num">10 / 18</span>
+        </div>
+      </section>
+
+      <!-- Slide 11: Lighting - Detail -->
+      <section class="slide">
+        <div>
+          <div class="eyebrow">Furniture Detail — Zone: Ambient</div>
+          <h2 class="slide-title">Lighting Specification</h2>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px;">
+          <div class="furniture-card" style="grid-column: span 3;">
+            <div class="furniture-image">
+              <div style="font-family: var(--font-mono); color: var(--muted); font-size: 16px; text-align: center; padding: 20px;">
+                [FLOOR LAMP IMAGE PLACEHOLDER]<br>
+                Source: Manufacturer CAD / Photography<br>
+                Arched Floor Lamp, Marble Base
+              </div>
+              <div class="dimension-overlay w">W 400mm</div>
+              <div class="dimension-overlay h">H 1600mm</div>
+              <div class="dimension-overlay d">D 400mm</div>
+            </div>
+            <div class="furniture-details">
+              <div class="furniture-name">Arched Floor Lamp</div>
+              <div class="furniture-category">Ambient Zone — Reading Light</div>
+              <div class="detail-row">
+                <span class="detail-label">Dimensions</span>
+                <span class="detail-value accent">400 × 400 × 1600 mm (base × reach × height)</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Shade</span>
+                <span class="detail-value">Ø300mm, linen, matte white interior</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Base</span>
+                <span class="detail-value">Marble, 18kg (stability)</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Light Source</span>
+                <span class="detail-value">E27, 9W LED, 2700K, 800lm, dimmable</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Switch</span>
+                <span class="detail-value">Foot-operated dimmer on cable</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Finish Options</span>
+                <span class="detail-value">Brass, Matte Black, Brushed Nickel</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Approx. Cost</span>
+                <span class="detail-value accent">₹28,000 + GST</span>
+              </div>
+            </div>
+          </div>
+          <div class="furniture-card">
+            <div class="furniture-image">
+              <div style="font-family: var(--font-mono); color: var(--muted); font-size: 16px; text-align: center; padding: 20px;">
+                [TABLE LAMP IMAGE PLACEHOLDER]<br>
+                Source: Manufacturer CAD / Photography<br>
+                Ceramic Base, Linen Shade (×2)
+              </div>
+              <div class="dimension-overlay w">W 300mm</div>
+              <div class="dimension-overlay h">H 550mm</div>
+              <div class="dimension-overlay d">D 300mm</div>
+            </div>
+            <div class="furniture-details">
+              <div class="furniture-name">Table Lamp (×2)</div>
+              <div class="furniture-category">Ambient Zone — Bedside</div>
+              <div class="detail-row">
+                <span class="detail-label">Dimensions</span>
+                <span class="detail-value accent">300 × 300 × 550 mm</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Shade</span>
+                <span class="detail-value">Ø250mm × 200mm, tapered linen</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Base</span>
+                <span class="detail-value">Ceramic, reactive glaze, 3.2kg</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Light Source</span>
+                <span class="detail-value">E14, 5W LED, 2700K, 450lm, dimmable</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Switch</span>
+                <span class="detail-value">In-line dimmer on cable</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Approx. Cost</span>
+                <span class="detail-value accent">₹18,000 + GST (pair)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>All LED: CRI >90, flicker-free drivers | Warm dim technology (2700K→2200K)</span>
+          <span class="slide-num">11 / 18</span>
+        </div>
+      </section>
+
+      <!-- Slide 12: Approach A - Minimalist -->
+      <section class="slide">
+        <div>
+          <div class="eyebrow">Design Approach A</div>
+          <h2 class="slide-title">Minimalist — Essential Reduction</h2>
+        </div>
+        <div class="approach-card">
+          <h3>Philosophy</h3>
+          <p>Strip to essentials. Every piece earns its place through function and material honesty. Visual quiet achieved through repetition of oak, walnut, and neutral textiles. Negative space is the primary luxury.</p>
+          <ul>
+            <li>Bed frame: low-profile platform (250mm), no headboard — pillow wall serves as soft boundary</li>
+            <li>Wardrobe: handleless push-to-open, mirror doors full-height to dissolve visual weight</li>
+            <li>Bedside tables: wall-mounted, floating (300mm off floor) for cleaning ease and visual lightness</li>
+            <li>Chest of drawers: omitted — wardrobe internal drawers absorb function</li>
+            <li>Desk: integrated into wardrobe end-panel as pull-out work surface (600mm deep)</li>
+            <li>Seating: single chair only, no ottoman — chair rotates to face window or bed</li>
+            <li>Lighting: recessed ceiling spots (3000K) + single floor lamp; no table lamps</li>
+            <li>Colour palette: White oak, warm grey walls, off-white linen, black hardware accents only</li>
+          </ul>
+        </div>
+        <div class="approach-card">
+          <h3>Spatial Metrics</h3>
+          <ul>
+            <li>Free floor area: 9.2 m² (53% of room)</li>
+            <li>Circulation paths: 900mm minimum all sides of bed</li>
+            <li>Visual weight: Low — 3 anchor pieces only</li>
+            <li>Procurement count: 5 SKUs (vs. 9 baseline)</li>
+            <li>Estimated cost: ₹5,20,000 + GST (–28% vs. baseline)</li>
+            <li>Lead time: 6–8 weeks (simplified spec)</li>
+          </ul>
+        </div>
+        <div class="slide-footer">
+          <span>Best for: Clients seeking calm, low-maintenance, timeless aesthetic</span>
+          <span class="slide-num">12 / 18</span>
+        </div>
+      </section>
+
+      <!-- Slide 13: Approach B - Layered Comfort -->
+      <section class="slide">
+        <div>
+          <div class="eyebrow">Design Approach B</div>
+          <h2 class="slide-title">Layered Comfort — Tactile Richness</h2>
+        </div>
+        <div class="approach-card">
+          <h3>Philosophy</h3>
+          <p>Embrace abundance through texture, pattern, and curated collecting. Each layer adds sensory depth — wool, velvet, ceramic, brass, aged leather. The room feels lived-in, personal, and deeply comfortable. Symmetry anchors; asymmetry animates.</p>
+          <ul>
+            <li>Bed: upholstered wingback headboard (1200mm H), channel-tufted velvet, walnut legs</li>
+            <li>Bedside tables: mismatched pair — one vintage campaign chest, one ceramic lamp table</li>
+            <li>Wardrobe: paneled doors, brass knobs, interior lined in cedar + velvet flocking</li>
+            <li>Chest of drawers: retained, top styled with ceramic vessels, books, framed art</li>
+            <li>Desk: freestanding vintage writing table, leather inlay top, brass hardware</li>
+            <li>Seating: chair + ottoman in contrasting boucle + leather, sheepskin throw</li>
+            <li>Lighting: layered — floor lamp (arched brass), table lamps (ceramic), picture lights</li>
+            <li>Textiles: layered rugs (jute base + wool kilim), linen curtains + blackout roman blinds</li>
+          </ul>
+        </div>
+        <div class="approach-card">
+          <h3>Spatial Metrics</h3>
+          <ul>
+            <li>Free floor area: 5.8 m² (34% of room)</li>
+            <li>Circulation paths: 750mm minimum (tighter, intimate)</li>
+            <li>Visual weight: High — 11+ pieces + accessories</li>
+            <li>Procurement count: 14 SKUs (incl. vintage/art)</li>
+            <li>Estimated cost: ₹11,80,000 + GST (+45% vs. baseline)</li>
+            <li>Lead time: 10–14 weeks (vintage sourcing + custom upholstery)</li>
+          </ul>
+        </div>
+        <div class="slide-footer">
+          <span>Best for: Clients valuing personality, collecting, sensory richness over minimalism</span>
+          <span class="slide-num">13 / 18</span>
+        </div>
+      </section>
+
+      <!-- Slide 14: Approach C - Adaptive Modular -->
+      <section class="slide">
+        <div>
+          <div class="eyebrow">Design Approach C</div>
+          <h2 class="slide-title">Adaptive Modular — Future-Proof Flexibility</h2>
+        </div>
+        <div class="approach-card">
+          <h3>Philosophy</h3>
+          <p>Design for change. Furniture systems that reconfigure as life stages shift — nursery to home office, single to couple, aging-in-place. Modular, demountable, upgradeable. Investment in systems over static objects.</p>
+          <ul>
+            <li>Bed: modular platform system — extends to super-king (2100mm), splits to two singles</li>
+            <li>Wardrobe: panelized system — add/remove modules, relocate to new home</li>
+            <li>Bedside tables: stackable modules — use singly, pair, or as media console</li>
+            <li>Chest of drawers: modular stack — 2×3-drawer units, wall-mount or floor-stand</li>
+            <li>Desk: height-adjustable (sit-stand), mobile on lockable castors, cable spine</li>
+            <li>Seating: chair with interchangeable bases (fixed, swivel, rocking, castors)</li>
+            <li>Lighting: track system — reposition fixtures, add sensors, smart control</li>
+            <li>All joinery: mechanical fixings (confirmat, cam-lock) — no glue, fully demountable</li>
+          </ul>
+        </div>
+        <div class="approach-card">
+          <h3>Spatial Metrics</h3>
+          <ul>
+            <li>Free floor area: 7.5 m² (43% of room) — reconfigurable</li>
+            <li>Circulation paths: 900mm maintained in all configurations</li>
+            <li>Visual weight: Medium — clean lines, visible hardware as honesty</li>
+            <li>Procurement count: 8 SKUs (system components)</li>
+            <li>Estimated cost: ₹8,90,000 + GST (+15% vs. baseline)</li>
+            <li>Lead time: 8–10 weeks (standardized components)</li>
+            <li>Resale/relocation value: 65–75% retained (modular premium)</li>
+          </ul>
+        </div>
+        <div class="slide-footer">
+          <span>Best for: Young professionals, renters, growing families, sustainability-focused clients</span>
+          <span class="slide-num">14 / 18</span>
+        </div>
+      </section>
+
+      <!-- Slide 15: Comparative Analysis -->
+      <section class="slide">
+        <div>
+          <div class="eyebrow">Comparative Analysis</div>
+          <h2 class="slide-title">Approach Decision Matrix</h2>
+        </div>
+        <div style="flex:1; width:100%; overflow:hidden; border:1px solid var(--line); border-radius:12px; background:var(--card-bg); margin-top: 20px;">
+          <table style="width:100%; border-collapse:collapse; text-align:left;">
+            <thead>
+              <tr style="background:var(--subtle); border-bottom:2px solid var(--line);">
+                <th style="padding:14px 16px; font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase;">Criterion</th>
+                <th style="padding:14px 16px; font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--accent); text-transform:uppercase; border-left:1px solid var(--line);">A: Minimalist</th>
+                <th style="padding:14px 16px; font-family:var(--font-mono); font-size:12px; font-weight:700; color:#2B5E44; text-transform:uppercase; border-left:1px solid var(--line);">B: Layered</th>
+                <th style="padding:14px 16px; font-family:var(--font-mono); font-size:12px; font-weight:700; color:#2C5282; text-transform:uppercase; border-left:1px solid var(--line);">C: Adaptive</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid var(--line);">
+                <td style="padding:12px 16px; font-weight:700; font-size:14px; color:var(--ink);">Free Floor Area</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(235,84,46,0.08);">9.2 m² (53%)</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(43,94,68,0.08);">5.8 m² (34%)</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(44,82,130,0.08);">7.5 m² (43%)</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--line);">
+                <td style="padding:12px 16px; font-weight:700; font-size:14px; color:var(--ink);">Piece Count</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(235,84,46,0.08);">5 core pieces</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(43,94,68,0.08);">11+ pieces</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(44,82,130,0.08);">8 system modules</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--line);">
+                <td style="padding:12px 16px; font-weight:700; font-size:14px; color:var(--ink);">Estimated Cost</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(235,84,46,0.08);">₹5.2L (–28%)</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(43,94,68,0.08);">₹11.8L (+45%)</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(44,82,130,0.08);">₹8.9L (+15%)</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--line);">
+                <td style="padding:12px 16px; font-weight:700; font-size:14px; color:var(--ink);">Lead Time</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(235,84,46,0.08);">6–8 weeks</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(43,94,68,0.08);">10–14 weeks</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(44,82,130,0.08);">8–10 weeks</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--line);">
+                <td style="padding:12px 16px; font-weight:700; font-size:14px; color:var(--ink);">Maintenance</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(235,84,46,0.08);">Very Low</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(43,94,68,0.08);">High (textiles)</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(44,82,130,0.08);">Low (modular)</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--line);">
+                <td style="padding:12px 16px; font-weight:700; font-size:14px; color:var(--ink);">Adaptability</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(235,84,46,0.08);">Low (fixed)</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(43,94,68,0.08);">Low (curated)</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(44,82,130,0.08);">High (system)</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--line);">
+                <td style="padding:12px 16px; font-weight:700; font-size:14px; color:var(--ink);">Resale Value</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(235,84,46,0.08);">40–50%</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(43,94,68,0.08);">50–60%</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(44,82,130,0.08);">65–75%</td>
+              </tr>
+              <tr>
+                <td style="padding:12px 16px; font-weight:700; font-size:14px; color:var(--ink);">Sustainability</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(235,84,46,0.08);">High (less material)</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(43,94,68,0.08);">Medium (vintage)</td>
+                <td style="padding:12px 16px; font-size:13px; color:var(--ink); border-left:1px solid var(--line); background:rgba(44,82,130,0.08);">Highest (circular)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="slide-footer">
+          <span>Costs indicative, ex-GST, based on Indian market rates Q4 2026</span>
+          <span class="slide-num">15 / 18</span>
+        </div>
+      </section>
+
+      <!-- Slide 16: Recommended Configuration -->
+      <section class="slide">
+        <div>
+          <div class="eyebrow">Recommendation</div>
+          <h2 class="slide-title">Hybrid Approach — Balanced Baseline</h2>
+        </div>
+        <div style="max-width: 1400px; margin-bottom: 24px;">
+          <p style="font-size: 24px; line-height: 1.6; color: var(--ink); margin-bottom: 24px;">
+            For most clients, a curated baseline (Approach A structure + Approach B warmth + Approach C key modular elements) delivers optimal value, longevity, and satisfaction.
+          </p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <span class="tag">From Approach A</span>
+            <h3>Structural Discipline</h3>
+            <p>Platform bed, floating bedside tables, handleless wardrobe, recessed lighting. Keeps visual noise low and cleaning easy.</p>
+          </div>
+          <div class="card">
+            <span class="tag">From Approach B</span>
+            <h3>Material Warmth</h3>
+            <p>Walnut bedside tables, boucle accent chair, ceramic table lamps, layered rug (jute + wool). Adds soul without clutter.</p>
+          </div>
+          <div class="card">
+            <span class="tag">From Approach C</span>
+            <h3>Future-Ready Elements</h3>
+            <p>Height-adjustable desk, modular chest (2×3-drawer), track lighting, mechanical fixings throughout. Adapts to life changes.</p>
+          </div>
+        </div>
+        <div class="room-specs" style="margin-top: 32px;">
+          <div class="spec-card">
+            <div class="spec-value">₹7.2L</div>
+            <div class="spec-label">Estimated Cost</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-value">7–9 wks</div>
+            <div class="spec-label">Lead Time</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-value">7.8 m²</div>
+            <div class="spec-label">Free Floor Area</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-value">55–65%</div>
+            <div class="spec-label">Resale Value</div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>Hybrid specification sheet available on request | Client review meeting recommended</span>
+          <span class="slide-num">16 / 18</span>
+        </div>
+      </section>
+
+      <!-- Slide 17: Implementation Roadmap -->
+      <section class="slide">
+        <div>
+          <div class="eyebrow">Next Steps</div>
+          <h2 class="slide-title">Implementation Roadmap</h2>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 40px;">
+          <div class="approach-card">
+            <h3>Week 1–2</h3>
+            <p style="font-size: 20px; line-height: 1.6; color: var(--muted);">Client sign-off on approach, finishes, fabric selections. Deposit payment (40%).</p>
+          </div>
+          <div class="approach-card">
+            <h3>Week 3–6</h3>
+            <p style="font-size: 20px; line-height: 1.6; color: var(--muted);">Production/manufacturing. Site prep: electrical points, wall backing, track lighting install.</p>
+          </div>
+          <div class="approach-card">
+            <h3>Week 7–8</h3>
+            <p style="font-size: 20px; line-height: 1.6; color: var(--muted);">Delivery & installation (1 day). Furniture placement, levelling, hardware adjustment.</p>
+          </div>
+          <div class="approach-card">
+            <h3>Week 8+</h3>
+            <p style="font-size: 20px; line-height: 1.6; color: var(--muted);">Styling: textiles, art, plants. Client walkthrough. Final payment (60%). Care guide handover.</p>
+          </div>
+        </div>
+        <div style="margin-top: 40px; padding: 24px; background: var(--subtle); border-radius: 12px; border-left: 4px solid var(--accent);">
+          <p style="font-size: 20px; color: var(--ink);"><strong>Critical Path Items:</strong> Wardrobe track (custom length), bed frame (made-to-order), desk wall brackets (structural verification).</p>
+        </div>
+        <div class="slide-footer">
+          <span>Total programme: 8 weeks from sign-off | Single-day installation minimises disruption</span>
+          <span class="slide-num">17 / 18</span>
+        </div>
+      </section>
+
+      <!-- Slide 18: Contact & Close -->
+      <section class="slide">
+        <div class="eyebrow">Interior Design Judgment Round</div>
+        <div>
+          <h1 class="display" style="font-size: 64px;">Thank You</h1>
+          <p class="subtitle" style="font-size: 22px;">Questions & Discussion Welcome</p>
+        </div>
+        <div style="max-width: 800px; margin: 40px auto 0; text-align: center;">
+          <p style="font-size: 22px; line-height: 1.7; color: var(--ink); margin-bottom: 16px;">
+            <strong>Prepared by:</strong> Design Studio — Parth Chawla
+          </p>
+          <p style="font-size: 22px; line-height: 1.7; color: var(--muted); margin-bottom: 16px;">
+            <strong>Contact:</strong> parth5012@github • portfolio-kappa-ashy-3sqgkdkyxc.vercel.app
+          </p>
+          <p style="font-size: 22px; line-height: 1.7; color: var(--muted);">
+            <strong>Date:</strong> November 2026 • <strong>Revision:</strong> 1.0
+          </p>
+        </div>
+        <div class="slide-footer">
+          <span>All dimensions in millimetres | Costs indicative INR + GST | Images for reference only</span>
+          <span class="slide-num">18 / 18</span>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" id="prevBtn" title="Previous Slide (←)">←</button>
+    <button class="ctrl-btn" id="nextBtn" title="Next Slide (→)">→</button>
+  </div>
+
+  <script>
+    class DeckPresentation {
+      constructor() {
+        this.stage = document.getElementById('deckStage');
+        this.slides = Array.from(document.querySelectorAll('.slide'));
+        this.currentIndex = 0;
+        this.initScaling();
+        this.initControls();
+      }
+
+      initScaling() {
+        const resize = () => {
+          const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+          const x = (window.innerWidth - 1920 * factor) / 2;
+          const y = (window.innerHeight - 1080 * factor) / 2;
+          this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+        };
+        resize();
+        window.addEventListener('resize', resize);
+      }
+
+      initControls() {
+        document.getElementById('prevBtn').onclick = () => this.prev();
+        document.getElementById('nextBtn').onclick = () => this.next();
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { this.next(); }
+          else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { this.prev(); }
+          else if (e.key.toLowerCase() === 'f') { this.toggleFullscreen(); }
+        });
+      }
+
+      show(idx) {
+        this.currentIndex = Math.max(0, Math.min(idx, this.slides.length - 1));
+        this.slides.forEach((s, i) => s.classList.toggle('active', i === this.currentIndex));
+      }
+
+      next() { this.show(this.currentIndex + 1); }
+      prev() { this.show(this.currentIndex - 1); }
+
+      toggleFullscreen() {
+        if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(() => {}); }
+        else { document.exitFullscreen(); }
+      }
+    }
+    new DeckPresentation();
+  </script>
+</body>
+</html>
