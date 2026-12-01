@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pi Durable Sessions & Typed Decision Models | X Posts</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 2rem;
+            line-height: 1.6;
+            color: #1a1a1b;
+            background: #fff;
+        }
+        .header {
+            border-bottom: 1px solid #e5e5e5;
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+        .post {
+            background: #f7f5ee;
+            border-left: 4px solid #24272e;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0 4px 4px 0;
+        }
+        .post-title {
+            font-weight: 600;
+            color: #24272e;
+            margin-bottom: 0.5rem;
+        }
+        .post-content {
+            font-size: 1.05rem;
+            line-height: 1.5;
+        }
+        .reply {
+            background: #f0f0e7;
+            border-left: 4px solid #a3a3a8;
+            padding: 0.75rem 1rem;
+            margin-top: 0.5rem;
+            font-size: 0.95rem;
+        }
+        .post-meta {
+            color: #6b7280;
+            font-size: 0.85rem;
+            margin-bottom: 2rem;
+        }
+        .copy-btn {
+            background: #24272e;
+            color: #fff;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+        .tweet-area {
+            background: #f7f7f8;
+            border: 1px solid #e5e5e5;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-top: 0.5rem;
+            min-height: 60px;
+            font-family: 'Apple System', 'BlinkMacSystemFont', 'Segoe UI', Roboto, sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+            color: #1a1a1b;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Pi Durable Sessions & Typed Decision Models</h1>
+        <p class="post-meta">Generated: 2026-12-01 | Pipeline: Autonomous YouTube-to-X | Topics: AI Agents, LangGraph, Jev</p>
+    </div>
+
+    <div class="post">
+        <div class="post-title">Option 1: Pi Durable Sessions (Standalone)</div>
+        <div class="tweet-area">Pi Durable Sessions: crash-proof SQLite persistence for long-running AI agents. Built for humans-in-the-loop review. No more "state lost to OOM" in production. The alternative is pray.</div>
+    </div>
+
+    <div class="post">
+        <div class="post-title">Option 2: Jev Decision Models (Main + Reply)</div>
+        <div class="tweet-area">Jev: System-1 decision models that actually work. 5 of 14 frozen classifiers match GPT-5 on alignment benchmarks. No more paying for expensive judges.</div>
+        <div class="reply">
+            Theo's video on Claude 3x speedup missed the real bottleneck: decision latency. Jev's probabilities < 50ms. Your LLM judge: 2s+ with hallucinations. Trade-off: accuracy vs speed. In production, speed wins.
+        </div>
+    </div>
+
+    <div class="post">
+        <div class="post-title">Option 3: LangGraph vs CrewAI (Standalone)</div>
+        <div class="tweet-area">LangGraph: Enterprise production standard. Deterministic. Auditable. Resumable. CrewAI? Nested node inside LangGraph. Don't outer-orchestrate with CrewAI. Still can't fix bad prompts.</div>
+    </div>
+
+    <div class="post">
+        <div class="post-title">Option 4: RLCD with Jev (Main + Reply)</div>
+        <div class="tweet-area">Jev as frozen decision model in RL learning process. First use case I've seen that actually works for offline policy evaluation.</div>
+        <div class="reply">
+            Theo's video on Claude 3x speedup missed the real bottleneck: decision latency. Jev's probabilities < 50ms. Your LLM judge: 2s+ with hallucinations. Trade-off: accuracy vs speed. In production, speed wins.
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('.copy-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const tweetArea = this.previousElementSibling;
+                tweetArea.select();
+                document.execCommand('copy');
+                this.textContent = 'Copied!';
+                setTimeout(() => this.textContent = 'Copy', 2000);
+            });
+        });
+    </script>
+</body>
+</html>
