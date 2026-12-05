@@ -90,8 +90,9 @@ class FakePromptLibraryDB:
         if tag:
             items = [p for p in items if tag in p["tags"]]
         items.sort(key=lambda p: (p["updated_at"], p["slug"]), reverse=True)
-        offset, limit = max(0, int(cursor)), max(1, min(int(limit), 100))
-        page = items[offset:offset + limit]
+        offset = max(0, int(cursor))
+        page_size = max(1, min(int(limit), 100))
+        page = items[offset:offset + page_size]
         next_cursor = offset + len(page) if offset + len(page) < len(items) else None
         return {
             "items": [_public(p) for p in page],
@@ -224,3 +225,4 @@ class FakePromptLibraryDB:
         prompt = self.get_prompt(slug)
         prompt["deleted_at"] = _now()
         prompt["updated_at"] = prompt["deleted_at"]
+        return None

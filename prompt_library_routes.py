@@ -11,7 +11,6 @@ from prompt_library_db import (
     DatabaseUnavailable,
     PromptNotFound,
     PromptLibraryDB,
-    VersionNotFound,
     get_db,
 )
 
