@@ -100,7 +100,7 @@ def get_prompt(slug: str, db: PromptLibraryDB = Depends(get_db)):
 
 
 @router.get("/prompts/{slug}/versions")
-async def list_versions(slug: str, db: PromptLibraryDB = Depends(get_db)):
+def list_versions(slug: str, db: PromptLibraryDB = Depends(get_db)):
     try:
         return db.list_versions(slug)
     except PromptNotFound as exc:
