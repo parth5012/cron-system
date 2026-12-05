@@ -105,6 +105,29 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .hist-row .hver{font-weight:700;color:var(--primary);white-space:nowrap}
 .restore-armed{border-color:var(--danger) !important;color:var(--danger) !important}
 .offline-lock{opacity:.55;pointer-events:none}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tab{padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:var(--card-bg);color:var(--text-muted);font-size:.84rem;font-weight:600;cursor:pointer}
+.tab.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;align-items:start}
+.settings-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.settings-card h2{font-size:.98rem;display:flex;align-items:center;gap:8px}
+.settings-card h2 .n{width:22px;height:22px;border-radius:50%;background:var(--primary);color:#fff;font-size:.72rem;display:inline-flex;align-items:center;justify-content:center}
+.settings-card p.sub{font-size:.76rem;color:var(--text-muted)}
+.kv{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;border-bottom:1px dashed var(--border);padding:5px 0}
+.kv:last-child{border-bottom:none}
+.kv .k{color:var(--text-muted)}
+.kv .v{font-variant-numeric:tabular-nums;text-align:right;overflow:hidden;text-overflow:ellipsis}
+.expose-list{display:flex;flex-direction:column;gap:4px;max-height:180px;overflow:auto}
+.expose-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.8rem;padding:4px 0}
+.expose-row label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.switch{position:relative;width:36px;height:20px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:var(--border);border-radius:99px;cursor:pointer;transition:background .15s}
+.slider::before{content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .15s}
+.switch input:checked + .slider{background:var(--accent)}
+.switch input:checked + .slider::before{transform:translateX(16px)}
+.outbox{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;font-family:ui-monospace,monospace;font-size:.75rem;white-space:pre-wrap;max-height:160px;overflow:auto;display:none}
+.outbox.show{display:block}
 </style>
 </head>
 <body>
@@ -124,6 +147,12 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
   <div class="banner" id="banner"><span id="bannerText"></span></div>
 
+  <div class="tabs">
+    <button class="tab active" id="tabLibrary" type="button">Library</button>
+    <button class="tab" id="tabSettings" type="button">Settings → T3</button>
+  </div>
+
+  <div id="libraryView">
   <div class="commandbar">
     <div class="searchbox">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -147,6 +176,50 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <span id="countText">0 prompts</span>
     <span id="latencyText"></span>
     <span>API: <code>/prompts/api/prompts</code></span>
+  </div>
+  </div><!-- /libraryView -->
+
+  <div id="settingsView" style="display:none">
+    <div class="settings-grid">
+      <section class="settings-card">
+        <h2><span class="n">1</span>Bridge config</h2>
+        <p class="sub">Where the web client reaches the prompt library and the T3 bridge.</p>
+        <div class="field"><label for="sApiBase">Prompt API base</label><input id="sApiBase" type="text" value="/prompts/api"></div>
+        <div class="field"><label for="sBridgeUrl">T3 bridge endpoint (optional)</label><input id="sBridgeUrl" type="text" placeholder="http://127.0.0.1:8787"></div>
+        <div class="field"><label for="sAdminSecret">Admin secret (this tab only)</label><input id="sAdminSecret" type="password" autocomplete="off" placeholder="Never saved"></div>
+        <span class="hint" style="font-size:.72rem;color:var(--text-muted)">The secret is kept in memory for this tab and cleared on reload. It is never written to storage, cookies or the URL.</span>
+        <div class="seclabel">Expose as T3/OpenCode command</div>
+        <div class="expose-list" id="exposeList"><div class="hint">Loading…</div></div>
+      </section>
+
+      <section class="settings-card">
+        <h2><span class="n">2</span>Sync & device</h2>
+        <p class="sub">What this browser has cached and when it last talked to the server.</p>
+        <label class="expose-row" style="justify-content:flex-start;gap:10px">
+          <span class="switch"><input type="checkbox" id="sAutoSync" checked><span class="slider"></span></span>
+          Auto-refresh the library
+        </label>
+        <div class="kv"><span class="k">Cached prompts</span><span class="v" id="sCacheCount">0</span></div>
+        <div class="kv"><span class="k">Last sync</span><span class="v" id="sLastSync">never</span></div>
+        <div class="kv"><span class="k">Connection</span><span class="v" id="sConn">connecting</span></div>
+        <div class="kv"><span class="k">Conflict policy</span><span class="v">last write wins</span></div>
+        <div class="kv"><span class="k">History</span><span class="v">every edit kept, restorable</span></div>
+      </section>
+
+      <section class="settings-card">
+        <h2><span class="n">3</span>T3 orchestration</h2>
+        <p class="sub">Compose a T3 task from the selected prompt and copy it into T3 Code.</p>
+        <div class="field"><label for="sAgent">Agent</label><input id="sAgent" type="text" value="general" placeholder="general"></div>
+        <div class="field"><label for="sModel">Model</label><input id="sModel" type="text" placeholder="leave blank to inherit"></div>
+        <div class="kv"><span class="k">Selected prompt</span><span class="v" id="sSelected">none</span></div>
+        <div class="detail-actions">
+          <button class="btn" id="sDelegateBtn" type="button">Delegate prompt to T3</button>
+          <button class="btn" id="sLaunchBtn" type="button">Launch thread from prompt</button>
+        </div>
+        <div class="outbox" id="sOutbox"></div>
+        <span class="hint" style="font-size:.72rem;color:var(--text-muted)">Delegation composes a task brief with your agent/model choice and copies it. Paste it into T3 Code to run it.</span>
+      </section>
+    </div>
   </div>
 </div>
 
@@ -176,7 +249,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </dialog>
 
 <script>
-const API = '/prompts/api';
+let API = localStorage.getItem('prompt-library-api-base') || '/prompts/api';
+const SETTINGS_KEY = 'prompt-library-settings';
 const state = {
   prompts: [],
   bySlug: new Map(),
@@ -247,10 +321,12 @@ async function loadList() {
     state.nextCursor = data.next_cursor;
     state.tagList = [...new Set(state.prompts.flatMap((p) => p.tags || []))].sort();
     setConnection(true, 'Connected');
+    state.lastSync = new Date();
     hideBanner();
     renderTags();
     renderList();
     $('countText').textContent = `${state.prompts.length} prompt${state.prompts.length === 1 ? '' : 's'}`;
+    if ($('settingsView').style.display !== 'none') renderSettingsLive();
     if (state.selected && !state.bySlug.has(state.selected)) {
       state.selected = null;
       renderDetail();
@@ -639,7 +715,146 @@ $('themeBtn').onclick = () => {
   setTheme(current === 'dark' ? 'light' : 'dark');
 };
 
+// ---------------------------------------------------------------------------
+// Settings → T3 tab. Only non-secret preferences are persisted; the admin
+// secret stays in the password input for this tab's lifetime.
+// ---------------------------------------------------------------------------
+function loadSettings() {
+  try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); }
+  catch (err) { return {}; }
+}
+
+function saveSettings(patch) {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(Object.assign(loadSettings(), patch)));
+}
+
+function applySettings() {
+  const s = loadSettings();
+  $('sApiBase').value = API;
+  $('sBridgeUrl').value = s.bridgeUrl || '';
+  $('sAgent').value = s.agent || 'general';
+  $('sModel').value = s.model || '';
+  $('sAutoSync').checked = s.autoSync !== false;
+}
+
+function showView(name) {
+  const settings = name === 'settings';
+  $('libraryView').style.display = settings ? 'none' : '';
+  $('settingsView').style.display = settings ? '' : 'none';
+  $('tabLibrary').classList.toggle('active', !settings);
+  $('tabSettings').classList.toggle('active', settings);
+  if (settings) renderSettingsLive();
+}
+
+function renderSettingsLive() {
+  $('sCacheCount').textContent = String(state.prompts.length);
+  $('sLastSync').textContent = state.lastSync ? state.lastSync.toLocaleTimeString() : 'never';
+  $('sConn').textContent = state.online ? 'connected' : 'unreachable';
+  const selected = state.selected ? state.bySlug.get(state.selected) : null;
+  $('sSelected').textContent = selected ? selected.title : 'none';
+  renderExposeList();
+}
+
+function renderExposeList() {
+  const list = $('exposeList');
+  if (!state.prompts.length) {
+    list.innerHTML = '<div class="hint">No prompts loaded yet.</div>';
+    return;
+  }
+  list.innerHTML = '';
+  for (const p of state.prompts) {
+    const row = document.createElement('div');
+    row.className = 'expose-row';
+    row.innerHTML = `
+      <label for="expose-${esc(p.slug)}" title="${esc(p.title)}">${esc(p.title)}</label>
+      <span class="switch"><input type="checkbox" id="expose-${esc(p.slug)}" data-slug="${esc(p.slug)}" ${p.expose_as_command ? 'checked' : ''}><span class="slider"></span></span>`;
+    const input = row.querySelector('input');
+    input.onchange = () => toggleExpose(p.slug, input);
+    list.appendChild(row);
+  }
+}
+
+async function toggleExpose(slug, input) {
+  let secret = $('sAdminSecret').value;
+  if (!secret) {
+    secret = window.prompt('Admin secret to change what is exposed to T3:') || '';
+    if (!secret) { input.checked = !input.checked; return; }
+  }
+  input.disabled = true;
+  try {
+    const updated = await fetchJSON(`${API}/prompts/${encodeURIComponent(slug)}/metadata`, {
+      method: 'PATCH',
+      headers: {'Content-Type': 'application/json', 'X-Admin-Secret': secret},
+      body: JSON.stringify({expose_as_command: input.checked}),
+    });
+    const known = state.bySlug.get(slug);
+    if (known) known.expose_as_command = updated.expose_as_command;
+    showBanner(`"${updated.title}" is now ${updated.expose_as_command ? 'exposed' : 'hidden'} for T3.`, false);
+  } catch (err) {
+    input.checked = !input.checked;
+    showBanner(err.status === 401
+      ? 'The admin secret was rejected. Nothing changed.'
+      : (err.message || 'Could not update the T3 exposure.'), true);
+  } finally {
+    input.disabled = false;
+  }
+}
+
+function composeTask(kind) {
+  const p = state.selected ? state.bySlug.get(state.selected) : null;
+  if (!p) { showBanner('Select a prompt in the library first.', true); return ''; }
+  const agent = $('sAgent').value.trim() || 'general';
+  const model = $('sModel').value.trim();
+  const header = kind === 'launch'
+    ? 'Launch a T3 thread for this task.'
+    : 'Delegate this task in T3.';
+  const lines = [
+    header,
+    `Agent: ${agent}${model ? ` (${model})` : ''}`,
+    `Prompt: ${p.title} (/${p.slug}, v${p.current_version})`,
+    '',
+    p.body,
+  ];
+  if (p.agent_hint) lines.push('', `Hint: ${p.agent_hint}`);
+  if ((p.variables || []).length) {
+    lines.push('', `Variables to fill: ${extractVars(p.body).map((v) => `{{${v}}}`).join(', ')}`);
+  }
+  return lines.join('\n');
+}
+
+async function copyComposed(kind) {
+  const text = composeTask(kind);
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    const out = $('sOutbox');
+    out.textContent = text;
+    out.className = 'outbox show';
+    showBanner('Task copied. Paste it into T3 Code.', false);
+  } catch (err) {
+    showBanner('Copy failed. Select the task text below.', true);
+    const out = $('sOutbox');
+    out.textContent = text;
+    out.className = 'outbox show';
+  }
+}
+
+$('tabLibrary').onclick = () => showView('library');
+$('tabSettings').onclick = () => showView('settings');
+$('sApiBase').onchange = (event) => {
+  API = event.target.value.trim() || '/prompts/api';
+  localStorage.setItem('prompt-library-api-base', API);
+  loadList();
+};
+$('sBridgeUrl').onchange = (event) => saveSettings({bridgeUrl: event.target.value.trim()});
+$('sAgent').onchange = (event) => saveSettings({agent: event.target.value.trim()});
+$('sModel').onchange = (event) => saveSettings({model: event.target.value.trim()});
+$('sAutoSync').onchange = (event) => saveSettings({autoSync: event.target.checked});
+$('sDelegateBtn').onclick = () => copyComposed('delegate');
+$('sLaunchBtn').onclick = () => copyComposed('launch');
+
 initTheme();
+applySettings();
 loadList();
 </script>
 </body>
