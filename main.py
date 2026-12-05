@@ -18,6 +18,7 @@ from pull_requests import router as pull_requests_router
 from wayfinder import router as wayfinder_router
 from email_triage import router as email_triage_router
 from homepage import render_homepage
+from prompt_library_routes import router as prompt_library_router
 
 # ---------------------------------------------------------------------------
 # Constants & Config
@@ -179,6 +180,7 @@ app.include_router(wayfinder_router)
 app.include_router(pull_requests_router)
 app.include_router(antigravity_router)
 app.include_router(email_triage_router)
+app.include_router(prompt_library_router)
 
 
 # ---------------------------------------------------------------------------
@@ -251,7 +253,10 @@ def mount_static_dirs(app):
         return
     # These directories are served by their own routers (self-contained HTML),
     # so they must not also be mounted as raw static file trees.
-    router_owned = {"wayfinder", "pull-requests", "email-triage", "antigravity"}
+    router_owned = {
+        "wayfinder", "pull-requests", "email-triage", "antigravity",
+        "prompt-library",
+    }
     for sub in sorted(STATIC_DIR.iterdir()):
         if sub.is_dir():
             if sub.name in router_owned:
