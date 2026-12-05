@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comics Reading Guide — from the DC_MARVEL_COMICSS archive</title>
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#12161f; --panel2:#171c27; --line:#252c3a;
+    --text:#e7ecf5; --muted:#9aa6bb; --faint:#6b768a;
+    --marvel:#ff4d4d; --dc:#4d9bff; --other:#b06cff;
+    --now:#3ddc84; --next:#54a0ff; --later:#ffb454; --drop:#7b8496;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  a{color:inherit}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 22px 90px}
+
+  /* ---------- HERO ---------- */
+  header.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+    background:radial-gradient(900px 380px at 12% -10%,rgba(255,77,77,.20),transparent 60%),
+               radial-gradient(900px 380px at 88% -10%,rgba(77,155,255,.20),transparent 60%),
+               linear-gradient(180deg,#10141d,#0b0d12);padding:44px 0 30px}
+  .kicker{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);font-weight:700}
+  h1{margin:10px 0 8px;font-size:clamp(28px,4.6vw,48px);line-height:1.06;letter-spacing:-.02em}
+  h1 span{background:linear-gradient(90deg,var(--marvel),var(--dc),var(--other));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{max-width:760px;color:var(--muted);font-size:15px;margin:0 0 20px}
+  .stats{display:flex;flex-wrap:wrap;gap:9px}
+  .stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;
+    padding:6px 13px;font-size:12px;color:var(--muted)}
+  .stat b{color:var(--text)}
+
+  /* ---------- NAV ---------- */
+  nav{position:sticky;top:0;z-index:20;background:rgba(11,13,18,.92);
+    backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:10px 0}
+  .navrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  button{font:inherit;cursor:pointer;color:var(--muted);background:var(--panel);
+    border:1px solid var(--line);border-radius:9px;padding:7px 13px;font-size:13px;transition:.16s}
+  button:hover{color:var(--text);border-color:#3a4457}
+  button.active{color:#fff;border-color:transparent}
+  button[data-studio="all"].active{background:#39435a}
+  button[data-studio="marvel"].active{background:var(--marvel)}
+  button[data-studio="dc"].active{background:var(--dc)}
+  button[data-studio="other"].active{background:var(--other)}
+  .spacer{flex:1}
+  input[type=search]{background:var(--panel);border:1px solid var(--line);color:var(--text);
+    border-radius:9px;padding:8px 12px;font-size:13px;width:210px;outline:none}
+  input[type=search]:focus{border-color:#4a5670}
+  .mini{padding:6px 10px;font-size:12px}
+
+  /* ---------- SECTIONS ---------- */
+  section{padding-top:34px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  h2{margin:0;font-size:22px;letter-spacing:-.01em}
+  .sec-sub{color:var(--faint);font-size:13px}
+  .rule{height:1px;background:var(--line);margin:6px 0 0}
+
+  /* ---------- READING ORDER ---------- */
+  .phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  .phase{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px 17px;position:relative;overflow:hidden}
+  .phase:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--ph)}
+  .phase h3{margin:0 0 4px;font-size:14px;color:var(--ph)}
+  .phase p{margin:0 0 10px;color:var(--muted);font-size:12.5px}
+  .phase ol{margin:0;padding-left:19px;color:var(--text);font-size:13px}
+  .phase li{margin:3px 0;padding-left:2px}
+  .phase li::marker{color:var(--ph);font-weight:700}
+  .callout{margin-top:14px;background:linear-gradient(90deg,rgba(176,108,255,.12),rgba(176,108,255,.02));
+    border:1px solid rgba(176,108,255,.35);border-radius:var(--radius);padding:15px 18px;font-size:13.5px}
+  .callout b{color:#c9a3ff}
+  .callout code{background:rgba(0,0,0,.35);padding:2px 6px;border-radius:5px;font-size:12px;color:#e3d3ff}
+
+  /* ---------- ROADS ---------- */
+  .road{margin-top:20px}
+  .road-head{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+  .road-dot{width:11px;height:11px;border-radius:50%;background:var(--rc);box-shadow:0 0 16px var(--rc)}
+  .road-head h3{margin:0;font-size:19px}
+  .road-head .cnt{color:var(--faint);font-size:12px}
+  .cat{margin:0 0 18px}
+  .cat-head{display:flex;align-items:center;gap:9px;margin:0 0 9px;flex-wrap:wrap}
+  .cat-head h4{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:#c3ccdd}
+  .cat-head .hint{color:var(--faint);font-size:12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:11px}
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px 14px;
+    display:flex;flex-direction:column;gap:8px;transition:.16s}
+  .card:hover{border-color:#3b465c;transform:translateY(-1px)}
+  .card.done{opacity:.45}
+  .card-top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+  .title{font-weight:650;font-size:14.5px;line-height:1.25}
+  .year{color:var(--faint);font-size:11.5px;font-weight:500;margin-left:4px}
+  .pill{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    border-radius:999px;padding:3px 8px;white-space:nowrap;border:1px solid}
+  .pill.now{color:var(--now);border-color:rgba(61,220,132,.4);background:rgba(61,220,132,.10)}
+  .pill.next{color:var(--next);border-color:rgba(84,160,255,.4);background:rgba(84,160,255,.10)}
+  .pill.later{color:var(--later);border-color:rgba(255,180,84,.4);background:rgba(255,180,84,.10)}
+  .pill.drop{color:var(--drop);border-color:rgba(123,132,150,.4);background:rgba(123,132,150,.10)}
+  .why{color:var(--muted);font-size:12.5px;margin:0}
+  .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;
+    border-top:1px dashed var(--line);padding-top:8px;margin-top:auto}
+  .src{color:var(--faint);font-size:11px;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .chk{display:flex;align-items:center;gap:5px;color:var(--faint);font-size:11.5px;cursor:pointer;user-select:none}
+  .chk input{accent-color:var(--now);cursor:pointer}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;margin:4px 0 0;font-size:12px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .empty{display:none;padding:26px;text-align:center;color:var(--faint);border:1px dashed var(--line);border-radius:12px}
+  footer{border-top:1px solid var(--line);margin-top:38px;padding-top:18px;color:var(--faint);font-size:12px}
+  @media(max-width:640px){input[type=search]{width:100%}.spacer{display:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">Reading system · built from a 27,138-line channel export</div>
+    <h1>Comics Reading Guide <span>by Studio</span></h1>
+    <p class="lede">A triage of the <b>t.me/DC_MARVEL_COMICSS</b> archive (Aug 2021 → 2026): what to read first, what to park until you know more, and what to skip. Organised into three studio roads, then into subcategories.</p>
+    <div class="stats">
+      <div class="stat"><b>3</b> studio roads</div>
+      <div class="stat"><b>~3,170</b> unique files</div>
+      <div class="stat"><b>236</b> titled entries</div>
+      <div class="stat"><b>4</b> priority tiers</div>
+      <div class="stat"><b>6</b> reading phases</div>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap navrow">
+    <div class="tabs" id="studioTabs">
+      <button data-studio="all" class="active">All roads</button>
+      <button data-studio="marvel">Marvel</button>
+      <button data-studio="dc">DC</button>
+      <button data-studio="other">Others</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="tabs" id="statusTabs">
+      <button data-status="all" class="active">All tiers</button>
+      <button data-status="now">Read now</button>
+      <button data-status="next">Read next</button>
+      <button data-status="later">Save for later</button>
+      <button data-status="drop">Drop</button>
+    </div>
+    <input type="search" id="search" placeholder="Search titles…" aria-label="Search titles">
+    <button class="mini" id="reset">Reset progress</button>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <section id="order">
+    <div class="sec-head">
+      <h2>Master reading order</h2>
+      <span class="sec-sub">Follow the phases in order. Within a phase, follow the numbered list.</span>
+      <div class="rule" style="flex-basis:100%"></div>
+    </div>
+    <div class="phases">
+      <div class="phase" style="--ph:#9aa6bb">
+        <h3>Phase 0 — Ground rules</h3>
+        <p>Read these four before you open a single issue.</p>
+        <ol>
+          <li>This channel is a firehose, not a curated list — it uploads on request.</li>
+          <li>Prefer <b>.cbr/.cbz</b> over <b>.pdf</b>; the channel admitted some PDFs are low quality.</li>
+          <li>Skip duplicates (Secret Wars, Aquaman: The Becoming, Absolute Carnage appear multiple times).</li>
+          <li>No issue #1? Stop. Most runs here are partial.</li>
+        </ol>
+      </div>
+      <div class="phase" style="--ph:var(--now)">
+        <h3>Phase 1 — The core ten</h3>
+        <p>Self-contained. Zero homework. Build taste here.</p>
+        <ol>
+          <li>Watchmen #1–12</li><li>Spider-Man: Kraven's Last Hunt</li>
+          <li>Daredevil: Born Again</li><li>Daredevil: The Man Without Fear</li>
+          <li>Wolverine: Old Man Logan</li><li>All-Star Superman</li>
+          <li>The Sandman v1</li><li>Ms. Marvel by G. Willow Wilson v1</li>
+          <li>Invincible</li><li>Kingdom Come</li>
+        </ol>
+      </div>
+      <div class="phase" style="--ph:var(--next)">
+        <h3>Phase 2 — Character doorways</h3>
+        <p>Modern, friendly jumping-on points.</p>
+        <ol>
+          <li>Moon Knight (2021) #1–8</li><li>Daredevil by Zdarsky v1</li>
+          <li>Fantastic Four by Slott v1</li><li>Doctor Strange by Waid v1</li>
+          <li>Hawkeye v1 → v2–6</li><li>Black Panther (2021) #1–3</li>
+          <li>She-Hulk (2022) #1</li><li>Green Lantern #1 (2021)</li>
+        </ol>
+      </div>
+      <div class="phase" style="--ph:var(--later)">
+        <h3>Phase 3 — Events ladder</h3>
+        <p>One event at a time, in this order.</p>
+        <ol>
+          <li>Flashpoint (2011)</li><li>House of M (2005)</li>
+          <li>Infinity Gauntlet (1991)</li><li>Civil War</li>
+          <li>Secret Invasion</li><li>Siege</li>
+          <li>Hickman saga (see callout)</li><li>Secret Wars #0–9</li>
+        </ol>
+      </div>
+      <div class="phase" style="--ph:var(--other)">
+        <h3>Phase 4 — Deep sagas</h3>
+        <p>Only after Phase 3. These assume continuity.</p>
+        <ol>
+          <li>Immortal Hulk v1–10</li><li>Cates symbiote run</li>
+          <li>Jason Aaron Avengers v1–9</li><li>Krakoa X-Men</li>
+          <li>Blackest Night</li><li>Dark Nights: Metal / Death Metal</li>
+          <li>Blood Hunt</li>
+        </ol>
+      </div>
+      <div class="phase" style="--ph:var(--drop)">
+        <h3>Phase 5 — Elsewhere</h3>
+        <p>Indie, manga, and the occasionally-good oddity.</p>
+        <ol>
+          <li>The Boys + Herogasm</li><li>Jupiter's Legacy</li>
+          <li>Radiant Black v1</li><li>Sin City v1</li>
+          <li>Tintin</li><li>Paper Girls</li>
+          <li>Attack on Titan / JoJo (if you like manga)</li>
+        </ol>
+      </div>
+    </div>
+    <div class="callout">
+      <b>The Hickman trap:</b> these TPBs look unrelated in the channel but are one continuous saga. Read them strictly in this order, or not at all:<br>
+      <code>Avengers by Hickman v1–3</code> → <code>New Avengers by Hickman v1–2</code> → <code>Avengers: Time Runs Out v1–4</code> → <code>Secret Wars: Last Days</code> → <code>Secret Wars #0–9</code>.
+    </div>
+  </section>
+
+  <section id="roads">
+    <div class="sec-head">
+      <h2>The three roads</h2>
+      <span class="sec-sub">Filter above. Tick a book to mark it read — progress is saved in your browser.</span>
+      <div class="rule" style="flex-basis:100%"></div>
+    </div>
+    <div class="legend" id="legend">
+      <span><i class="pill now">Read now</i> complete story, no homework</span>
+      <span><i class="pill next">Read next</i> good jump-on point</span>
+      <span><i class="pill later">Save later</i> needs continuity</span>
+      <span><i class="pill drop">Drop</i> low payoff / filler</span>
+    </div>
+    <div id="catalog"></div>
+    <div class="empty" id="empty">No titles match these filters.</div>
+  </section>
+
+  <footer>
+    Source: <code>comics.md</code> — t.me/DC_MARVEL_COMICSS channel export, Aug 2021 → 2026. Self-contained artifact; no network requests. Statuses are editorial triage, not quality scores.
+  </footer>
+</div>
+
+<script>
+const BOOKS = [
+/* ================= MARVEL ================= */
+{studio:"marvel",cat:"Prestige / Standalone",status:"now",title:"Daredevil: Born Again",year:"1986",why:"Frank Miller's definitive Daredevil. Self-contained fall-and-rebuild story.",src:"~line 5118"},
+{studio:"marvel",cat:"Prestige / Standalone",status:"now",title:"Daredevil: The Man Without Fear",year:"1993",why:"The origin. Read before or after Born Again; both stand alone.",src:"~line 3517"},
+{studio:"marvel",cat:"Prestige / Standalone",status:"now",title:"Wolverine: Old Man Logan",year:"2008",why:"Future-set, self-contained, one of the most famous Wolverine stories.",src:"~line 3981"},
+{studio:"marvel",cat:"Prestige / Standalone",status:"now",title:"Spider-Man: Kraven's Last Hunt",year:"1987",why:"Six issues. Peak Spider-Man, no continuity required.",src:"~line 237"},
+{studio:"marvel",cat:"Prestige / Standalone",status:"now",title:"Spider-Man: Life Story",year:"2019",why:"Ages Peter across decades against real history. Complete in one TPB.",src:"~line 2425"},
+{studio:"marvel",cat:"Prestige / Standalone",status:"now",title:"Spider-Man: Blue",year:"2002",why:"Melancholy, self-contained look at Peter and Gwen.",src:"story titles"},
+{studio:"marvel",cat:"Prestige / Standalone",status:"now",title:"Marvel 1602",year:"2003",why:"Marvel heroes in Elizabethan England. Elseworld — nothing to learn first.",src:"~line 4459"},
+{studio:"marvel",cat:"Prestige / Standalone",status:"now",title:"Marvel Ruins",year:"2001",why:"Dark 'what the world would really look like' counterpoint to Watchmen.",src:"~line 4439"},
+{studio:"marvel",cat:"Prestige / Standalone",status:"now",title:"JLA/Avengers & DC vs Marvel",year:"1996 / 2004",why:"Marvel/DC crossover treats; light continuity, best after Phase 1.",src:"story titles"},
+
+{studio:"marvel",cat:"Character Doorways",status:"next",title:"Ms. Marvel by G. Willow Wilson v1–5",year:"2015–19",why:"Kamala Khan is a superb modern entry point. Start at v1.",src:"~line 3491"},
+{studio:"marvel",cat:"Character Doorways",status:"next",title:"Moon Knight (2021) #1–8",year:"2021–22",why:"New-reader friendly run; the 2014 vols are a different beast.",src:"~line 1445"},
+{studio:"marvel",cat:"Character Doorways",status:"next",title:"Doctor Strange by Mark Waid v1–4",year:"2018–20",why:"Space-era Strange. Clean jumping-on, four tidy TPBs.",src:"~line 819"},
+{studio:"marvel",cat:"Character Doorways",status:"next",title:"Fantastic Four by Dan Slott v1–6",year:"2018–21",why:"Modern FF relaunch; starts with 'Fourever'.",src:"~line 792"},
+{studio:"marvel",cat:"Character Doorways",status:"next",title:"Daredevil by Chip Zdarsky v1",year:"2019",why:"Best after Born Again. Later vols (6, 7) are mid-run — don't start there.",src:"~line 3491+"},
+{studio:"marvel",cat:"Character Doorways",status:"next",title:"Hawkeye v1 → v2–6",year:"2012–16",why:"Fraction/Aja run. Channel has v2–6; find v1 first or the joke lands flat.",src:"~line 1289"},
+{studio:"marvel",cat:"Character Doorways",status:"next",title:"Black Panther (2021) #1–3 + Shuri",year:"2021–22",why:"T'Challa vs the X-Men of Mars; Shuri spins out of it.",src:"~line 64"},
+{studio:"marvel",cat:"Character Doorways",status:"next",title:"She-Hulk #1",year:"2022",why:"Bright, funny reset of Jen Walters. Opens a new era.",src:"~line 1019"},
+{studio:"marvel",cat:"Character Doorways",status:"next",title:"Thor: God of Thunder v1–4",year:"2013–14",why:"Jason Aaron's celebrated run; three time-eras of Thor. Great on its own.",src:"~line 402"},
+{studio:"marvel",cat:"Character Doorways",status:"next",title:"Captain America by Ta-Nehisi Coates v1–5",year:"2018–22",why:"Post-Hydra Cap. Political, distinctive, self-contained arc.",src:"~line 2538"},
+{studio:"marvel",cat:"Character Doorways",status:"next",title:"Miles Morales: Ultimate Spider-Man Ultimate Collection v1",year:"2019",why:"Miles' origin in one big volume. Clean start.",src:"~line 3766"},
+{studio:"marvel",cat:"Character Doorways",status:"next",title:"Superior Spider-Man v1–4",year:"2013–14",why:"Fun, but ideally after you know Peter. Needs 'Dying Wish' as prologue.",src:"~line 1424"},
+
+{studio:"marvel",cat:"Writer Sagas",status:"later",title:"Hickman: Avengers + New Avengers + Time Runs Out",year:"2012–15",why:"The channel has almost the whole saga. Read in strict order — see callout above.",src:"~line 314–378"},
+{studio:"marvel",cat:"Writer Sagas",status:"later",title:"Jason Aaron: Avengers v1–9",year:"2018–21",why:"Nine volumes: Final Host → World Tour → … → World War She-Hulk. Long haul.",src:"~line 518"},
+{studio:"marvel",cat:"Writer Sagas",status:"later",title:"Donny Cates: Venom v4–5, Absolute Carnage, King in Black, Hulk #1–4",year:"2018–22",why:"A two-year symbiote epic. Reads far better with earlier Venom context.",src:"~line 172–254"},
+{studio:"marvel",cat:"Writer Sagas",status:"later",title:"Immortal Hulk v1–10",year:"2018–21",why:"Horror-inflected, long, and full of Hulk continuity. Huge payoff, terrible entry point.",src:"story titles"},
+{studio:"marvel",cat:"Writer Sagas",status:"later",title:"Krakoa X-Men: Excalibur, X-Force, Uncanny X-Men, Extermination",year:"2019–22",why:"Mutant-kind-as-nation era. Dense; needs the Krakoa premise first.",src:"story titles"},
+
+{studio:"marvel",cat:"Events & Crossovers",status:"later",title:"Infinity (2014) + Infinity Gauntlet (1991)",year:"1991 / 2014",why:"Two different Thanos epics. The 1991 one is the classic; 2014 ties into Hickman.",src:"~line 490 / 4825"},
+{studio:"marvel",cat:"Events & Crossovers",status:"later",title:"House of M (2005) + tie-ins",year:"2005",why:"Reality-altering event; the channel has the full tie-in spread.",src:"~line 2160"},
+{studio:"marvel",cat:"Events & Crossovers",status:"later",title:"Civil War / Secret Invasion / Siege",year:"2006–11",why:"The classic 2000s event trilogy. Read in that order.",src:"story titles"},
+{studio:"marvel",cat:"Events & Crossovers",status:"later",title:"World War Hulk (Collection)",year:"2007–08",why:"Payoff to Planet Hulk. Better if you've read the exile first.",src:"~line 202"},
+{studio:"marvel",cat:"Events & Crossovers",status:"later",title:"King in Black + Absolute Carnage + tie-ins",year:"2019–21",why:"Symbiote climax. Read after the Cates Venom volumes.",src:"~line 251"},
+{studio:"marvel",cat:"Events & Crossovers",status:"later",title:"Secret Wars (2015) #0–9 + Prelude + Last Days",year:"2015",why:"The Big One. Meaningless without the Hickman lead-in.",src:"~line 388 / 2841"},
+{studio:"marvel",cat:"Events & Crossovers",status:"later",title:"A.X.E.: Judgment Day / Blood Hunt / Empyre / War of the Realms",year:"2020–24",why:"Later events with sprawling tie-ins. Only for readers already deep in.",src:"story titles"},
+{studio:"marvel",cat:"Events & Crossovers",status:"later",title:"Heroes Reborn / Avengers Forever / Avengers Mech Strike",year:"2021",why:"Alternate-reality and novelty runs — fun, but not foundational.",src:"~line 1529"},
+
+{studio:"marvel",cat:"Spider-Man Line",status:"next",title:"The Amazing Spider-Man (Nick Spencer, 2018–22)",year:"2018–22",why:"The main ASM ongoing — the channel has dozens of issues (#49, Blood Hunt, etc.). Sample after the core ten.",src:"~line 7361 / 23064"},
+{studio:"marvel",cat:"Spider-Man Line",status:"next",title:"The Amazing Spider-Man Vol. 1–3 (2026)",year:"2026",why:"Newest collected relaunch (Vol. 3 = 'Resolute'). A clean modern starting point.",src:"~line 26846"},
+{studio:"marvel",cat:"Spider-Man Line",status:"later",title:"Amazing Spider-Man: One More Day",year:"2007",why:"Famous and controversial. Only lands if you already know Peter/MJ history.",src:"~line 11450"},
+{studio:"marvel",cat:"Spider-Man Line",status:"later",title:"Amazing Spider-Man: Venom Inc.",year:"2018",why:"Crossover; needs the symbiote context first.",src:"~line 20196"},
+{studio:"marvel",cat:"Spider-Man Line",status:"later",title:"Spider-Man: Dying Wish",year:"2013",why:"Collects ASM #698–700. Prologue to Superior Spider-Man — read before it.",src:"~line 1395"},
+{studio:"marvel",cat:"Spider-Man Line",status:"later",title:"Amazing Spider-Man 2099 Companion",year:"2020",why:"Collects the 2099 one-shots plus ASM #32–36. Niche but complete.",src:"~line 17954"},
+{studio:"marvel",cat:"Spider-Man Line",status:"later",title:"Amazing Spider-Man: Blood Hunt #1–3",year:"2024",why:"Tie-in to the Blood Hunt event; skip unless you're reading that event.",src:"~line 23065"},
+{studio:"marvel",cat:"Spider-Man Line",status:"drop",title:"Amazing Spider-Man/Ghost Rider: Motorstorm / Secret Invasion: ASM #1,3",year:"various",why:"Novelty one-shot and event tie-ins. Low payoff.",src:"~line 6341 / 13357"},
+
+{studio:"marvel",cat:"More Marvel Lanes",status:"next",title:"Guardians of the Galaxy Vol. 1–5",year:"2013–15",why:"The channel has all five vols. Fun, cosmic, and a friendly read after Phase 2.",src:"~line 3147"},
+{studio:"marvel",cat:"More Marvel Lanes",status:"next",title:"Loki: The God Who Fell To Earth",year:"2019",why:"Short, characterful Loki run. No deep Asgard homework needed.",src:"~line 2506"},
+{studio:"marvel",cat:"More Marvel Lanes",status:"next",title:"Ironheart — Riri Williams",year:"2016",why:"Riri's origin collection. Clean start for a modern Iron Man successor.",src:"story titles"},
+{studio:"marvel",cat:"More Marvel Lanes",status:"next",title:"Captain America by Chip Zdarsky Vol. 1",year:"2026",why:"Newest Cap run ('Our Secret Wars'). Fresh jumping-on point.",src:"~line 231"},
+{studio:"marvel",cat:"More Marvel Lanes",status:"later",title:"Eternals Vol. 1: Never Die. Never Win",year:"2021",why:"Gillen/Ribic reimagining. Best after you know the cosmic side.",src:"~line 2976"},
+{studio:"marvel",cat:"More Marvel Lanes",status:"later",title:"Spider-Verse (2015 TPB) + Edge of Spider-Verse",year:"2015–22",why:"Every Spider ever. Celebratory but assumes you know the spider-mythos.",src:"~line 3015"},
+{studio:"marvel",cat:"More Marvel Lanes",status:"later",title:"Spider-Woman Vol. 1 Bad Blood / Vol. 3 Back To Basics",year:"2020–21",why:"Jessica Drew's modern run. Vol 2 is a King in Black tie-in.",src:"~line 698"},
+{studio:"marvel",cat:"More Marvel Lanes",status:"later",title:"Superior / Infamous Iron Man",year:"2015–17",why:"Doctor Doom in the armor. Needs Fantastic Four/Doom context.",src:"story titles"},
+{studio:"marvel",cat:"More Marvel Lanes",status:"later",title:"Nova Vol. 1–3 (Annihilation–Conquest, Knowhere, Secret Invasion)",year:"2007–09",why:"Cosmic Marvel cornerstone; ties into the Annihilation saga.",src:"~line 3121"},
+{studio:"marvel",cat:"More Marvel Lanes",status:"later",title:"Old Man Hawkeye #1–12 / Old Man Quill",year:"2018–19",why:"Set in the Old Man Logan future. Read that first.",src:"story titles"},
+{studio:"marvel",cat:"More Marvel Lanes",status:"later",title:"Young Avengers (2005 & 2013) / Avengers: The Initiative",year:"2005–10",why:"Team books built on years of Avengers continuity.",src:"story titles"},
+{studio:"marvel",cat:"More Marvel Lanes",status:"later",title:"Sentry (2000) / Sentry: Reborn / Squadron Supreme",year:"2000–06",why:"Deep-cut Marvel; rewarding, but you need the history.",src:"story titles"},
+{studio:"marvel",cat:"More Marvel Lanes",status:"later",title:"Tomb of Dracula TPB / Midnight Suns (2022) / Hellblazer-adjacent horror",year:"2017–22",why:"Marvel's supernatural corner. Niche, atmosphere-heavy.",src:"story titles"},
+{studio:"marvel",cat:"More Marvel Lanes",status:"later",title:"The Totally Awesome Hulk (Cho Time) / Iron Man 2020 / Amadeus Cho",year:"2016–20",why:"Alternate heroes taking classic mantles. Needs context.",src:"story titles"},
+{studio:"marvel",cat:"More Marvel Lanes",status:"later",title:"Ultimate Galactus Trilogy / Ultimate Invasion",year:"2006 / 2024",why:"Ultimate Universe threads; the 2024 one pays off decades of setup.",src:"~line 2391 / 214"},
+{studio:"marvel",cat:"More Marvel Lanes",status:"later",title:"Kang the Conqueror / Timeless / Strange Academy / Wiccan: Witches' Road",year:"2021–26",why:"Modern deep cuts. Save for after the events ladder.",src:"~line 5352 / 233"},
+{studio:"marvel",cat:"More Marvel Lanes",status:"later",title:"Asgardians of the Galaxy / Mighty Thor (2016) / Valkyrie: Jane Foster",year:"2016–20",why:"Thor-side spin-offs; enjoyable after the Aaron run.",src:"file analysis"},
+{studio:"marvel",cat:"More Marvel Lanes",status:"drop",title:"Morbius: Bond of Blood / Deadly Neighborhood Spider-Man / Spider-Punk",year:"2021–22",why:"Minor Spider-adjacent one-shots. Skip unless you love the character.",src:"story titles"},
+{studio:"marvel",cat:"More Marvel Lanes",status:"drop",title:"2026 novelties: Marvel Zero, Godzilla, Superior Avengers, Rocket Raccoon Rewind, X-Men '97, Marvel-Verse",year:"2024–26",why:"New/novelty one-shots with no build-up yet. Wait and see.",src:"~line 208–231"},
+
+{studio:"marvel",cat:"Skip / Filler",status:"drop",title:"Event tie-in one-shots (Devil's Reign, King in Black, Death of Doctor Strange, War of the Realms)",year:"2021–22",why:"Dozens of #1s that only matter if you're reading the main event. Skip by default.",src:"~line 290+"},
+{studio:"marvel",cat:"Skip / Filler",status:"drop",title:"What If… Miles Morales #1–3 / What If? Spider-Man",year:"2022–26",why:"Elseworld novelties. Cute, disposable.",src:"~line 4352"},
+{studio:"marvel",cat:"Skip / Filler",status:"drop",title:"Deadpool Kills the Marvel Universe / Deadpool vs Thanos / Deadpool: Samurai",year:"2012–22",why:"One-note humour. Fine if you love Deadpool; otherwise skip.",src:"~line 3224 / 5276"},
+{studio:"marvel",cat:"Skip / Filler",status:"drop",title:"Niche: Skaar, Darkhawk, Balder, Hyperion, Power Pack, Force Works, Marvel-Verse, Gwenpool",year:"various",why:"No reason to start here unless the character is already a favourite.",src:"story titles"},
+{studio:"marvel",cat:"Skip / Filler",status:"drop",title:"Marvel Zombies (-1, Resurrection)",year:"2006–19",why:"Gore novelty; self-contained but low long-term value.",src:"~line 3069"},
+{studio:"marvel",cat:"Skip / Filler",status:"drop",title:"Minor one-shots: Extreme Venomverse, Marvel-Verse Spider-Gwen, Superboy Spectacular, Groot Infinity Comic",year:"various",why:"Standalone curiosities with no build-up. Safe to skip.",src:"file analysis"},
+
+/* ================= DC ================= */
+{studio:"dc",cat:"Prestige / Graphic Novels",status:"now",title:"Watchmen #1–12",year:"1986–87",why:"The definitive deconstruction. Start here. (Ignore 'Before Watchmen' until later.)",src:"~line 2914"},
+{studio:"dc",cat:"Prestige / Graphic Novels",status:"now",title:"The Sandman v1–10",year:"1989–96",why:"Neil Gaiman's mythic fantasy. Read v1, decide if you continue.",src:"~line 2745"},
+{studio:"dc",cat:"Prestige / Graphic Novels",status:"now",title:"All-Star Superman",year:"2005–08",why:"The definitive, self-contained Superman. Warm, brilliant, complete.",src:"file analysis"},
+{studio:"dc",cat:"Prestige / Graphic Novels",status:"now",title:"Kingdom Come",year:"1996",why:"Elseworld: gods vs mortals. No continuity needed.",src:"file analysis"},
+{studio:"dc",cat:"Prestige / Graphic Novels",status:"now",title:"Batman: The Killing Joke",year:"1988",why:"The Joker's 'origin'. Short, infamous, self-contained.",src:"~line 3725"},
+{studio:"dc",cat:"Prestige / Graphic Novels",status:"now",title:"Batman: The Man Who Laughs",year:"2005",why:"Joker's first appearance, retold. Pairs with Killing Joke.",src:"~line 4763"},
+{studio:"dc",cat:"Prestige / Graphic Novels",status:"now",title:"Batman: Ego",year:"2000",why:"Bruce argues with Batman. One issue, huge insight.",src:"~line 2096"},
+{studio:"dc",cat:"Prestige / Graphic Novels",status:"now",title:"Batman: Dark Victory",year:"1999–2000",why:"Sequel to Year Two-era material; strong on its own.",src:"story titles"},
+{studio:"dc",cat:"Prestige / Graphic Novels",status:"now",title:"Superman: Secret Origin",year:"2009–10",why:"Definitive 21st-century Superman origin. Clean start.",src:"~line 3103"},
+{studio:"dc",cat:"Prestige / Graphic Novels",status:"now",title:"Batman: Damned / The Imposter / Last Knight on Earth",year:"2018–21",why:"Black Label one-shots — self-contained, stylistically distinct.",src:"~line 2708 / 4294"},
+{studio:"dc",cat:"Prestige / Graphic Novels",status:"now",title:"DC vs Marvel / JLA-Avengers",year:"1996 / 2004",why:"Crossover treats, minimal homework, best after Phase 1.",src:"story titles"},
+
+{studio:"dc",cat:"Character Doorways",status:"next",title:"Green Lantern #1 (2021)",year:"2021",why:"Modern GL starting point.",src:"story titles"},
+{studio:"dc",cat:"Character Doorways",status:"next",title:"Batgirls (2022)",year:"2022",why:"New-comer friendly, fast, fun.",src:"story titles"},
+{studio:"dc",cat:"Character Doorways",status:"next",title:"Supergirl: Woman of Tomorrow",year:"2021–22",why:"Self-contained Supergirl journey; widely loved.",src:"file analysis"},
+{studio:"dc",cat:"Character Doorways",status:"next",title:"I Am Batman / Nightwing / Robin / Catwoman",year:"2021–22",why:"Contemporary street-level DC. Pick the character you like.",src:"story titles"},
+{studio:"dc",cat:"Character Doorways",status:"next",title:"Doctor Fate: The Blood Price / Black Adam: The Dark Age",year:"2016–17",why:"Magic-side DC, both reasonably self-contained.",src:"~line 1031 / 2072"},
+{studio:"dc",cat:"Character Doorways",status:"next",title:"Shazam! Vol.1 / Superman vs SHAZAM!",year:"2013–21",why:"Light, accessible, family-friendly entry.",src:"~line 3181"},
+{studio:"dc",cat:"Character Doorways",status:"next",title:"The Absolute Line: Absolute Batman, Superman, Green Lantern",year:"2024–25",why:"Deliberate modern reimaginings — genuinely new-reader friendly despite being recent.",src:"~line 211–220"},
+
+{studio:"dc",cat:"Events & Crisis",status:"later",title:"Flashpoint (2011)",year:"2011",why:"The one DC event you can read fairly early. Changes everything.",src:"story titles"},
+{studio:"dc",cat:"Events & Crisis",status:"later",title:"Blackest Night / Brightest Day",year:"2009–11",why:"Green Lantern-corps-wide event with a huge tie-in web.",src:"file analysis"},
+{studio:"dc",cat:"Events & Crisis",status:"later",title:"Dark Nights: Metal / Death Metal / Dark Crisis",year:"2017–22",why:"Big, continuity-heavy, cosmic-horror crossover chain.",src:"story titles"},
+{studio:"dc",cat:"Events & Crisis",status:"later",title:"Doomsday Clock / Heroes in Crisis / Flashpoint Beyond",year:"2017–22",why:"Event sequels that pay off long-running threads.",src:"story titles"},
+{studio:"dc",cat:"Events & Crisis",status:"later",title:"Dark Knights of Steel #1–4",year:"2021–22",why:"Elseworld fantasy-court take on Superman; best after you know the cast.",src:"~line 1657"},
+
+{studio:"dc",cat:"More DC Lanes",status:"now",title:"Batman: The Dark Knight Returns",year:"1986",why:"The other Batman landmark. Self-contained, essential.",src:"file analysis"},
+{studio:"dc",cat:"More DC Lanes",status:"next",title:"Justice League",year:"2018–22",why:"The channel has a full run. Start after you know the core heroes.",src:"file analysis"},
+{studio:"dc",cat:"More DC Lanes",status:"next",title:"Suicide Squad / Teen Titans Academy",year:"2016–22",why:"Team books with approachable, fast-moving premises.",src:"story titles"},
+{studio:"dc",cat:"More DC Lanes",status:"next",title:"Flash: Fastest Man Alive / Worlds Finest / Batman vs Superman: Greatest Battles",year:"2015–21",why:"Character team-ups and showdowns; light homework.",src:"story titles"},
+{studio:"dc",cat:"More DC Lanes",status:"next",title:"Poison Ivy / Harley Quinn / Penguin / Hawkgirl / Catwoman",year:"2021–22",why:"Street-level and villain-centric DC. Pick a favourite character.",src:"file analysis"},
+{studio:"dc",cat:"More DC Lanes",status:"later",title:"Hellblazer: Rise and Fall",year:"2016",why:"Constantine's horror corner; better after Batman: Damned.",src:"story titles"},
+{studio:"dc",cat:"More DC Lanes",status:"later",title:"Batman in the Brave and the Bold: The Bronze Age / Batman Arkham: The Riddler",year:"2015–17",why:"Archive and game-adjacent Batman. Niche.",src:"story titles"},
+{studio:"dc",cat:"More DC Lanes",status:"later",title:"Absolute Wonder Woman / Jurassic League / Superman: Man of Tomorrow",year:"2024–25",why:"Modern reimaginings and elseworlds; wait for the Absolute line first.",src:"file analysis"},
+
+{studio:"dc",cat:"Skip / Filler",status:"drop",title:"Injustice: Gods Among Us Years 1–5",year:"2013–15",why:"Game tie-in, ~150 issues. Long and shallow — skip unless you love the game.",src:"~line 3807"},
+{studio:"dc",cat:"Skip / Filler",status:"drop",title:"Strange Love Adventures / Are You Afraid of Darkseid? / Earth-Prime",year:"2021–22",why:"Holiday anthologies and filler one-shots.",src:"~line 1716 / 3364"},
+{studio:"dc",cat:"Skip / Filler",status:"drop",title:"Batman vs. Bigby / Joker: Killer Smile / DC Essentials Graphic Novels",year:"2019–22",why:"Novelty crossovers and reprint bundles; low priority.",src:"story titles"},
+
+/* ================= OTHERS ================= */
+{studio:"other",cat:"Creator-Owned",status:"now",title:"Invincible",year:"2003–18",why:"Image's superhero epic. Complete universe, enormous payoff.",src:"story titles"},
+{studio:"other",cat:"Creator-Owned",status:"now",title:"The Boys + Herogasm + Omnibus v1–4",year:"2006–",why:"Dynamite's 18+ superhero deconstruction. Start with Omnibus v1.",src:"~line 4531–4731"},
+{studio:"other",cat:"Creator-Owned",status:"now",title:"Jupiter's Legacy + Circle v1–2",year:"2013–22",why:"Millar's generational-hero saga. Self-contained universe.",src:"story titles"},
+{studio:"other",cat:"Creator-Owned",status:"now",title:"Sin City v1–7",year:"2010",why:"Frank Miller's noir. Each volume standalone.",src:"story titles"},
+{studio:"other",cat:"Creator-Owned",status:"next",title:"Radiant Black v1 (+ Red / Pink / Shift)",year:"2021–23",why:"Boom!'s modern shared universe. Start with Radiant Black v1 only.",src:"~line 154 / 212–218"},
+{studio:"other",cat:"Creator-Owned",status:"next",title:"Paper Girls — The Complete Story",year:"2015–19",why:"Image sci-fi mystery; complete and self-contained.",src:"story titles"},
+{studio:"other",cat:"Creator-Owned",status:"next",title:"Rogue Sun v1",year:"2022",why:"Boom!'s teen-supernatural hero; friendly first volume.",src:"~line 217"},
+
+{studio:"other",cat:"Manga / International",status:"now",title:"Tintin (Comic Collection)",year:"1930–2007",why:"Timeless all-ages adventure. Zero continuity anxiety.",src:"~line 10552"},
+{studio:"other",cat:"Manga / International",status:"next",title:"Attack on Titan (vols)",year:"—",why:"Popular, long-running. Read only if manga is your thing.",src:"file analysis"},
+{studio:"other",cat:"Manga / International",status:"drop",title:"JoJo's Bizarre Adventure / Prison School",year:"—",why:"Niche taste; drop if you only want superhero comics.",src:"file analysis"},
+
+{studio:"other",cat:"More Others",status:"next",title:"Planet of the Apes (2011)",year:"2011",why:"Self-contained sci-fi/comic tie-in with real storytelling.",src:"story titles"},
+{studio:"other",cat:"More Others",status:"next",title:"Rick and Morty",year:"—",why:"If the show is your thing, these are light, complete reads.",src:"file analysis"},
+{studio:"other",cat:"More Others",status:"drop",title:"Transformers movie adaptation / God of War: Fallen God / Modern Warfare 2: Ghost",year:"various",why:"Promotional tie-ins. Skip.",src:"~line 139 / 219"},
+
+{studio:"other",cat:"Licensed / Game Tie-ins",status:"drop",title:"Cyberpunk 2077: Chrome / Psycho Squad",year:"2025–26",why:"Game adaptation. Low long-term value.",src:"~line 223"},
+{studio:"other",cat:"Licensed / Game Tie-ins",status:"drop",title:"Modern Warfare 2: Ghost / God of War: Fallen God / Transformers adaptation",year:"2010–21",why:"Movie/game promo comics. Skip.",src:"~line 219 / 139"},
+{studio:"other",cat:"Licensed / Game Tie-ins",status:"next",title:"Star Wars: The High Republic #1–5",year:"2021",why:"The exception — a proper ongoing with real storytelling.",src:"story titles"}
+];
+
+const studioMeta = {
+  marvel:{name:"MARVEL ROAD", color:"var(--marvel)"},
+  dc:{name:"DC ROAD", color:"var(--dc)"},
+  other:{name:"OTHERS ROAD", color:"var(--other)"}
+};
+const statusLabel = {now:"Read now",next:"Read next",later:"Save for later",drop:"Drop"};
+const KEY="comics-guide-progress";
+let done = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
+let fStudio="all", fStatus="all", fQuery="";
+
+function keyOf(b){return b.studio+"|"+b.title;}
+
+function cardHTML(b){
+  const k=keyOf(b), d=done.has(k);
+  return `<article class="card ${d?'done':''}" data-studio="${b.studio}" data-status="${b.status}" data-text="${(b.title+' '+b.why).toLowerCase()}">
+    <div class="card-top">
+      <div class="title">${b.title}<span class="year">${b.year}</span></div>
+      <span class="pill ${b.status}">${statusLabel[b.status]}</span>
+    </div>
+    <p class="why">${b.why}</p>
+    <div class="meta">
+      <span class="src">${b.src}</span>
+      <label class="chk"><input type="checkbox" data-key="${k}" ${d?'checked':''}> read</label>
+    </div>
+  </article>`;
+}
+
+function render(){
+  const q=fQuery.trim().toLowerCase();
+  const show=b=>(fStudio==="all"||b.studio===fStudio)&&(fStatus==="all"||b.status===fStatus)&&(!q||(b.title+" "+b.why).toLowerCase().includes(q));
+  let html="", total=0;
+  for(const [sid,meta] of Object.entries(studioMeta)){
+    if(fStudio!=="all"&&fStudio!==sid) continue;
+    const books=BOOKS.filter(show);
+    if(!books.length) continue;
+    const cats=[...new Set(books.map(b=>b.cat))];
+    html+=`<div class="road" style="--rc:${meta.color}">
+      <div class="road-head"><span class="road-dot"></span><h3>${meta.name}</h3><span class="cnt">${books.length} titles</span></div>`;
+    for(const c of cats){
+      const items=books.filter(b=>b.cat===c);
+      html+=`<div class="cat"><div class="cat-head"><h4>${c}</h4><span class="hint">${items.length}</span></div>
+        <div class="grid">${items.map(cardHTML).join("")}</div></div>`;
+      total+=items.length;
+    }
+    html+=`</div>`;
+  }
+  document.getElementById("catalog").innerHTML=html;
+  document.getElementById("empty").style.display=total?"none":"block";
+}
+
+document.getElementById("studioTabs").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-studio]"); if(!b)return;
+  fStudio=b.dataset.studio;
+  [...e.currentTarget.children].forEach(x=>x.classList.toggle("active",x===b));
+  render();
+});
+document.getElementById("statusTabs").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-status]"); if(!b)return;
+  fStatus=b.dataset.status;
+  [...e.currentTarget.children].forEach(x=>x.classList.toggle("active",x===b));
+  render();
+});
+document.getElementById("search").addEventListener("input",e=>{fQuery=e.target.value;render();});
+document.getElementById("catalog").addEventListener("change",e=>{
+  if(e.target.matches("input[type=checkbox]")){
+    e.target.checked?done.add(e.target.dataset.key):done.delete(e.target.dataset.key);
+    localStorage.setItem(KEY,JSON.stringify([...done]));
+    e.target.closest(".card").classList.toggle("done",e.target.checked);
+  }
+});
+document.getElementById("reset").addEventListener("click",()=>{
+  done=new Set();localStorage.removeItem(KEY);render();
+});
+render();
+</script>
+</body>
+</html>
