@@ -99,6 +99,16 @@ def get_prompt(slug: str, db: PromptLibraryDB = Depends(get_db)):
         raise _db_failure(exc) from exc
 
 
+@router.get("/prompts/{slug}/versions")
+async def list_versions(slug: str, db: PromptLibraryDB = Depends(get_db)):
+    try:
+        return db.list_versions(slug)
+    except PromptNotFound as exc:
+        raise HTTPException(status_code=404, detail="Prompt not found") from exc
+    except DatabaseUnavailable as exc:
+        raise _db_failure(exc) from exc
+
+
 @router.post("/prompts", status_code=201)
 def create_prompt(
     payload: PromptCreate,

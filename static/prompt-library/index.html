@@ -98,6 +98,13 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .copybar{display:flex;gap:8px;align-items:center;margin-top:10px}
 .copied{color:var(--accent);font-size:.78rem;font-weight:700;opacity:0;transition:opacity .2s}
 .copied.show{opacity:1}
+.history{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.hist-row{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--border);border-radius:8px;padding:7px 10px;background:var(--bg);font-size:.78rem}
+.hist-row .hinfo{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hist-row .hnote{color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist-row .hver{font-weight:700;color:var(--primary);white-space:nowrap}
+.restore-armed{border-color:var(--danger) !important;color:var(--danger) !important}
+.offline-lock{opacity:.55;pointer-events:none}
 </style>
 </head>
 <body>
@@ -374,9 +381,14 @@ function renderDetail() {
     <div class="desc">${esc(p.updated_at || '')}</div>
     <div class="detail-actions">
       <button class="btn btn-primary" id="editBtn" ${state.online ? '' : 'disabled'}>Edit</button>
-    </div>`;
+    </div>
+    <details class="prompt-extra" id="historyDetails">
+      <summary>Version history</summary>
+      <div class="history" id="historyList"><div class="hint">Loading…</div></div>
+    </details>`;
   const editBtn = $('editBtn');
   if (editBtn) editBtn.onclick = () => openEditor(p);
+  loadHistory(p);
   const preview = $('filledPreview');
   const updatePreview = () => {
     preview.innerHTML = highlightVars(substitute(p.body, currentVarValues()));
@@ -385,6 +397,82 @@ function renderDetail() {
     input.addEventListener('input', updatePreview);
   });
   $('copyBtn').onclick = () => copyFilledText(p.body);
+}
+
+// ---------------------------------------------------------------------------
+// Version history + two-click restore. Restore always creates a new version
+// server-side; the first click only arms the button.
+// ---------------------------------------------------------------------------
+async function loadHistory(prompt) {
+  const list = $('historyList');
+  if (!list) return;
+  try {
+    const versions = await fetchJSON(`${API}/prompts/${encodeURIComponent(prompt.slug)}/versions`);
+    if (!versions.length) {
+      list.innerHTML = '<div class="hint">No versions yet.</div>';
+      return;
+    }
+    list.innerHTML = '';
+    for (const v of versions) {
+      const row = document.createElement('div');
+      row.className = 'hist-row';
+      row.innerHTML = `
+        <div class="hinfo">
+          <span class="hver">v${v.version}${v.version === prompt.current_version ? ' · current' : ''}</span>
+          <span class="hnote">${esc(v.change_note || 'No change note')}</span>
+          <span class="hnote">${esc(v.created_at || '')}</span>
+        </div>
+        <button class="btn" type="button" ${state.online ? '' : 'disabled'}>Restore</button>`;
+      const btn = row.querySelector('button');
+      let armed = false;
+      btn.onclick = async () => {
+        if (!armed) {
+          armed = true;
+          btn.textContent = 'Click again to restore';
+          btn.classList.add('restore-armed');
+          setTimeout(() => {
+            if (armed) {
+              armed = false;
+              btn.textContent = 'Restore';
+              btn.classList.remove('restore-armed');
+            }
+          }, 4000);
+          return;
+        }
+        armed = false;
+        await restoreVersion(prompt.slug, v.version, btn, list);
+      };
+      list.appendChild(row);
+    }
+  } catch (err) {
+    list.innerHTML = '<div class="hint">History is unavailable right now.</div>';
+  }
+}
+
+async function restoreVersion(slug, version, btn, list) {
+  const secret = window.prompt('Admin secret to restore this version:');
+  if (!secret) return;
+  btn.disabled = true;
+  btn.textContent = 'Restoring…';
+  try {
+    const restored = await fetchJSON(
+      `${API}/prompts/${encodeURIComponent(slug)}/restore/${version}`,
+      {method: 'POST', headers: {'X-Admin-Secret': secret}},
+    );
+    state.selected = restored.slug;
+    await loadList();
+    renderDetail();
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = 'Restore';
+    if (err.status === 401) {
+      showBanner('The admin secret was rejected. Nothing was restored.', true);
+    } else if (err.status === 503) {
+      showBanner('The prompt library is unreachable. Nothing was restored.', true);
+    } else {
+      showBanner(err.message || 'Restore failed.', true);
+    }
+  }
 }
 
 function currentVarValues() {
