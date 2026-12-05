@@ -120,3 +120,96 @@ class TestPublicReadRoutes:
             app.dependency_overrides.clear()
         assert res.status_code == 503
         assert "unreachable" in res.json()["detail"].lower()
+
+
+class TestSecretGatedWrites:
+    @pytest.fixture(autouse=True)
+    def secret(self, monkeypatch):
+        monkeypatch.setenv("ADMIN_SECRET", "topsecret-value")
+
+    def test_write_without_or_wrong_secret_is_401(self, client):
+        body = {"title": "New", "body": "Hello {{name}}"}
+        assert client.post("/prompts/api/prompts", json=body).status_code == 401
+        assert client.post(
+            "/prompts/api/prompts", json=body,
+            headers={"X-Admin-Secret": "wrong"},
+        ).status_code == 401
+
+    def test_secret_is_header_only_never_url(self, client):
+        res = client.post(
+            "/prompts/api/prompts?x_admin_secret=topsecret-value",
+            json={"title": "New", "body": "Hello"},
+        )
+        assert res.status_code == 401
+
+    def test_create_writes_first_version(self, client):
+        res = client.post(
+            "/prompts/api/prompts",
+            json={
+                "title": "New prompt", "body": "Hello {{name}}",
+                "variables": ["name"], "tags": ["work"],
+            },
+            headers={"X-Admin-Secret": "topsecret-value"},
+        )
+        assert res.status_code == 201
+        prompt = res.json()
+        assert prompt["slug"] == "new-prompt"
+        assert prompt["current_version"] == 1
+        assert "topsecret-value" not in res.text
+        assert client.get("/prompts/api/prompts/new-prompt").json() == prompt
+
+    def test_patch_appends_version_and_can_clear_tags(self, client, db):
+        auth = {"X-Admin-Secret": "topsecret-value"}
+        res = client.patch(
+            "/prompts/api/prompts/standup",
+            json={"body": "New body", "tags": [], "change_note": "rewrite"},
+            headers=auth,
+        )
+        assert res.status_code == 200
+        assert res.json()["current_version"] == 2
+        assert res.json()["tags"] == []
+        assert len(db.list_versions("standup")) == 2
+        assert db.list_versions("standup")[0]["change_note"] == "rewrite"
+
+    def test_patch_without_secret_creates_no_version(self, client, db):
+        before = db.get_prompt("standup")["current_version"]
+        res = client.patch(
+            "/prompts/api/prompts/standup", json={"body": "tampered"}
+        )
+        assert res.status_code == 401
+        assert db.get_prompt("standup")["current_version"] == before
+
+    def test_restore_creates_new_version_not_rewrite(self, client, db):
+        auth = {"X-Admin-Secret": "topsecret-value"}
+        original = db.get_prompt("standup")["body"]
+        client.patch(
+            "/prompts/api/prompts/standup", json={"body": "changed"}, headers=auth
+        )
+        res = client.post(
+            "/prompts/api/prompts/standup/restore/1", headers=auth
+        )
+        assert res.status_code == 200
+        restored = res.json()
+        assert restored["current_version"] == 3
+        assert restored["body"] == original
+        versions = db.list_versions("standup")
+        assert len(versions) == 3
+        assert versions[-1]["body"] == original
+        assert versions[0]["body"] == original  # version 1 untouched
+
+    def test_restore_unknown_version_is_404(self, client):
+        res = client.post(
+            "/prompts/api/prompts/standup/restore/99",
+            headers={"X-Admin-Secret": "topsecret-value"},
+        )
+        assert res.status_code == 404
+
+    def test_delete_is_soft_and_secret_gated(self, client, db):
+        auth = {"X-Admin-Secret": "topsecret-value"}
+        assert client.delete("/prompts/api/prompts/standup").status_code == 401
+        res = client.delete("/prompts/api/prompts/standup", headers=auth)
+        assert res.status_code == 200
+        assert client.get("/prompts/api/prompts/standup").status_code == 404
+        # Soft delete: the row and its version history are retained.
+        assert db.prompts["standup"]["deleted_at"] is not None
+        assert len(db.versions["standup"]) == 1

@@ -90,9 +90,8 @@ class FakePromptLibraryDB:
         if tag:
             items = [p for p in items if tag in p["tags"]]
         items.sort(key=lambda p: (p["updated_at"], p["slug"]), reverse=True)
-        offset = max(0, int(cursor))
-        page_size = max(1, min(int(limit), 100))
-        page = items[offset:offset + page_size]
+        offset, limit = max(0, int(cursor)), max(1, min(int(limit), 100))
+        page = items[offset:offset + limit]
         next_cursor = offset + len(page) if offset + len(page) < len(items) else None
         return {
             "items": [_public(p) for p in page],
@@ -106,6 +105,13 @@ class FakePromptLibraryDB:
         if prompt is None or prompt["deleted_at"] is not None:
             raise PromptNotFound(slug)
         return _public(prompt)
+
+    def _record(self, slug):
+        self._check()
+        prompt = self.prompts.get(slug)
+        if prompt is None or prompt["deleted_at"] is not None:
+            raise PromptNotFound(slug)
+        return prompt
 
     def list_versions(self, slug):
         self._check()
@@ -154,8 +160,7 @@ class FakePromptLibraryDB:
         return _public(prompt)
 
     def update_prompt(self, slug, payload):
-        self._check()
-        prompt = self.get_prompt(slug)
+        prompt = self._record(slug)
         version = prompt["current_version"] + 1
         title = payload.get("title", prompt["title"])
         if not str(title or "").strip():
@@ -188,8 +193,7 @@ class FakePromptLibraryDB:
         return _public(prompt)
 
     def restore_prompt(self, slug, version):
-        self._check()
-        prompt = self.get_prompt(slug)
+        prompt = self._record(slug)
         old = next(
             (v for v in self.versions.get(slug, []) if v["version"] == int(version)),
             None,
@@ -221,8 +225,6 @@ class FakePromptLibraryDB:
         return _public(prompt)
 
     def delete_prompt(self, slug):
-        self._check()
-        prompt = self.get_prompt(slug)
+        prompt = self._record(slug)
         prompt["deleted_at"] = _now()
         prompt["updated_at"] = prompt["deleted_at"]
-        return None
