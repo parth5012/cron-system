@@ -150,6 +150,22 @@ class TestPromptsPage:
         for forbidden in ("sessionStorage", "document.cookie", "adminSecret"):
             assert forbidden not in body
 
+    def test_editor_prompts_for_secret_only_on_save(self, client):
+        body = client.get("/prompts").text
+        assert 'id="fSecret"' in body
+        assert 'type="password"' in body
+        assert "X-Admin-Secret" in body
+        # Only the save calls carry the header; cancel just closes the dialog.
+        assert body.count("'X-Admin-Secret': secret") == 2  # create + patch
+        assert "$('editorCancel').onclick = closeEditor" in body
+        # The secret is cleared from the DOM after every save attempt.
+        assert "$('fSecret').value = ''" in body
+
+    def test_editor_derives_variables_from_body(self, client):
+        body = client.get("/prompts").text
+        assert "extractVars" in body
+        assert "variables: extractVars(body)" in body
+
 
 class TestSecretGatedWrites:
     @pytest.fixture(autouse=True)
