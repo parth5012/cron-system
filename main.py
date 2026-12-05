@@ -18,7 +18,10 @@ from pull_requests import router as pull_requests_router
 from wayfinder import router as wayfinder_router
 from email_triage import router as email_triage_router
 from homepage import render_homepage
-from prompt_library_routes import router as prompt_library_router
+from prompt_library_routes import (
+    page_router as prompt_library_page_router,
+    router as prompt_library_router,
+)
 
 # ---------------------------------------------------------------------------
 # Constants & Config
@@ -181,6 +184,7 @@ app.include_router(pull_requests_router)
 app.include_router(antigravity_router)
 app.include_router(email_triage_router)
 app.include_router(prompt_library_router)
+app.include_router(prompt_library_page_router)
 
 
 # ---------------------------------------------------------------------------
