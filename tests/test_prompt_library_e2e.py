@@ -6,6 +6,8 @@ invariants: public read, search, 503 on an unreachable API, secret-gated write,
 append-only versions, restore and zero secret persistence.
 """
 
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -165,6 +167,27 @@ class TestPromptsPage:
         body = client.get("/prompts").text
         assert "extractVars" in body
         assert "variables: extractVars(body)" in body
+
+
+class TestCopyFilledText:
+    def test_page_ships_copy_with_substitution(self, client):
+        body = client.get("/prompts").text
+        assert 'id="copyBtn"' in body
+        assert "navigator.clipboard.writeText" in body
+        assert "substitute(p.body, currentVarValues())" in body
+        assert "data-var=" in body
+
+    def test_js_substitution_behavior(self):
+        """Run the page's own substitute/extractVars in node against the invariant."""
+        node = shutil.which("node")
+        if not node:
+            pytest.skip("node is not installed")
+        script = Path(__file__).parent / "js_prompt_library_check.mjs"
+        result = subprocess.run(
+            [node, str(script)], capture_output=True, text=True, timeout=60
+        )
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert "all prompt-library JS checks passed" in result.stdout
 
 
 class TestSecretGatedWrites:
