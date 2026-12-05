@@ -163,7 +163,8 @@ class TestPromptsPage:
         assert 'type="password"' in body
         assert "X-Admin-Secret" in body
         # Only the write calls carry the header; cancel just closes the dialog.
-        assert body.count("'X-Admin-Secret': secret") == 3  # create + patch + restore
+        # create + patch + restore + expose toggle
+        assert body.count("'X-Admin-Secret': secret") == 4
         assert "$('editorCancel').onclick = closeEditor" in body
         # The secret is cleared from the DOM after every save attempt.
         assert "$('fSecret').value = ''" in body
@@ -220,6 +221,56 @@ class TestCopyFilledText:
         )
         assert result.returncode == 0, result.stdout + result.stderr
         assert "all prompt-library JS checks passed" in result.stdout
+
+
+class TestSettingsT3Tab:
+    def test_page_ships_three_settings_sections(self, client):
+        body = client.get("/prompts").text
+        for heading in ("Bridge config", "Sync & device", "T3 orchestration"):
+            assert heading in body
+        assert 'id="tabSettings"' in body
+        assert 'id="sAdminSecret"' in body
+        assert 'id="exposeList"' in body
+        assert 'id="sDelegateBtn"' in body
+        assert 'id="sLaunchBtn"' in body
+
+    def test_settings_persist_only_non_secret_values(self, client):
+        body = client.get("/prompts").text
+        assert "saveSettings({agent:" in body
+        assert "saveSettings({model:" in body
+        assert "saveSettings({bridgeUrl:" in body
+        assert "saveSettings({autoSync:" in body
+        # The secret field is read into a local variable only.
+        assert "sAdminSecret').value" in body
+        assert "localStorage.setItem(SETTINGS_KEY" in body
+        assert "adminSecret:" not in body.replace("sAdminSecret", "")
+
+    def test_expose_toggle_is_metadata_not_a_version(self, client, db):
+        before = db.get_prompt("standup")["current_version"]
+        res = client.patch(
+            "/prompts/api/prompts/standup/metadata",
+            json={"expose_as_command": True},
+            headers={"X-Admin-Secret": "topsecret-value"},
+        )
+        assert res.status_code == 200
+        assert res.json()["expose_as_command"] is True
+        assert db.get_prompt("standup")["current_version"] == before
+        assert len(db.list_versions("standup")) == 1
+
+    def test_expose_toggle_requires_secret(self, client):
+        res = client.patch(
+            "/prompts/api/prompts/standup/metadata",
+            json={"expose_as_command": True},
+        )
+        assert res.status_code == 401
+
+    def test_expose_toggle_unknown_prompt_404(self, client):
+        res = client.patch(
+            "/prompts/api/prompts/nope/metadata",
+            json={"expose_as_command": True},
+            headers={"X-Admin-Secret": "topsecret-value"},
+        )
+        assert res.status_code == 404
 
 
 class TestSecretGatedWrites:

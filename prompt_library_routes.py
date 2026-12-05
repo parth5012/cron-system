@@ -75,6 +75,10 @@ class PromptCreate(PromptWrite):
     title: str
 
 
+class PromptMetadata(BaseModel):
+    expose_as_command: bool
+
+
 @router.get("/prompts")
 def list_prompts(
     q: str = "",
@@ -138,6 +142,22 @@ def update_prompt(
         raise _db_failure(exc) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.patch("/prompts/{slug}/metadata")
+def update_metadata(
+    slug: str,
+    payload: PromptMetadata,
+    _admin: None = Depends(_verify_admin),
+    db: PromptLibraryDB = Depends(get_db),
+):
+    """Toggle non-versioned metadata (expose as T3/OpenCode command)."""
+    try:
+        return db.set_expose(slug, payload.expose_as_command)
+    except PromptNotFound as exc:
+        raise HTTPException(status_code=404, detail="Prompt not found") from exc
+    except DatabaseUnavailable as exc:
+        raise _db_failure(exc) from exc
 
 
 @router.post("/prompts/{slug}/restore/{version}")

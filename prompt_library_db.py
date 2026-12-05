@@ -330,6 +330,19 @@ class PromptLibraryDB:
                 if cursor.rowcount == 0:
                     raise PromptNotFound(slug)
 
+    def set_expose(self, slug: str, value: bool) -> Dict[str, Any]:
+        """Toggle expose_as_command. Metadata only: no version is created."""
+        with closing(_connect()) as conn:
+            row = conn.execute(
+                f"UPDATE {SCHEMA}.prompts SET expose_as_command=%s, updated_at=%s "
+                "WHERE slug=%s AND deleted_at IS NULL RETURNING "
+                + ", ".join(PROMPT_FIELDS),
+                [bool(value), _utcnow(), slug],
+            ).fetchone()
+        if row is None:
+            raise PromptNotFound(slug)
+        return _prompt_dict(row)
+
 
 _db: Optional[PromptLibraryDB] = None
 

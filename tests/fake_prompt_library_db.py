@@ -224,6 +224,12 @@ class FakePromptLibraryDB:
         })
         return _public(prompt)
 
+    def set_expose(self, slug, value):
+        prompt = self._record(slug)
+        prompt["expose_as_command"] = bool(value)
+        prompt["updated_at"] = _now()
+        return _public(prompt)
+
     def delete_prompt(self, slug):
         prompt = self._record(slug)
         prompt["deleted_at"] = _now()
