@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Prompt Library | Cron System</title>
+<link rel="icon" type="image/svg+xml" href="/icons/ghost.svg">
+<style>
+:root{
+--bg:#f8f9fa;--card-bg:#ffffff;--text:#18181b;--text-muted:#71717a;--border:#e4e4e7;
+--primary:#2563eb;--primary-hover:#1d4ed8;--accent:#10b981;--warning:#f59e0b;--danger:#ef4444;--purple:#8b5cf6;
+--row-sel:rgba(37,99,235,.08);--shadow:0 2px 8px rgba(0,0,0,.05);--radius:12px;
+}
+[data-theme="dark"]{
+--bg:#121214;--card-bg:#1c1c20;--text:#f4f4f5;--text-muted:#a1a1aa;--border:#2e2e34;
+--primary:#3b82f6;--primary-hover:#60a5fa;--row-sel:rgba(59,130,246,.14);--shadow:0 4px 14px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--bg:#121214;--card-bg:#1c1c20;--text:#f4f4f5;--text-muted:#a1a1aa;--border:#2e2e34;
+--primary:#3b82f6;--primary-hover:#60a5fa;--row-sel:rgba(59,130,246,.14);--shadow:0 4px 14px rgba(0,0,0,.35);
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:40px}
+.container{max-width:1240px;margin:0 auto;padding:20px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.brand h1{font-size:1.4rem;font-weight:700}
+.brand p{font-size:.82rem;color:var(--text-muted)}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{font-size:.74rem;padding:4px 10px;border-radius:99px;border:1px solid var(--border);background:var(--card-bg);color:var(--text-muted);display:inline-flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.dot.warn{background:var(--warning)}
+.dot.err{background:var(--danger)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;font-size:.85rem;font-weight:600;border-radius:8px;border:1px solid var(--border);background:var(--card-bg);color:var(--text);cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-hover);color:#fff}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.banner{display:none;align-items:center;gap:10px;background:rgba(245,158,11,.12);border:1px solid var(--warning);color:var(--text);border-radius:var(--radius);padding:10px 14px;margin-bottom:14px;font-size:.86rem}
+.banner.show{display:flex}
+.banner.err{background:rgba(239,68,68,.1);border-color:var(--danger)}
+.commandbar{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:var(--shadow)}
+.searchbox{flex:1;min-width:220px;position:relative}
+.searchbox input{width:100%;padding:8px 12px 8px 32px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.88rem;outline:none}
+.searchbox input:focus{border-color:var(--primary)}
+.searchbox svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--text-muted)}
+.tagbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag-chip{font-size:.74rem;padding:4px 10px;border-radius:99px;border:1px solid var(--border);background:var(--bg);color:var(--text-muted);cursor:pointer;user-select:none}
+.tag-chip:hover{border-color:var(--primary);color:var(--primary)}
+.tag-chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.split{display:grid;grid-template-columns:1fr 420px;gap:14px;align-items:start}
+@media (max-width:900px){.split{grid-template-columns:1fr}}
+.listwrap{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.prompt-row{padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.prompt-row:last-child{border-bottom:none}
+.prompt-row:hover{background:var(--row-sel)}
+.prompt-row.selected{background:var(--row-sel);box-shadow:inset 3px 0 0 var(--primary)}
+.prompt-row .title{font-weight:650;font-size:.9rem;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.prompt-row .snippet{font-size:.78rem;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.row-tags{display:flex;gap:4px;flex-wrap:wrap}
+.mini-tag{font-size:.68rem;padding:1px 7px;border-radius:99px;background:var(--bg);border:1px solid var(--border);color:var(--text-muted)}
+.ver{font-size:.68rem;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.empty{padding:28px 16px;text-align:center;color:var(--text-muted);font-size:.86rem}
+.more-row{padding:10px;text-align:center;border-top:1px solid var(--border)}
+.detail{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);position:sticky;top:12px;font-size:.86rem;min-height:200px}
+.detail h2{font-size:1.05rem;margin-bottom:2px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.detail .slug{font-family:monospace;font-size:.74rem;color:var(--text-muted)}
+.detail .desc{color:var(--text-muted);font-size:.82rem;margin:6px 0}
+.detail .meta{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.bodybox{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8rem;line-height:1.5;max-height:340px;overflow:auto}
+.var{color:var(--purple);font-weight:700}
+.seclabel{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin:14px 0 6px}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.skeleton{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--border),var(--bg),var(--border));background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.statusbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:.76rem;color:var(--text-muted)}
+details.prompt-extra{margin-top:12px}
+details.prompt-extra summary{cursor:pointer;color:var(--text-muted);font-size:.8rem}
+details.prompt-extra .bodybox{margin-top:8px;max-height:160px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="topbar">
+    <div class="brand">
+      <h1>Prompt Library</h1>
+      <p>Read anything. Edit with the admin secret, asked only when you edit.</p>
+    </div>
+    <div class="actions">
+      <span class="pill" id="connPill"><span class="dot" id="connDot"></span><span id="connText">Connecting…</span></span>
+      <button class="btn" id="refreshBtn" title="Reload from the server">Refresh</button>
+      <button class="btn" id="themeBtn" title="Toggle theme">Theme</button>
+    </div>
+  </div>
+
+  <div class="banner" id="banner"><span id="bannerText"></span></div>
+
+  <div class="commandbar">
+    <div class="searchbox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="searchInput" type="text" placeholder="Search prompts (two characters is enough)…" autocomplete="off">
+    </div>
+    <div class="tagbar" id="tagbar"></div>
+  </div>
+
+  <div class="split">
+    <div class="listwrap" id="listwrap">
+      <div class="prompt-row"><div class="skeleton" style="width:40%"></div><div class="skeleton" style="width:70%"></div></div>
+      <div class="prompt-row"><div class="skeleton" style="width:52%"></div><div class="skeleton" style="width:64%"></div></div>
+      <div class="prompt-row"><div class="skeleton" style="width:34%"></div><div class="skeleton" style="width:58%"></div></div>
+    </div>
+    <div class="detail" id="detail">
+      <div class="empty">Select a prompt to see its full text.</div>
+    </div>
+  </div>
+
+  <div class="statusbar">
+    <span id="countText">0 prompts</span>
+    <span id="latencyText"></span>
+    <span>API: <code>/prompts/api/prompts</code></span>
+  </div>
+</div>
+
+<script>
+const API = '/prompts/api';
+const state = {
+  prompts: [],
+  bySlug: new Map(),
+  selected: null,
+  query: '',
+  tag: '',
+  tagList: [],
+  nextCursor: null,
+  online: true,
+  loading: false,
+};
+
+const $ = (id) => document.getElementById(id);
+
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+function highlightVars(body) {
+  return esc(body).replace(/\{\{\s*([\w.-]+)\s*\}\}/g, '<span class="var">{{$1}}</span>');
+}
+
+function setTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('prompt-library-theme', theme);
+}
+
+function initTheme() {
+  const saved = localStorage.getItem('prompt-library-theme');
+  if (saved === 'dark' || saved === 'light') {
+    document.documentElement.setAttribute('data-theme', saved);
+  }
+}
+
+function setConnection(ok, text) {
+  state.online = ok;
+  $('connDot').className = 'dot' + (ok ? '' : ' err');
+  $('connText').textContent = text;
+}
+
+function showBanner(text, isError) {
+  $('bannerText').textContent = text;
+  $('banner').className = 'banner show' + (isError ? ' err' : '');
+}
+
+function hideBanner() { $('banner').className = 'banner'; }
+
+async function fetchJSON(url, options) {
+  const res = await fetch(url, Object.assign({headers: {'Accept': 'application/json'}}, options || {}));
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(data.detail || ('HTTP ' + res.status));
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+async function loadList() {
+  state.loading = true;
+  const started = performance.now();
+  try {
+    const data = await fetchJSON(`${API}/prompts?limit=100`);
+    state.prompts = data.items || [];
+    state.bySlug = new Map(state.prompts.map((p) => [p.slug, p]));
+    state.nextCursor = data.next_cursor;
+    state.tagList = [...new Set(state.prompts.flatMap((p) => p.tags || []))].sort();
+    setConnection(true, 'Connected');
+    hideBanner();
+    renderTags();
+    renderList();
+    $('countText').textContent = `${state.prompts.length} prompt${state.prompts.length === 1 ? '' : 's'}`;
+    if (state.selected && !state.bySlug.has(state.selected)) {
+      state.selected = null;
+      renderDetail();
+    }
+  } catch (err) {
+    setConnection(false, 'Offline');
+    showBanner('The prompt library is unreachable. Check your network, then refresh. Editing is disabled until it reconnects.', true);
+    renderList(true);
+  } finally {
+    state.loading = false;
+    $('latencyText').textContent = `loaded in ${Math.round(performance.now() - started)} ms`;
+  }
+}
+
+function filtered() {
+  const q = state.query.trim().toLowerCase();
+  return state.prompts.filter((p) => {
+    if (state.tag && !(p.tags || []).includes(state.tag)) return false;
+    if (q.length < 2) return true;
+    const haystack = [p.title, p.body, p.description, ...(p.tags || [])].join(' ').toLowerCase();
+    return haystack.includes(q);
+  });
+}
+
+function renderTags() {
+  const bar = $('tagbar');
+  bar.innerHTML = '';
+  const all = document.createElement('span');
+  all.className = 'tag-chip' + (state.tag === '' ? ' active' : '');
+  all.textContent = 'All';
+  all.onclick = () => { state.tag = ''; renderTags(); renderList(); };
+  bar.appendChild(all);
+  for (const tag of state.tagList) {
+    const chip = document.createElement('span');
+    chip.className = 'tag-chip' + (state.tag === tag ? ' active' : '');
+    chip.textContent = tag;
+    chip.onclick = () => {
+      state.tag = state.tag === tag ? '' : tag;
+      renderTags();
+      renderList();
+    };
+    bar.appendChild(chip);
+  }
+}
+
+function renderList(error) {
+  const wrap = $('listwrap');
+  if (error) {
+    wrap.innerHTML = '<div class="empty">Could not reach the prompt library.<br>Nothing is editable until it is back.</div>';
+    return;
+  }
+  const items = filtered();
+  if (items.length === 0) {
+    wrap.innerHTML = '<div class="empty">No prompts match. Try another search or tag.</div>';
+    return;
+  }
+  wrap.innerHTML = '';
+  for (const p of items) {
+    const row = document.createElement('div');
+    row.className = 'prompt-row' + (p.slug === state.selected ? ' selected' : '');
+    row.innerHTML = `
+      <div class="title"><span>${esc(p.title)}</span><span class="ver">v${p.current_version}</span></div>
+      <div class="snippet">${esc(p.body).slice(0, 140)}</div>
+      <div class="row-tags">${(p.tags || []).map((t) => `<span class="mini-tag">${esc(t)}</span>`).join('')}</div>`;
+    row.onclick = () => selectPrompt(p.slug);
+    wrap.appendChild(row);
+  }
+  if (state.nextCursor) {
+    const more = document.createElement('div');
+    more.className = 'more-row';
+    more.innerHTML = '<button class="btn" id="moreBtn">Load more</button>';
+    wrap.appendChild(more);
+    $('moreBtn').onclick = loadMore;
+  }
+}
+
+async function loadMore() {
+  if (!state.nextCursor) return;
+  try {
+    const data = await fetchJSON(`${API}/prompts?limit=100&cursor=${state.nextCursor}`);
+    state.prompts = state.prompts.concat(data.items || []);
+    state.bySlug = new Map(state.prompts.map((p) => [p.slug, p]));
+    state.nextCursor = data.next_cursor;
+    state.tagList = [...new Set(state.prompts.flatMap((p) => p.tags || []))].sort();
+    renderTags();
+    renderList();
+    $('countText').textContent = `${state.prompts.length} prompts`;
+  } catch (err) {
+    showBanner('Could not load more prompts. Check the network and try again.', true);
+  }
+}
+
+function selectPrompt(slug) {
+  state.selected = slug;
+  renderList();
+  renderDetail();
+  $('detail').scrollIntoView({block: 'nearest'});
+}
+
+function renderDetail() {
+  const el = $('detail');
+  const p = state.selected ? state.bySlug.get(state.selected) : null;
+  if (!p) {
+    el.innerHTML = '<div class="empty">Select a prompt to see its full text.</div>';
+    return;
+  }
+  const vars = (p.variables || []).length
+    ? p.variables.map((v) => `<span class="mini-tag">{{${esc(v)}}}</span>`).join('')
+    : '<span class="mini-tag">no variables</span>';
+  el.innerHTML = `
+    <h2><span>${esc(p.title)}</span></h2>
+    <div class="slug">/${esc(p.slug)} · v${p.current_version}</div>
+    ${p.description ? `<div class="desc">${esc(p.description)}</div>` : ''}
+    <div class="meta">${(p.tags || []).map((t) => `<span class="mini-tag">${esc(t)}</span>`).join('')}</div>
+    <div class="seclabel">Variables</div>
+    <div class="meta">${vars}</div>
+    <div class="seclabel">Prompt</div>
+    <div class="bodybox">${highlightVars(p.body)}</div>
+    ${p.agent_hint ? `<details class="prompt-extra"><summary>Agent hint</summary><div class="bodybox">${esc(p.agent_hint)}</div></details>` : ''}
+    <div class="seclabel">Updated</div>
+    <div class="desc">${esc(p.updated_at || '')}</div>`;
+}
+
+let searchTimer = null;
+$('searchInput').addEventListener('input', (event) => {
+  const value = event.target.value;
+  clearTimeout(searchTimer);
+  // Client-side filter is instant; the debounce only guards rapid typing.
+  searchTimer = setTimeout(() => {
+    state.query = value;
+    renderList();
+  }, value.trim().length >= 2 ? 60 : 0);
+});
+
+$('refreshBtn').onclick = loadList;
+$('themeBtn').onclick = () => {
+  const current = document.documentElement.getAttribute('data-theme')
+    || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  setTheme(current === 'dark' ? 'light' : 'dark');
+};
+
+initTheme();
+loadList();
+</script>
+</body>
+</html>

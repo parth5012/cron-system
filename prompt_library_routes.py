@@ -7,9 +7,11 @@ so the Expo client, this web view and the T3 bridge all see the same data.
 
 import os
 import secrets
+from pathlib import Path
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 from prompt_library_db import (
@@ -21,6 +23,8 @@ from prompt_library_db import (
 )
 
 router = APIRouter(prefix="/prompts/api", tags=["prompt-library"])
+page_router = APIRouter(tags=["prompt-library"])
+PROMPTS_HTML_PATH = Path(__file__).parent / "static" / "prompt-library" / "index.html"
 
 UNAVAILABLE_DETAIL = (
     "Prompt library is unreachable. Check the network and try again."
@@ -29,6 +33,17 @@ UNAVAILABLE_DETAIL = (
 
 def _db_failure(exc: DatabaseUnavailable) -> HTTPException:
     return HTTPException(status_code=503, detail=UNAVAILABLE_DETAIL)
+
+
+@page_router.get("/prompts", response_class=HTMLResponse)
+async def prompts_page():
+    """Serve the prompt-library web client shell."""
+    if PROMPTS_HTML_PATH.exists() and PROMPTS_HTML_PATH.is_file():
+        return HTMLResponse(PROMPTS_HTML_PATH.read_text(encoding="utf-8"))
+    return HTMLResponse(
+        "<h1>Prompt Library</h1><p>The web UI is not installed.</p>",
+        status_code=200,
+    )
 
 
 def _verify_admin(x_admin_secret: Optional[str] = Header(None)) -> None:

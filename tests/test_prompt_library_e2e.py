@@ -122,6 +122,35 @@ class TestPublicReadRoutes:
         assert "unreachable" in res.json()["detail"].lower()
 
 
+class TestPromptsPage:
+    def test_page_ships_at_prompts(self, client):
+        res = client.get("/prompts")
+        assert res.status_code == 200
+        assert "text/html" in res.headers.get("content-type", "")
+        body = res.text
+        assert 'id="searchInput"' in body
+        assert 'id="listwrap"' in body
+        assert 'id="detail"' in body
+        assert 'id="tagbar"' in body
+        assert "/prompts/api" in body
+
+    def test_two_char_search_filters_without_reload(self, client):
+        """The page filters the loaded list client-side: no navigation on search."""
+        body = client.get("/prompts").text
+        assert "q.length < 2" in body
+        assert "location.reload" not in body
+        assert "window.location" not in body
+        # The page fetches once and filters in memory.
+        assert "haystack.includes(q)" in body
+
+    def test_page_does_not_persist_secret_in_browser_storage(self, client):
+        body = client.get("/prompts").text
+        assert "localStorage.setItem" in body  # theme only
+        assert "prompt-library-theme" in body
+        for forbidden in ("sessionStorage", "document.cookie", "adminSecret"):
+            assert forbidden not in body
+
+
 class TestSecretGatedWrites:
     @pytest.fixture(autouse=True)
     def secret(self, monkeypatch):
