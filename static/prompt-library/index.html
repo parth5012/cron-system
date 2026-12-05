@@ -95,6 +95,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .form-error.show{display:block}
 .varfill{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
 .varfill .field input{font-size:.82rem}
+.copybar{display:flex;gap:8px;align-items:center;margin-top:10px}
+.copied{color:var(--accent);font-size:.78rem;font-weight:700;opacity:0;transition:opacity .2s}
+.copied.show{opacity:1}
 </style>
 </head>
 <body>
@@ -347,18 +350,25 @@ function renderDetail() {
     el.innerHTML = '<div class="empty">Select a prompt to see its full text.</div>';
     return;
   }
-  const vars = (p.variables || []).length
-    ? p.variables.map((v) => `<span class="mini-tag">{{${esc(v)}}}</span>`).join('')
-    : '<span class="mini-tag">no variables</span>';
+  const promptVars = extractVars(p.body);
+  const varForm = promptVars.length
+    ? `<div class="varfill">${promptVars.map((v) => `
+        <div class="field"><label for="var-${esc(v)}">{{${esc(v)}}}</label>
+        <input id="var-${esc(v)}" data-var="${esc(v)}" type="text" autocomplete="off"></div>`).join('')}</div>`
+    : '<div class="meta"><span class="mini-tag">no variables</span></div>';
   el.innerHTML = `
     <h2><span>${esc(p.title)}</span></h2>
     <div class="slug">/${esc(p.slug)} · v${p.current_version}</div>
     ${p.description ? `<div class="desc">${esc(p.description)}</div>` : ''}
     <div class="meta">${(p.tags || []).map((t) => `<span class="mini-tag">${esc(t)}</span>`).join('')}</div>
-    <div class="seclabel">Variables</div>
-    <div class="meta">${vars}</div>
+    <div class="seclabel">Fill variables</div>
+    ${varForm}
     <div class="seclabel">Prompt</div>
-    <div class="bodybox">${highlightVars(p.body)}</div>
+    <div class="bodybox" id="filledPreview">${highlightVars(p.body)}</div>
+    <div class="copybar">
+      <button class="btn btn-primary" id="copyBtn">Copy filled text</button>
+      <span class="copied" id="copiedMsg">Copied</span>
+    </div>
     ${p.agent_hint ? `<details class="prompt-extra"><summary>Agent hint</summary><div class="bodybox">${esc(p.agent_hint)}</div></details>` : ''}
     <div class="seclabel">Updated</div>
     <div class="desc">${esc(p.updated_at || '')}</div>
@@ -367,6 +377,58 @@ function renderDetail() {
     </div>`;
   const editBtn = $('editBtn');
   if (editBtn) editBtn.onclick = () => openEditor(p);
+  const preview = $('filledPreview');
+  const updatePreview = () => {
+    preview.innerHTML = highlightVars(substitute(p.body, currentVarValues()));
+  };
+  el.querySelectorAll('[data-var]').forEach((input) => {
+    input.addEventListener('input', updatePreview);
+  });
+  $('copyBtn').onclick = () => copyFilledText(p.body);
+}
+
+function currentVarValues() {
+  const values = {};
+  document.querySelectorAll('[data-var]').forEach((input) => {
+    values[input.dataset.var] = input.value;
+  });
+  return values;
+}
+
+function substitute(body, values) {
+  return String(body || '').replace(/\{\{\s*([\w.-]+)\s*\}\}/g, (match, name) => {
+    const value = values[name];
+    return value === undefined || value === null || value === ''
+      ? `{{${name}}}`
+      : String(value);
+  });
+}
+
+async function copyFilledText(body) {
+  const text = substitute(body, currentVarValues());
+  let ok = false;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } else {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      ok = document.execCommand('copy');
+      area.remove();
+    }
+  } catch (err) {
+    ok = false;
+  }
+  const msg = $('copiedMsg');
+  msg.textContent = ok ? 'Copied' : 'Copy failed — select the text manually';
+  msg.className = 'copied show';
+  setTimeout(() => { msg.className = 'copied'; }, 1800);
 }
 
 // ---------------------------------------------------------------------------
