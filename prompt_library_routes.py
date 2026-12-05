@@ -36,13 +36,13 @@ def _db_failure(exc: DatabaseUnavailable) -> HTTPException:
 
 
 @page_router.get("/prompts", response_class=HTMLResponse)
-async def prompts_page():
+def prompts_page():
     """Serve the prompt-library web client shell."""
     if PROMPTS_HTML_PATH.exists() and PROMPTS_HTML_PATH.is_file():
         return HTMLResponse(PROMPTS_HTML_PATH.read_text(encoding="utf-8"))
     return HTMLResponse(
         "<h1>Prompt Library</h1><p>The web UI is not installed.</p>",
-        status_code=200,
+        status_code=503,
     )
 
 
