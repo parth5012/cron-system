@@ -1,5 +1,28 @@
 # LOG
 
+## 2026-12-05 — Wayfinder ship #3 (Prompt Library Web Client), stacked PRs #4–#12
+
+**Status:** Review / NOT MERGED. Stack (merge bottom-up):
+`wf/3-PL-W-01-postgres-driver` → `-02-read-routes` → `-03-write-routes` →
+`-04-prompts-page` → `-05-editor` → `-06-copy` → `-07-history-offline` →
+`-08-settings-t3` → `-09-11-proof`.
+
+- 11/11 tickets implemented. 43 prompt-library tests pass (31 E2E + 12 proof),
+  plus a node run of the page's own substitute/extractVars.
+- Full suite: 162 passed, 2 pre-existing timing flakes in
+  `test_e2e_wayfinder.py` (cached response > 25 ms threshold; the file passes
+  when run alone and is unrelated to the prompt-library code).
+- Self-review: OCR per layer on PL-W-01/02/03 (findings fixed: connection
+  closing, sentinel empty updates, LIKE escaping, None payloads,
+  compare_digest, auth dependency, threadpool for blocking I/O) and a combined
+  OCR pass over PL-W-04..11.
+- Map #3 body updated: checkboxes ticked and per-ticket decisions with PR links.
+- Checks: all 9 PRs green (GitGuardian, Vercel); CodeRabbit skipped by config.
+- Environment limitation: no `DATABASE_URL`/`ADMIN_SECRET`/Expo app here, so E2E
+  uses an in-memory contract double behind the same `get_db` dependency.
+
+### Earlier entry
+
 ## 2026-12-05 — Wayfinder ship #3, PL-W-01 (Postgres client)
 
 **Status:** Review — stacked branch `wf/3-PL-W-01-postgres-driver` off origin/main.
