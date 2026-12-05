@@ -49,6 +49,11 @@ SEED = [
 ]
 
 
+@pytest.fixture(autouse=True)
+def admin_secret(monkeypatch):
+    monkeypatch.setenv("ADMIN_SECRET", "topsecret-value")
+
+
 @pytest.fixture
 def db():
     return FakePromptLibraryDB().seed(SEED)
@@ -157,8 +162,8 @@ class TestPromptsPage:
         assert 'id="fSecret"' in body
         assert 'type="password"' in body
         assert "X-Admin-Secret" in body
-        # Only the save calls carry the header; cancel just closes the dialog.
-        assert body.count("'X-Admin-Secret': secret") == 2  # create + patch
+        # Only the write calls carry the header; cancel just closes the dialog.
+        assert body.count("'X-Admin-Secret': secret") == 3  # create + patch + restore
         assert "$('editorCancel').onclick = closeEditor" in body
         # The secret is cleared from the DOM after every save attempt.
         assert "$('fSecret').value = ''" in body
@@ -167,6 +172,33 @@ class TestPromptsPage:
         body = client.get("/prompts").text
         assert "extractVars" in body
         assert "variables: extractVars(body)" in body
+
+
+class TestVersionHistory:
+    def test_versions_route_returns_history_newest_first(self, client, db):
+        auth = {"X-Admin-Secret": "topsecret-value"}
+        client.patch("/prompts/api/prompts/standup", json={"body": "v2"}, headers=auth)
+        client.patch("/prompts/api/prompts/standup", json={"body": "v3"}, headers=auth)
+        res = client.get("/prompts/api/prompts/standup/versions")
+        assert res.status_code == 200
+        versions = res.json()
+        assert [v["version"] for v in versions] == [3, 2, 1]
+        assert versions[0]["body"] == "v3"
+
+    def test_versions_missing_prompt_404(self, client):
+        assert client.get("/prompts/api/prompts/nope/versions").status_code == 404
+
+    def test_page_ships_two_click_restore(self, client):
+        body = client.get("/prompts").text
+        assert "loadHistory" in body
+        assert "Click again to restore" in body
+        assert "/restore/" in body
+        # Offline disables edit and restore controls.
+        assert "state.online ? '' : 'disabled'" in body
+
+    def test_restore_failure_shows_banner_not_silent(self, client):
+        body = client.get("/prompts").text
+        assert "Nothing was restored" in body
 
 
 class TestCopyFilledText:
@@ -191,10 +223,6 @@ class TestCopyFilledText:
 
 
 class TestSecretGatedWrites:
-    @pytest.fixture(autouse=True)
-    def secret(self, monkeypatch):
-        monkeypatch.setenv("ADMIN_SECRET", "topsecret-value")
-
     def test_write_without_or_wrong_secret_is_401(self, client):
         body = {"title": "New", "body": "Hello {{name}}"}
         assert client.post("/prompts/api/prompts", json=body).status_code == 401
