@@ -6,6 +6,7 @@ so the Expo client, this web view and the T3 bridge all see the same data.
 """
 
 import os
+import secrets
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
@@ -37,7 +38,9 @@ def _verify_admin(x_admin_secret: Optional[str] = Header(None)) -> None:
     never read from a query string, cookie, or browser storage by this app.
     """
     secret = os.environ.get("ADMIN_SECRET", "")
-    if not secret or x_admin_secret != secret:
+    if not secret or not x_admin_secret or not secrets.compare_digest(
+        x_admin_secret, secret
+    ):
         raise HTTPException(status_code=401, detail="Invalid admin secret")
 
 
@@ -58,7 +61,7 @@ class PromptCreate(PromptWrite):
 
 
 @router.get("/prompts")
-async def list_prompts(
+def list_prompts(
     q: str = "",
     tag: str = "",
     limit: int = Query(30, ge=1, le=100),
@@ -72,7 +75,7 @@ async def list_prompts(
 
 
 @router.get("/prompts/{slug}")
-async def get_prompt(slug: str, db: PromptLibraryDB = Depends(get_db)):
+def get_prompt(slug: str, db: PromptLibraryDB = Depends(get_db)):
     try:
         return db.get_prompt(slug)
     except PromptNotFound as exc:
@@ -82,12 +85,11 @@ async def get_prompt(slug: str, db: PromptLibraryDB = Depends(get_db)):
 
 
 @router.post("/prompts", status_code=201)
-async def create_prompt(
+def create_prompt(
     payload: PromptCreate,
-    x_admin_secret: Optional[str] = Header(None),
+    _admin: None = Depends(_verify_admin),
     db: PromptLibraryDB = Depends(get_db),
 ):
-    _verify_admin(x_admin_secret)
     try:
         return db.create_prompt(payload.model_dump(exclude_unset=True))
     except DatabaseUnavailable as exc:
@@ -115,13 +117,12 @@ async def update_prompt(
 
 
 @router.post("/prompts/{slug}/restore/{version}")
-async def restore_prompt(
+def restore_prompt(
     slug: str,
     version: int,
-    x_admin_secret: Optional[str] = Header(None),
+    _admin: None = Depends(_verify_admin),
     db: PromptLibraryDB = Depends(get_db),
 ):
-    _verify_admin(x_admin_secret)
     try:
         return db.restore_prompt(slug, version)
     except PromptNotFound as exc:
@@ -133,12 +134,11 @@ async def restore_prompt(
 
 
 @router.delete("/prompts/{slug}")
-async def delete_prompt(
+def delete_prompt(
     slug: str,
-    x_admin_secret: Optional[str] = Header(None),
+    _admin: None = Depends(_verify_admin),
     db: PromptLibraryDB = Depends(get_db),
 ):
-    _verify_admin(x_admin_secret)
     try:
         db.delete_prompt(slug)
     except PromptNotFound as exc:
