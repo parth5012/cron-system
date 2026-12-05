@@ -99,13 +99,12 @@ def create_prompt(
 
 
 @router.patch("/prompts/{slug}")
-async def update_prompt(
+def update_prompt(
     slug: str,
     payload: PromptWrite,
-    x_admin_secret: Optional[str] = Header(None),
+    _admin: None = Depends(_verify_admin),
     db: PromptLibraryDB = Depends(get_db),
 ):
-    _verify_admin(x_admin_secret)
     try:
         return db.update_prompt(slug, payload.model_dump(exclude_unset=True))
     except PromptNotFound as exc:
