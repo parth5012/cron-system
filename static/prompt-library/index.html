@@ -76,6 +76,24 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
 details.prompt-extra{margin-top:12px}
 details.prompt-extra summary{cursor:pointer;color:var(--text-muted);font-size:.8rem}
 details.prompt-extra .bodybox{margin-top:8px;max-height:160px}
+dialog{border:1px solid var(--border);border-radius:var(--radius);background:var(--card-bg);color:var(--text);padding:0;width:min(680px,94vw);box-shadow:0 18px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border)}
+.dlg-head h2{font-size:1.02rem}
+.dlg-body{padding:16px 18px;display:flex;flex-direction:column;gap:10px;max-height:70vh;overflow:auto}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted)}
+.field input,.field textarea{padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.86rem;font-family:inherit;outline:none;width:100%}
+.field textarea{min-height:150px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.5;resize:vertical}
+.field input:focus,.field textarea:focus{border-color:var(--primary)}
+.field .hint{font-size:.72rem;color:var(--text-muted)}
+.secretbox{border:1px dashed var(--warning);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:rgba(245,158,11,.06)}
+.secretbox label{color:var(--warning)}
+.dlg-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--border)}
+.form-error{display:none;color:var(--danger);font-size:.8rem}
+.form-error.show{display:block}
+.varfill{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.varfill .field input{font-size:.82rem}
 </style>
 </head>
 <body>
@@ -87,6 +105,7 @@ details.prompt-extra .bodybox{margin-top:8px;max-height:160px}
     </div>
     <div class="actions">
       <span class="pill" id="connPill"><span class="dot" id="connDot"></span><span id="connText">Connecting…</span></span>
+      <button class="btn btn-primary" id="newBtn" title="Create a prompt">New</button>
       <button class="btn" id="refreshBtn" title="Reload from the server">Refresh</button>
       <button class="btn" id="themeBtn" title="Toggle theme">Theme</button>
     </div>
@@ -119,6 +138,31 @@ details.prompt-extra .bodybox{margin-top:8px;max-height:160px}
     <span>API: <code>/prompts/api/prompts</code></span>
   </div>
 </div>
+
+<dialog id="editorDialog">
+  <div class="dlg-head">
+    <h2 id="editorTitle">Edit prompt</h2>
+    <button class="btn" id="editorClose" type="button">Close</button>
+  </div>
+  <div class="dlg-body">
+    <div class="field"><label for="fTitle">Title</label><input id="fTitle" type="text" maxlength="200"></div>
+    <div class="field"><label for="fDescription">Description</label><input id="fDescription" type="text" maxlength="500"></div>
+    <div class="field"><label for="fBody">Prompt body</label><textarea id="fBody" spellcheck="false"></textarea><span class="hint">Use {{variable}} placeholders for values filled at use time.</span></div>
+    <div class="field"><label for="fTags">Tags (comma separated)</label><input id="fTags" type="text" placeholder="work, writing"></div>
+    <div class="field"><label for="fAgentHint">Agent hint (optional)</label><input id="fAgentHint" type="text"></div>
+    <div class="field"><label for="fChangeNote">Change note (optional)</label><input id="fChangeNote" type="text" placeholder="What changed?"></div>
+    <div class="secretbox">
+      <label for="fSecret">Admin secret</label>
+      <input id="fSecret" type="password" autocomplete="off" placeholder="Asked only now, never saved">
+      <span class="hint">Sent as the X-Admin-Secret header for this save only. Never stored in the browser, cookies or the URL.</span>
+    </div>
+    <div class="form-error" id="formError"></div>
+  </div>
+  <div class="dlg-foot">
+    <button class="btn" id="editorCancel" type="button">Cancel</button>
+    <button class="btn btn-primary" id="editorSave" type="button">Save</button>
+  </div>
+</dialog>
 
 <script>
 const API = '/prompts/api';
@@ -316,8 +360,115 @@ function renderDetail() {
     <div class="bodybox">${highlightVars(p.body)}</div>
     ${p.agent_hint ? `<details class="prompt-extra"><summary>Agent hint</summary><div class="bodybox">${esc(p.agent_hint)}</div></details>` : ''}
     <div class="seclabel">Updated</div>
-    <div class="desc">${esc(p.updated_at || '')}</div>`;
+    <div class="desc">${esc(p.updated_at || '')}</div>
+    <div class="detail-actions">
+      <button class="btn btn-primary" id="editBtn" ${state.online ? '' : 'disabled'}>Edit</button>
+    </div>`;
+  const editBtn = $('editBtn');
+  if (editBtn) editBtn.onclick = () => openEditor(p);
 }
+
+// ---------------------------------------------------------------------------
+// Editor. The admin secret lives only in the input element and this closure
+// for the duration of one save; it is never put in storage, cookies or a URL.
+// ---------------------------------------------------------------------------
+const editorState = { slug: null, mode: 'edit' };
+
+function extractVars(body) {
+  const seen = new Set();
+  const out = [];
+  for (const match of String(body || '').matchAll(/\{\{\s*([\w.-]+)\s*\}\}/g)) {
+    const name = match[1];
+    if (!seen.has(name)) { seen.add(name); out.push(name); }
+  }
+  return out;
+}
+
+function parseTags(value) {
+  return [...new Set(String(value || '').split(',').map((t) => t.trim()).filter(Boolean))];
+}
+
+function openEditor(prompt) {
+  editorState.slug = prompt ? prompt.slug : null;
+  editorState.mode = prompt ? 'edit' : 'create';
+  $('editorTitle').textContent = prompt ? 'Edit prompt' : 'New prompt';
+  $('fTitle').value = prompt ? prompt.title : '';
+  $('fDescription').value = prompt ? (prompt.description || '') : '';
+  $('fBody').value = prompt ? prompt.body : '';
+  $('fTags').value = prompt ? (prompt.tags || []).join(', ') : '';
+  $('fAgentHint').value = prompt ? (prompt.agent_hint || '') : '';
+  $('fChangeNote').value = '';
+  $('fSecret').value = '';
+  showFormError('');
+  $('editorDialog').showModal();
+}
+
+function closeEditor() {
+  $('fSecret').value = '';
+  $('editorDialog').close();
+}
+
+function showFormError(text) {
+  $('formError').textContent = text;
+  $('formError').className = 'form-error' + (text ? ' show' : '');
+}
+
+async function saveEditor() {
+  const title = $('fTitle').value.trim();
+  const body = $('fBody').value;
+  const secret = $('fSecret').value;
+  if (!title) { showFormError('A title is required.'); return; }
+  if (!secret) { showFormError('Enter the admin secret to save.'); return; }
+  const payload = {
+    title,
+    description: $('fDescription').value,
+    body,
+    tags: parseTags($('fTags').value),
+    variables: extractVars(body),
+    agent_hint: $('fAgentHint').value,
+    change_note: $('fChangeNote').value,
+  };
+  const saveBtn = $('editorSave');
+  saveBtn.disabled = true;
+  try {
+    let saved;
+    if (editorState.mode === 'create') {
+      saved = await fetchJSON(`${API}/prompts`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-Admin-Secret': secret},
+        body: JSON.stringify(payload),
+      });
+    } else {
+      saved = await fetchJSON(`${API}/prompts/${encodeURIComponent(editorState.slug)}`, {
+        method: 'PATCH',
+        headers: {'Content-Type': 'application/json', 'X-Admin-Secret': secret},
+        body: JSON.stringify(payload),
+      });
+    }
+    closeEditor();
+    state.selected = saved.slug;
+    await loadList();
+    renderDetail();
+  } catch (err) {
+    if (err.status === 401) {
+      showFormError('The admin secret was rejected. Nothing was saved.');
+    } else if (err.status === 503) {
+      showFormError('The prompt library is unreachable. Nothing was saved.');
+    } else {
+      showFormError(err.message || 'Save failed.');
+    }
+  } finally {
+    // Drop the secret from the DOM as soon as the request finishes.
+    $('fSecret').value = '';
+    saveBtn.disabled = false;
+  }
+}
+
+$('newBtn').onclick = () => openEditor(null);
+$('editorClose').onclick = closeEditor;
+$('editorCancel').onclick = closeEditor;
+$('editorSave').onclick = saveEditor;
+$('editorDialog').addEventListener('cancel', () => { $('fSecret').value = ''; });
 
 let searchTimer = null;
 $('searchInput').addEventListener('input', (event) => {
