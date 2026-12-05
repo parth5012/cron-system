@@ -1,5 +1,23 @@
 # LOG
 
+## 2026-12-05 — Wayfinder ship #3, PL-W-01 (Postgres client)
+
+**Status:** Review — stacked branch `wf/3-PL-W-01-postgres-driver` off origin/main.
+
+- Added `psycopg[binary]>=3.1,<4` and `prompt_library_db.py`: scoped client for
+  the Vela `prompt_library` schema with lazy driver import, `closing()` connection
+  lifecycle, parameterized SQL, append-only versions, soft delete, and a
+  `get_db()` dependency for test overrides.
+- Structural adaptation recorded in `docs/wayfinder/3/PLAN.md`: map #3 stores
+  child tickets as inline checkboxes (no separate GitHub ticket issues), so
+  resolution is written into the map body instead of per-ticket issue comments.
+- Verification: `python -m py_compile` clean; `pytest tests -q` → 119 passed,
+  2 pre-existing timing flakes in `test_e2e_wayfinder.py` (cached response
+  35–397 ms against a 25 ms threshold; reproduced with no map-3 code loaded by
+  the route under test). OCR self-review found 3 real issues (connection leak,
+  empty-value clearing, LIKE wildcards) — all fixed; array-adapter findings were
+  verified false via `psycopg.sql.Literal(['a','b'])`.
+
 ## 2026-10-02 — Pull Requests module + mobile PWA overhaul
 
 **Status:** Done — merged to `main` as PR #1 (rebase, 5 commits)
