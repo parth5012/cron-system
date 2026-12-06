@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comics Library Comparison — Telegram channels vs Kavita</title>
+<style>
+  :root{--bg:#0b0d12;--panel:#12161f;--line:#252c3a;--text:#e7ecf5;--muted:#9aa6bb;--faint:#6b768a;--accent:#b06cff;--radius:14px}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px 80px}
+  header.hero{border-bottom:1px solid var(--line);background:radial-gradient(800px 340px at 15% -10%,rgba(176,108,255,.18),transparent 60%),linear-gradient(180deg,#10141d,#0b0d12);padding:42px 0 28px}
+  .kicker{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);font-weight:700}
+  h1{margin:10px 0 8px;font-size:clamp(26px,4.4vw,44px);line-height:1.08;letter-spacing:-.02em}
+  .lede{max-width:780px;color:var(--muted);margin:0 0 18px}
+  .stats{display:flex;flex-wrap:wrap;gap:9px}
+  .stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:12px;color:var(--muted)}
+  .stat b{color:var(--text)}
+  section{padding-top:32px}
+  h2{margin:0 0 4px;font-size:21px}
+  .sub{color:var(--faint);font-size:13px;margin:0 0 14px}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:13.5px}
+  th,td{text-align:left;padding:9px 13px;border-top:1px solid var(--line);vertical-align:top}
+  th{border-top:none;color:var(--faint);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+  tr:first-child td{border-top:none}
+  td.n{color:var(--faint);width:34px}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sample{color:var(--faint);font-size:11.5px;font-family:ui-monospace,Menlo,Consolas,monospace;margin-top:2px;word-break:break-word}
+  .note{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 17px;color:var(--muted);font-size:13px}
+  footer{border-top:1px solid var(--line);margin-top:36px;padding-top:16px;color:var(--faint);font-size:12px}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="kicker">Library audit · compared on the Debian machine</div>
+  <h1>Telegram channels vs your Kavita library</h1>
+  <p class="lede">Both channels were inventoried document-by-document on Debian (no downloads for the inventory), and compared with the actual Kavita books folder. Your library right now is the 88-file set downloaded from @DC_MARVEL_COMICSS; everything below the held-series table is in the channels but <b>not</b> in Kavita.</p>
+  <div class="stats">
+    <div class="stat">Kavita: <b>88 files · 7 series · ~1.2 GB</b></div>
+    <div class="stat">@DC_MARVEL_COMICSS: <b>3,296 docs · 89.7 GiB</b></div>
+    <div class="stat">@marvelcom1c: <b>3,383 docs · 392.5 GiB</b> (omnibus packs)</div>
+    <div class="stat">Series groups in both channels: <b>54</b></div>
+  </div>
+</div></header>
+<div class="wrap">
+<section>
+  <h2>In Kavita — complete against the DC channel?</h2>
+  <p class="sub">Each held series checked against everything the channel carries under that name.</p>
+  <table><tr><th>Series</th><th style="text-align:right">In Kavita</th><th>Status vs @DC_MARVEL_COMICSS</th></tr>
+  <tr><td><b>Amazing Spider-Man (2018–22 + 2026)</b></td><td class='num'>38</td><td>Complete vs channel. Issues #30–31 and #37–48 don't exist in the channel at all.</td></tr>
+<tr><td><b>Civil War (2006)</b></td><td class='num'>7</td><td>Complete #1–7. The 2016 sequel Civil War II (7 files) is also in the channel — not held.</td></tr>
+<tr><td><b>Daredevil by Chip Zdarsky</b></td><td class='num'>5</td><td>TPB vols 1–5 complete. Other Daredevil in channel (Born Again, Man Without Fear, Bendis run…) not held.</td></tr>
+<tr><td><b>Doctor Strange by Mark Waid</b></td><td class='num'>4</td><td>TPB vols 1–4 complete. Single issues duplicate the same content; other Strange runs not held.</td></tr>
+<tr><td><b>Infinity Gauntlet (1991)</b></td><td class='num'>6</td><td>Core #1–6 complete. Avengers tie-ins, Infinity Crusade and Infinity (2014) not held.</td></tr>
+<tr><td><b>Moon Knight (2021)</b></td><td class='num'>18</td><td>Complete filtered set (#1 in two formats). Legacy and Vengeance of the Moon Knight runs in channel not held.</td></tr>
+<tr><td><b>Secret Wars (2015)</b></td><td class='num'>10</td><td>#0–9 complete; duplicate uploads in channel deduped. 1984 Secret Wars I, Last Days and Prelude not in Kavita.</td></tr></table>
+</section>
+<section>
+  <h2>Biggest gaps in @DC_MARVEL_COMICSS</h2>
+  <p class="sub">Series/groups in the channel with no Kavita counterpart, by file count. Grouping is by normalized filename tokens, so variants of one run may split across rows — sample filename shows the actual files.</p>
+  <table><tr><th>#</th><th>Series (sample file)</th><th style="text-align:right">Files</th><th style="text-align:right">Size</th></tr>
+  <tr><td class='n'>1</td><td><b>Avengers</b><div class='sample'>Avengers #46.pdf</div></td><td class='num'>62</td><td class='num'>2060 MiB</td></tr>
+<tr><td class='n'>2</td><td><b>Catwoman</b><div class='sample'>Catwoman (2018-) #1.pdf</div></td><td class='num'>54</td><td class='num'>658 MiB</td></tr>
+<tr><td class='n'>3</td><td><b>Immortal Hulk</b><div class='sample'>Immortal Hulk #1.pdf</div></td><td class='num'>51</td><td class='num'>540 MiB</td></tr>
+<tr><td class='n'>4</td><td><b>Hawkman</b><div class='sample'>Hawkman_001_2002_Digital_AnHeroGold_Empire_pdf_by_ACN.pdf</div></td><td class='num'>49</td><td class='num'>141 MiB</td></tr>
+<tr><td class='n'>5</td><td><b>Year Three</b><div class='sample'>Year Three #1.pdf</div></td><td class='num'>48</td><td class='num'>214 MiB</td></tr>
+<tr><td class='n'>6</td><td><b>Injustice</b><div class='sample'>Injustice #1.pdf</div></td><td class='num'>42</td><td class='num'>489 MiB</td></tr>
+<tr><td class='n'>7</td><td><b>X Force</b><div class='sample'>X-Force (2019-) #1.pdf</div></td><td class='num'>41</td><td class='num'>281 MiB</td></tr>
+<tr><td class='n'>8</td><td><b>Injustice Year Five</b><div class='sample'>Injustice - Year Five #1.pdf</div></td><td class='num'>40</td><td class='num'>166 MiB</td></tr>
+<tr><td class='n'>9</td><td><b>Fantastic Four</b><div class='sample'>036 Fantastic Four #29.pdf</div></td><td class='num'>36</td><td class='num'>606 MiB</td></tr>
+<tr><td class='n'>10</td><td><b>Attack On Titan</b><div class='sample'>Attack On Titan - V 1.pdf</div></td><td class='num'>34</td><td class='num'>2802 MiB</td></tr>
+<tr><td class='n'>11</td><td><b>Thor</b><div class='sample'>Thor #1.pdf</div></td><td class='num'>30</td><td class='num'>142 MiB</td></tr>
+<tr><td class='n'>12</td><td><b>Captain</b><div class='sample'>Captain Marvel (2019-) #1.pdf</div></td><td class='num'>29</td><td class='num'>358 MiB</td></tr>
+<tr><td class='n'>13</td><td><b>Radiant Black</b><div class='sample'>Radiant Black #01 #06 (2021).pdf</div></td><td class='num'>25</td><td class='num'>535 MiB</td></tr>
+<tr><td class='n'>14</td><td><b>Uncanny X Men</b><div class='sample'>Uncanny X-Men (1963) #462.pdf</div></td><td class='num'>25</td><td class='num'>278 MiB</td></tr>
+<tr><td class='n'>15</td><td><b>Infamous Iron Man</b><div class='sample'>INFAMOUS IRON MAN #1.pdf</div></td><td class='num'>24</td><td class='num'>814 MiB</td></tr>
+<tr><td class='n'>16</td><td><b>Ultimate Black Panther</b><div class='sample'>Ultimate Black Panther 001 (2024).pdf</div></td><td class='num'>24</td><td class='num'>473 MiB</td></tr>
+<tr><td class='n'>17</td><td><b>Injustice Year Two</b><div class='sample'>INJUSTICE -Year Two #1.pdf</div></td><td class='num'>24</td><td class='num'>94 MiB</td></tr>
+<tr><td class='n'>18</td><td><b>Captain America Symbol Truth</b><div class='sample'>Captain America Symbol of Truth #01 (2022).pdf</div></td><td class='num'>19</td><td class='num'>145 MiB</td></tr>
+<tr><td class='n'>19</td><td><b>Strange Academy</b><div class='sample'>Strange Academy #01 (2020).pdf</div></td><td class='num'>18</td><td class='num'>228 MiB</td></tr>
+<tr><td class='n'>20</td><td><b>Robin</b><div class='sample'>Robin #01 (2021).pdf</div></td><td class='num'>17</td><td class='num'>194 MiB</td></tr>
+<tr><td class='n'>21</td><td><b>Invincible Iron Man</b><div class='sample'>Invincible Iron Man #593.pdf</div></td><td class='num'>17</td><td class='num'>179 MiB</td></tr>
+<tr><td class='n'>22</td><td><b>Hawkgirl Mookie</b><div class='sample'>Hawkgirl_050_2006_digital_Minutemen_Mookie_pdf_by_ACN.pdf</div></td><td class='num'>17</td><td class='num'>120 MiB</td></tr>
+<tr><td class='n'>23</td><td><b>Venom</b><div class='sample'>004 Venom #31.pdf</div></td><td class='num'>16</td><td class='num'>182 MiB</td></tr>
+<tr><td class='n'>24</td><td><b>Dark Knights Steel</b><div class='sample'>Dark Knights Of Steel #1 (2021).pdf</div></td><td class='num'>16</td><td class='num'>86 MiB</td></tr>
+<tr><td class='n'>25</td><td><b>Asgardians Galaxy</b><div class='sample'>ASGARDIANS OF THE GALAXY #1 @DC_MARVEL_COMICSS.pdf</div></td><td class='num'>16</td><td class='num'>84 MiB</td></tr>
+  </table>
+</section>
+<section>
+  <h2>Only in @marvelcom1c</h2>
+  <p class="sub">The second channel works differently: comics stored as large omnibus .rar packs (many ~1.4 GiB each), including Spanish-language packs. These series groups don't exist in @DC_MARVEL_COMICSS at all. 1132 such groups found.</p>
+  <table><tr><th>#</th><th>Series (sample file)</th><th style="text-align:right">Files</th><th style="text-align:right">Size</th></tr>
+  <tr><td class='n'>1</td><td><b>Deadpool Masacre Vol1 N</b><div class='sample'>Deadpool-Masacre(Vol1)Nº01.cbr</div></td><td class='num'>66</td><td class='num'>677 MiB</td></tr>
+<tr><td class='n'>2</td><td><b>Astonishing X Men</b><div class='sample'>Astonishing X-Men Vol.3 - #64.cbr</div></td><td class='num'>65</td><td class='num'>1033 MiB</td></tr>
+<tr><td class='n'>3</td><td><b>Tos</b><div class='sample'>ToS #39.pdf</div></td><td class='num'>61</td><td class='num'>495 MiB</td></tr>
+<tr><td class='n'>4</td><td><b>Cable N Vol2</b><div class='sample'>Cable_nº001_vol2.cbr</div></td><td class='num'>45</td><td class='num'>548 MiB</td></tr>
+<tr><td class='n'>5</td><td><b>Warlock Infinity Watch</b><div class='sample'>Warlock & The Infinity Watch #01.cbr</div></td><td class='num'>42</td><td class='num'>964 MiB</td></tr>
+<tr><td class='n'>6</td><td><b>Deadpool Vol1</b><div class='sample'>Deadpool Vol1 -1.cbr</div></td><td class='num'>42</td><td class='num'>433 MiB</td></tr>
+<tr><td class='n'>7</td><td><b>Punisher V5 Max</b><div class='sample'>The Punisher v5 (MAX) 001 - 006.cbr</div></td><td class='num'>40</td><td class='num'>817 MiB</td></tr>
+<tr><td class='n'>8</td><td><b>Mavedc Rar</b><div class='sample'>MAVEDC_01.rar</div></td><td class='num'>38</td><td class='num'>509 MiB</td></tr>
+<tr><td class='n'>9</td><td><b>Rom Biblioteca</b><div class='sample'>ROM - Biblioteca Marvel #01.cbr</div></td><td class='num'>33</td><td class='num'>700 MiB</td></tr>
+<tr><td class='n'>10</td><td><b>Avengers Infinity</b><div class='sample'>Avengers Vol. 8 #14 - Infinity Comics.cbr</div></td><td class='num'>32</td><td class='num'>741 MiB</td></tr>
+<tr><td class='n'>11</td><td><b>Superior Spider Man</b><div class='sample'>The Superior Spider-Man 01 (www.ElAbueloSawa.com).cbr</div></td><td class='num'>32</td><td class='num'>541 MiB</td></tr>
+<tr><td class='n'>12</td><td><b>New Avengers</b><div class='sample'>005 New Avengers 48.cbr</div></td><td class='num'>29</td><td class='num'>511 MiB</td></tr>
+<tr><td class='n'>13</td><td><b>Marauders Infinity</b><div class='sample'>Marauders_01 Infinity_Comics.cbr</div></td><td class='num'>24</td><td class='num'>637 MiB</td></tr>
+<tr><td class='n'>14</td><td><b>Ff</b><div class='sample'>FF - #01.cbz</div></td><td class='num'>23</td><td class='num'>329 MiB</td></tr>
+<tr><td class='n'>15</td><td><b>Winter Soldier</b><div class='sample'>Winter Soldier - #01.cbr</div></td><td class='num'>22</td><td class='num'>420 MiB</td></tr>
+<tr><td class='n'>16</td><td><b>X Men</b><div class='sample'>15 - X Men 01.cbr</div></td><td class='num'>21</td><td class='num'>520 MiB</td></tr>
+<tr><td class='n'>17</td><td><b>New Mutants Infinity</b><div class='sample'>New Mutants 01 - Infinity Comics.cbz</div></td><td class='num'>19</td><td class='num'>503 MiB</td></tr>
+<tr><td class='n'>18</td><td><b>Thunderbolts</b><div class='sample'>017 Thunderbolts 128.cbr</div></td><td class='num'>19</td><td class='num'>282 MiB</td></tr>
+<tr><td class='n'>19</td><td><b>Invencible Iron Man</b><div class='sample'>003 Invencible Iron Man 08.cbr</div></td><td class='num'>19</td><td class='num'>227 MiB</td></tr>
+<tr><td class='n'>20</td><td><b>Silver Surfer</b><div class='sample'>Silver Surfer Vol. 1 #01.cbr</div></td><td class='num'>18</td><td class='num'>485 MiB</td></tr>
+<tr><td class='n'>21</td><td><b>Ms</b><div class='sample'>004 Ms. Marvel 34.cbr</div></td><td class='num'>18</td><td class='num'>286 MiB</td></tr>
+<tr><td class='n'>22</td><td><b>Dark Avengers</b><div class='sample'>010 Dark Avengers 001.cbr</div></td><td class='num'>18</td><td class='num'>271 MiB</td></tr>
+<tr><td class='n'>23</td><td><b>Punisher War Journal</b><div class='sample'>Punisher War Journal 01.cbr</div></td><td class='num'>18</td><td class='num'>127 MiB</td></tr>
+<tr><td class='n'>24</td><td><b>War Machine</b><div class='sample'>008 War_Machine_01.cbr</div></td><td class='num'>17</td><td class='num'>302 MiB</td></tr>
+<tr><td class='n'>25</td><td><b>Loki Agent Asgard</b><div class='sample'>Loki Agent of Asgard Vol. 1 001 (www.ElAbueloSawa.com).cbr</div></td><td class='num'>17</td><td class='num'>207 MiB</td></tr>
+  </table>
+</section>
+<section>
+  <h2>How this was built</h2>
+  <div class="note">Inventories enumerated from Telegram on the Debian machine (3,296 documents in @DC_MARVEL_COMICSS — exactly matching the earlier channel export — and 3,383 in @marvelcom1c). Kavita holdings read from the actual books folder (88 files). Series grouping normalizes filenames (case, punctuation, issue numbers, volume/edition tags and uploader tags removed), so counts are approximate at the edges; sample filenames are shown for every row. Sizes are Telegram document metadata. Reading recommendations and order live in the <a href="/comics-guide/">comics reading guide</a>.</div>
+</section>
+<footer>Built from live channel inventories on Debian · Kavita: /home/parth/projects/fleet-sync-fix/services/kavita/books/DC_MARVEL_COMICSS</footer>
+</div>
+</body>
+</html>
