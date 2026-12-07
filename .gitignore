@@ -16,3 +16,5 @@ htmlcov/
 graphify-out/
 .freelance_digest_cache.json
 .tmp/
+.vercel
+.env*

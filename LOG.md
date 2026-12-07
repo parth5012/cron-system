@@ -1,5 +1,28 @@
 # LOG
 
+## 2026-12-07 — Production DATABASE_URL wiring (partial)
+
+**Status:** Blocked on Supabase.
+
+- Read `DATABASE_URL` from `/home/parth/projects/Vela/backend/.env` (Supabase
+  transaction pooler, project `dkdrpdreqwfccqqsordy`) and added it to the
+  `cron-system` Vercel project as a **Production secret** via Vercel CLI.
+  Verified with `vercel env ls` — value hidden, secret type.
+- Vercel env changes do not redeploy on their own; pushed an empty commit
+  (`eb7c06c`) to trigger a build from committed `main`.
+- `vercel link` linked the local repo to `parths-projects-152b9571/cron-system`
+  and added `.vercel` + `.env*` to `.gitignore` so the OIDC token cannot be
+  committed. No Vercel token was written into the repo.
+- **Still 503:** the Supabase pooler itself rejects connections with
+  `FATAL: (ECIRCUITBREAKER) failed to retrieve database credentials after
+  multiple attempts, new connections are temporarily blocked`. Reproduced
+  locally with `psycopg` against both the pooler and the direct `db.*` host;
+  the Supabase REST/Auth endpoints respond, so the project exists but its
+  Postgres credential path is down. Not fixable from this repo — needs the
+  Supabase project restored / credentials rotated by the user.
+- Secret file from `request_secret` was used only via env var; the temp file
+  holding the DB URL was shredded after use.
+
 ## 2026-12-07 — Fix /prompt-library/ 404
 
 **Status:** Done — deployed on `main` as `dbc7b5c`.
