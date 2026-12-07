@@ -1,5 +1,30 @@
 # LOG
 
+## 2026-12-07 — Fix /prompt-library/ 404
+
+**Status:** Done — deployed on `main` as `dbc7b5c`.
+
+- User reported the hosted prompt-library link returned `404 Not Found`.
+- Root cause: `static/prompt-library` is in `router_owned` in `main.py`, so it
+  is deliberately excluded from auto-mount; the web client is served by
+  `page_router` at `/prompts`. The folder-shaped URL `/prompt-library/` had no
+  route at all. `/admin/static/prompt-library/status` reported it as mounted,
+  which was misleading — the registry lists the directory but does not mount it.
+- Fix: permanent 308 aliases `/prompt-library` and `/prompt-library/` →
+  `/prompts` in `prompt_library_routes.py`.
+- Verification: added parametrized E2E test (red before fix, green after);
+  33 prompt-library E2E tests pass; `py_compile` clean; full suite 163 passed
+  with 3 pre-existing timing flakes in `test_e2e_wayfinder.py` (that file passes
+  alone). Live: `https://cron-system.vercel.app/prompt-library/` → 308 →
+  `/prompts` → 200, 40095 bytes.
+- Open limitation: `/prompts/api/prompts` returns 503 on Vercel because
+  `DATABASE_URL` (Supabase) is not configured there. Needs a user-supplied
+  secret; not fixable in code.
+- Post-code pipeline: `code-simplifier` skipped (12-line alias, nothing to
+  simplify); `ocr-review` skipped (no visual change, only a redirect); `pr`
+  skipped (pushed directly to `main`, auto-deploy); `repo-quality-orchestrator`
+  skipped (full suite + py_compile already run); `retro` recorded here.
+
 ## 2026-12-05 — Wayfinder ship #3 (Prompt Library Web Client), stacked PRs #4–#12
 
 **Status:** Review / NOT MERGED. Stack (merge bottom-up):

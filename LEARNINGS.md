@@ -32,6 +32,16 @@ search queries cost 3 of 10/min. Consequences baked into `pull_requests.py`:
   response keeps `error` populated so the UI can say *why* the list is degraded
   instead of silently showing partial data
 
+## Prompt library URL
+
+- The web client is served at `/prompts` by `prompt_library_routes.py`, not at
+  `/prompt-library/`. `static/prompt-library` is listed in `router_owned` in
+  `main.py` and is therefore never auto-mounted as a raw static tree.
+- `/admin/static/<slug>/status` only proves a directory exists; it does not
+  mean a public route is mounted for it. Check with `curl` against the real URL.
+- Non-router static dirs follow the `/<slug>/` convention; router-owned pages
+  need their own route or an explicit alias.
+
 ## Mobile PWA: layout facts worth keeping
 
 - `font-size: 16px` on inputs is mandatory — anything smaller makes iOS Safari
