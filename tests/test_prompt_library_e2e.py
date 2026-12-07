@@ -141,6 +141,16 @@ class TestPromptsPage:
         assert 'id="tagbar"' in body
         assert "/prompts/api" in body
 
+    @pytest.mark.parametrize("alias", ["/prompt-library", "/prompt-library/"])
+    def test_static_slug_alias_redirects_to_prompts(self, client, alias):
+        """The static-slug URL people share must not 404."""
+        res = client.get(alias, follow_redirects=False)
+        assert res.status_code in (307, 308)
+        assert res.headers["location"] == "/prompts"
+        followed = client.get(alias)
+        assert followed.status_code == 200
+        assert 'id="searchInput"' in followed.text
+
     def test_two_char_search_filters_without_reload(self, client):
         """The page filters the loaded list client-side: no navigation on search."""
         body = client.get("/prompts").text

@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel
 
 from prompt_library_db import (
@@ -44,6 +44,17 @@ def prompts_page():
         "<h1>Prompt Library</h1><p>The web UI is not installed.</p>",
         status_code=503,
     )
+
+
+@page_router.get("/prompt-library")
+@page_router.get("/prompt-library/")
+def prompt_library_alias():
+    """Redirect the static-slug URL to the canonical /prompts route.
+
+    The static directory is deliberately not mounted (it is router-owned), so
+    /prompt-library/ would otherwise 404 even though the library is live.
+    """
+    return RedirectResponse(url="/prompts", status_code=308)
 
 
 def _verify_admin(x_admin_secret: Optional[str] = Header(None)) -> None:
