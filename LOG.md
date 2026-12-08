@@ -1,5 +1,23 @@
 # LOG
 
+## 2026-12-08 — Prompt library live on Supabase (resolved)
+
+**Status:** Done.
+
+- After the user restored the Supabase credential path, `/prompts/api/prompts`
+  moved from 503 to 500: the pooler accepted connections but the
+  `prompt_library` schema had never been created in the database.
+- Verified the connection with the real `PromptLibraryDB._connect()` (no
+  sslmode override needed), then applied idempotent DDL (`CREATE SCHEMA IF NOT
+  EXISTS`, `prompts`, `prompt_versions`, indexes) matching the column contract
+  in `prompt_library_db.py`.
+- Proof against the live DB through the real client: list (empty) → create →
+  list versions → soft delete → purge; all passed.
+- Live check: `GET https://cron-system.vercel.app/prompts/api/prompts` →
+  `200 {"items":[],"next_cursor":null,"count":0}`.
+- The web page is at `/prompts` (and `/prompt-library/` redirects there).
+  Writes stay gated by the `ADMIN_SECRET` header already set on Vercel.
+
 ## 2026-12-07 — Production DATABASE_URL wiring (partial)
 
 **Status:** Blocked on Supabase.
