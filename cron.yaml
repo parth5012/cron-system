@@ -16,3 +16,68 @@ jobs:
     secret: "${CRON_SECRET}"
     timeout_sec: 120
     description: "Nightly backup to external storage"
+
+  - name: job-hunter-autobid
+    schedule: "30 20 * * 6"
+    secret: "${CRON_SECRET}"
+    timeout_sec: 300
+    description: "Job Hunter bot auto-apply - scans, tailors, and submits applications every Saturday 8:30 PM IST"
+    env:
+      TZ: "Asia/Kolkata"
+
+  # NEW AUTOMATIONS
+  - name: daily-intelligence-digest
+    schedule: "0 8 * * *"
+    secret: "${CRON_SECRET}"
+    timeout_sec: 60
+    description: "Daily intel digest at 8:00 AM IST - summarizes KeyNote, wiki, content queue"
+    env:
+      TZ: "Asia/Kolkata"
+
+  - name: weekly-learning-review
+    schedule: "0 22 * * 0"
+    secret: "${CRON_SECRET}"
+    timeout_sec: 60
+    description: "Weekly learning review every Sunday 10:00 PM IST - generates weekly study summary"
+    env:
+      TZ: "Asia/Kolkata"
+
+  - name: truelancer-job-scan
+    schedule: "0 11,17 * * *"
+    secret: "${CRON_SECRET}"
+    timeout_sec: 60
+    description: "Truelancer job scan at 11AM/5PM IST daily"
+    env:
+      TZ: "Asia/Kolkata"
+
+  - name: portfolio-update-check
+    schedule: "0 9 * * 1"
+    secret: "${CRON_SECRET}"
+    timeout_sec: 60
+    description: "Portfolio update check every Monday 9:00 AM IST"
+    env:
+      TZ: "Asia/Kolkata"
+
+  - name: twitter-trending-research
+    schedule: "0 7 * * *"
+    secret: "${CRON_SECRET}"
+    timeout_sec: 60
+    description: "Twitter trending research at 7:00 AM IST daily"
+    env:
+      TZ: "Asia/Kolkata"
+
+  - name: technical-post-scheduling
+    schedule: "0 18 * * *"
+    secret: "${CRON_SECRET}"
+    timeout_sec: 60
+    description: "Technical post scheduling at 6:00 PM IST daily"
+    env:
+      TZ: "Asia/Kolkata"
+
+  - name: wiki-weekly-digest
+    schedule: "0 20 * * 0"
+    secret: "${CRON_SECRET}"
+    timeout_sec: 60
+    description: "Wiki weekly digest every Sunday 8:00 PM IST"
+    env:
+      TZ: "Asia/Kolkata"

@@ -1,0 +1,457 @@
+{
+  "week_of": "2026-12-07",
+  "generated_at": "2026-12-08 06:38:01 IST",
+  "summary": {
+    "total_changes": 51,
+    "categories": {
+      "concepts": 0,
+      "entities": 0,
+      "sources": 0,
+      "topics": 0
+    }
+  },
+  "recent_changes": [
+    {
+      "file": "workflow-twitter-research.md",
+      "modified": "2026-12-08 06:18",
+      "category": "Other",
+      "word_count": 621
+    },
+    {
+      "file": "twitter_style_profiles.md",
+      "modified": "2026-12-08 06:17",
+      "category": "Other",
+      "word_count": 1048
+    },
+    {
+      "file": "topic_title.md",
+      "modified": "2026-12-08 02:40",
+      "category": "Topic",
+      "word_count": 32
+    },
+    {
+      "file": "topic_home.md",
+      "modified": "2026-12-08 02:40",
+      "category": "Topic",
+      "word_count": 392
+    },
+    {
+      "file": "topic_parth.md",
+      "modified": "2026-12-08 02:40",
+      "category": "Topic",
+      "word_count": 707
+    },
+    {
+      "file": "topic_your.md",
+      "modified": "2026-12-08 02:40",
+      "category": "Topic",
+      "word_count": 272
+    },
+    {
+      "file": "topic_projects.md",
+      "modified": "2026-12-08 02:40",
+      "category": "Topic",
+      "word_count": 302
+    },
+    {
+      "file": "index.md",
+      "modified": "2026-12-07 08:33",
+      "category": "Other",
+      "word_count": 4879
+    },
+    {
+      "file": "log.md",
+      "modified": "2026-12-07 08:15",
+      "category": "Other",
+      "word_count": 6853
+    },
+    {
+      "file": "concept_tailscale_mesh_infrastructure.md",
+      "modified": "2026-12-07 08:03",
+      "category": "Concept",
+      "word_count": 353
+    },
+    {
+      "file": "concept_ai_os_orchestrator.md",
+      "modified": "2026-12-07 08:01",
+      "category": "Concept",
+      "word_count": 395
+    },
+    {
+      "file": "src_systems_architecture.md",
+      "modified": "2026-12-07 08:00",
+      "category": "Source",
+      "word_count": 721
+    },
+    {
+      "file": "concept_perceived_latency.md",
+      "modified": "2026-12-07 01:56",
+      "category": "Concept",
+      "word_count": 287
+    },
+    {
+      "file": "concept_optimistic_ui.md",
+      "modified": "2026-12-07 01:56",
+      "category": "Concept",
+      "word_count": 255
+    },
+    {
+      "file": "concept_graceful_degradation.md",
+      "modified": "2026-12-07 01:56",
+      "category": "Concept",
+      "word_count": 251
+    },
+    {
+      "file": "concept_deadlock_freedom.md",
+      "modified": "2026-12-07 01:56",
+      "category": "Concept",
+      "word_count": 234
+    },
+    {
+      "file": "src_12_words_implementation_notes.md",
+      "modified": "2026-12-07 01:50",
+      "category": "Source",
+      "word_count": 1002
+    },
+    {
+      "file": "topic_network.md",
+      "modified": "2026-12-07 01:27",
+      "category": "Topic",
+      "word_count": 17
+    },
+    {
+      "file": "topic_gateway.md",
+      "modified": "2026-12-07 01:27",
+      "category": "Topic",
+      "word_count": 17
+    },
+    {
+      "file": "topic_systems.md",
+      "modified": "2026-12-07 01:27",
+      "category": "Topic",
+      "word_count": 17
+    }
+  ],
+  "categorized": {
+    "Concepts": [],
+    "Entities": [],
+    "Sources": [],
+    "Topics": [],
+    "Other": [
+      {
+        "file": "workflow-twitter-research.md",
+        "modified": "2026-12-08 06:18",
+        "category": "Other",
+        "word_count": 621
+      },
+      {
+        "file": "twitter_style_profiles.md",
+        "modified": "2026-12-08 06:17",
+        "category": "Other",
+        "word_count": 1048
+      },
+      {
+        "file": "topic_title.md",
+        "modified": "2026-12-08 02:40",
+        "category": "Topic",
+        "word_count": 32
+      },
+      {
+        "file": "topic_home.md",
+        "modified": "2026-12-08 02:40",
+        "category": "Topic",
+        "word_count": 392
+      },
+      {
+        "file": "topic_parth.md",
+        "modified": "2026-12-08 02:40",
+        "category": "Topic",
+        "word_count": 707
+      },
+      {
+        "file": "topic_your.md",
+        "modified": "2026-12-08 02:40",
+        "category": "Topic",
+        "word_count": 272
+      },
+      {
+        "file": "topic_projects.md",
+        "modified": "2026-12-08 02:40",
+        "category": "Topic",
+        "word_count": 302
+      },
+      {
+        "file": "index.md",
+        "modified": "2026-12-07 08:33",
+        "category": "Other",
+        "word_count": 4879
+      },
+      {
+        "file": "log.md",
+        "modified": "2026-12-07 08:15",
+        "category": "Other",
+        "word_count": 6853
+      },
+      {
+        "file": "concept_tailscale_mesh_infrastructure.md",
+        "modified": "2026-12-07 08:03",
+        "category": "Concept",
+        "word_count": 353
+      },
+      {
+        "file": "concept_ai_os_orchestrator.md",
+        "modified": "2026-12-07 08:01",
+        "category": "Concept",
+        "word_count": 395
+      },
+      {
+        "file": "src_systems_architecture.md",
+        "modified": "2026-12-07 08:00",
+        "category": "Source",
+        "word_count": 721
+      },
+      {
+        "file": "concept_perceived_latency.md",
+        "modified": "2026-12-07 01:56",
+        "category": "Concept",
+        "word_count": 287
+      },
+      {
+        "file": "concept_optimistic_ui.md",
+        "modified": "2026-12-07 01:56",
+        "category": "Concept",
+        "word_count": 255
+      },
+      {
+        "file": "concept_graceful_degradation.md",
+        "modified": "2026-12-07 01:56",
+        "category": "Concept",
+        "word_count": 251
+      },
+      {
+        "file": "concept_deadlock_freedom.md",
+        "modified": "2026-12-07 01:56",
+        "category": "Concept",
+        "word_count": 234
+      },
+      {
+        "file": "src_12_words_implementation_notes.md",
+        "modified": "2026-12-07 01:50",
+        "category": "Source",
+        "word_count": 1002
+      },
+      {
+        "file": "topic_network.md",
+        "modified": "2026-12-07 01:27",
+        "category": "Topic",
+        "word_count": 17
+      },
+      {
+        "file": "topic_gateway.md",
+        "modified": "2026-12-07 01:27",
+        "category": "Topic",
+        "word_count": 17
+      },
+      {
+        "file": "topic_systems.md",
+        "modified": "2026-12-07 01:27",
+        "category": "Topic",
+        "word_count": 17
+      },
+      {
+        "file": "topic_chuck.md",
+        "modified": "2026-12-07 01:27",
+        "category": "Topic",
+        "word_count": 17
+      },
+      {
+        "file": "topic_person.md",
+        "modified": "2026-12-05 20:00",
+        "category": "Topic",
+        "word_count": 17
+      },
+      {
+        "file": "topic_444f75.md",
+        "modified": "2026-12-05 20:00",
+        "category": "Topic",
+        "word_count": 17
+      },
+      {
+        "file": "topic_never.md",
+        "modified": "2026-12-05 20:00",
+        "category": "Topic",
+        "word_count": 17
+      },
+      {
+        "file": "topic_2c2c2c.md",
+        "modified": "2026-12-05 20:00",
+        "category": "Topic",
+        "word_count": 17
+      },
+      {
+        "file": "topic_3b4466.md",
+        "modified": "2026-12-05 20:00",
+        "category": "Topic",
+        "word_count": 17
+      },
+      {
+        "file": "topic_notes.md",
+        "modified": "2026-12-05 20:00",
+        "category": "Topic",
+        "word_count": 92
+      },
+      {
+        "file": "concept_foundation_model_training_data.md",
+        "modified": "2026-12-04 07:34",
+        "category": "Concept",
+        "word_count": 229
+      },
+      {
+        "file": "concept_transformer_inference_pipeline.md",
+        "modified": "2026-12-04 07:34",
+        "category": "Concept",
+        "word_count": 311
+      },
+      {
+        "file": "concept_ai_engineering_lifecycle.md",
+        "modified": "2026-12-04 07:34",
+        "category": "Concept",
+        "word_count": 605
+      },
+      {
+        "file": "concept_post_training_alignment.md",
+        "modified": "2026-12-04 07:34",
+        "category": "Concept",
+        "word_count": 302
+      },
+      {
+        "file": "concept_rag_agent_architecture.md",
+        "modified": "2026-12-04 07:34",
+        "category": "Concept",
+        "word_count": 333
+      },
+      {
+        "file": "concept_inference_optimization.md",
+        "modified": "2026-12-04 07:34",
+        "category": "Concept",
+        "word_count": 308
+      },
+      {
+        "file": "src_ai-engineering-ch2-foundation-models.md",
+        "modified": "2026-12-04 07:33",
+        "category": "Source",
+        "word_count": 687
+      },
+      {
+        "file": "src_ai-engineering-youtube-full-stack.md",
+        "modified": "2026-12-04 07:33",
+        "category": "Source",
+        "word_count": 386
+      },
+      {
+        "file": "src_ai_engineering_ch9_inference.md",
+        "modified": "2026-12-03 06:31",
+        "category": "Source",
+        "word_count": 243
+      },
+      {
+        "file": "concept_ai_evaluation_methodology.md",
+        "modified": "2026-12-03 06:31",
+        "category": "Concept",
+        "word_count": 237
+      },
+      {
+        "file": "src_ai_engineering_ch3_eval_methodology.md",
+        "modified": "2026-12-03 06:31",
+        "category": "Source",
+        "word_count": 207
+      },
+      {
+        "file": "src_ai_engineering_ch6_rag_agents.md",
+        "modified": "2026-12-03 06:30",
+        "category": "Source",
+        "word_count": 211
+      },
+      {
+        "file": "concept_rag_architecture.md",
+        "modified": "2026-12-03 06:30",
+        "category": "Concept",
+        "word_count": 147
+      },
+      {
+        "file": "concept_agent_loop_architecture.md",
+        "modified": "2026-12-03 06:30",
+        "category": "Concept",
+        "word_count": 163
+      },
+      {
+        "file": "topic_title-excalidraw.md",
+        "modified": "2026-12-01 07:31",
+        "category": "Topic",
+        "word_count": 317
+      },
+      {
+        "file": "topic_wikilinks.md",
+        "modified": "2026-12-01 07:31",
+        "category": "Topic",
+        "word_count": 227
+      },
+      {
+        "file": "topic_all.md",
+        "modified": "2026-12-01 07:31",
+        "category": "Topic",
+        "word_count": 32
+      },
+      {
+        "file": "topic_34d399.md",
+        "modified": "2026-12-01 07:31",
+        "category": "Topic",
+        "word_count": 17
+      },
+      {
+        "file": "topic_span.md",
+        "modified": "2026-12-01 07:31",
+        "category": "Topic",
+        "word_count": 32
+      },
+      {
+        "file": "topic_class.md",
+        "modified": "2026-12-01 07:31",
+        "category": "Topic",
+        "word_count": 77
+      },
+      {
+        "file": "topic_eb542e.md",
+        "modified": "2026-12-01 07:31",
+        "category": "Topic",
+        "word_count": 32
+      },
+      {
+        "file": "topic_decision-models.md",
+        "modified": "2026-12-01 07:31",
+        "category": "Topic",
+        "word_count": 18
+      },
+      {
+        "file": "topic_channel.md",
+        "modified": "2026-12-01 07:31",
+        "category": "Topic",
+        "word_count": 77
+      },
+      {
+        "file": "topic_https.md",
+        "modified": "2026-12-01 07:31",
+        "category": "Topic",
+        "word_count": 197
+      }
+    ]
+  },
+  "insights": [
+    "Total wiki activity: 51 changes"
+  ],
+  "recommendations": [
+    "Review new concepts for blog post ideas",
+    "Synthesize related entity/term pairs",
+    "Check if any changes warrant social media sharing"
+  ]
+}

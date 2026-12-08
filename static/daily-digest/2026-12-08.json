@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08 20:07:44 IST",
+  "content_queue_summary": {
+    "total_items": 24,
+    "ready_to_post": [
+      {
+        "file": "2026-10-21_php2shell-zero-day.md",
+        "modified": "2026-10-21 08:22",
+        "status": "ready"
+      },
+      {
+        "file": "2026-10-21_task-decomposition-thread.md",
+        "modified": "2026-10-21 08:22",
+        "status": "ready"
+      },
+      {
+        "file": "2026-10-22_killer-youtube-chainwork-framework.md",
+        "modified": "2026-10-22 06:41",
+        "status": "ready"
+      },
+      {
+        "file": "2026-10-24_claude-code-skills-architecture.md",
+        "modified": "2026-10-24 03:47",
+        "status": "ready"
+      },
+      {
+        "file": "2026-10-24_inference-speed-agent-loops.md",
+        "modified": "2026-10-24 03:58",
+        "status": "ready"
+      }
+    ]
+  },
+  "wiki_updates": [
+    {
+      "file": "src_systems_architecture.md",
+      "modified": "2026-12-07 08:00"
+    },
+    {
+      "file": "topic_title.md",
+      "modified": "2026-12-08 02:40"
+    },
+    {
+      "file": "twitter_style_profiles.md",
+      "modified": "2026-12-08 06:17"
+    },
+    {
+      "file": "workflow-twitter-research.md",
+      "modified": "2026-12-08 06:18"
+    },
+    {
+      "file": "concept_ai_os_orchestrator.md",
+      "modified": "2026-12-07 08:01"
+    },
+    {
+      "file": "log.md",
+      "modified": "2026-12-07 08:15"
+    },
+    {
+      "file": "topic_home.md",
+      "modified": "2026-12-08 02:40"
+    },
+    {
+      "file": "index.md",
+      "modified": "2026-12-07 08:33"
+    },
+    {
+      "file": "topic_parth.md",
+      "modified": "2026-12-08 02:40"
+    },
+    {
+      "file": "topic_your.md",
+      "modified": "2026-12-08 02:40"
+    }
+  ],
+  "today_keynotes": [],
+  "suggestions": [
+    "Schedule 23 content items from queue for next-day posting",
+    "Review 12 wiki updates - opportunity for knowledge distillation blog"
+  ]
+}

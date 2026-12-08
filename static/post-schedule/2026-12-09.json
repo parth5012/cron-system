@@ -1,0 +1,32 @@
+{
+  "schedule_date": "2026-12-09",
+  "generated_at": "2026-12-08 06:37:56 IST",
+  "total_content_items": 23,
+  "scheduled_posts": [
+    {
+      "scheduled_date": "2026-12-09",
+      "post_time": "09:00 IST",
+      "title": "2026 11 25 Langgraph Checkpointing Production",
+      "content_path": "/home/parth/projects/SecondBrain/content-queue/2026-11-25_langgraph-checkpointing-production.md",
+      "hashtags": [
+        "#AI",
+        "#LangChain",
+        "#AIEngineering"
+      ],
+      "status": "scheduled"
+    },
+    {
+      "scheduled_date": "2026-12-09",
+      "post_time": "09:00 IST",
+      "title": "2026 11 22 Langgraph Checkpointing Production",
+      "content_path": "/home/parth/projects/SecondBrain/content-queue/2026-11-22_langgraph-checkpointing-production.md",
+      "hashtags": [
+        "#AI",
+        "#LangChain",
+        "#AIEngineering"
+      ],
+      "status": "scheduled"
+    }
+  ],
+  "count": 2
+}
