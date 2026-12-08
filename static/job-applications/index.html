@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Applications Tracker | AI-OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0a0f1d;
+      --bg-card: #111827;
+      --bg-secondary: #1f2937;
+      --border-color: #374151;
+      --accent-blue: #3b82f6;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      padding: 2rem 1.5rem;
+      line-height: 1.5;
+    }
+    .container { max-width: 1400px; margin: 0 auto; }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .header-title h1 { font-size: 1.875rem; font-weight: 700; color: #fff; }
+    .header-title p { color: var(--text-muted); font-size: 0.95rem; }
+    .stats-bar { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .stat-pill {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+    }
+    .stat-pill strong { color: var(--accent-blue); }
+    .stat-pill.applied strong { color: var(--accent-green); }
+    .stat-pill.interview strong { color: var(--accent-amber); }
+    .stat-pill.rejected strong { color: var(--accent-red); }
+    .actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .filters { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 0.375rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      border-radius: 0.25rem;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+    @media (min-width: 768px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1200px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+    .job-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .job-card:hover { border-color: var(--accent-blue); }
+    .card-meta { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+    .source-badge {
+      background: #1f2937;
+      color: #d1d5db;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border-radius: 0.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .status-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 9999px;
+    }
+    .status-applied { background-color: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+    .status-interview { background-color: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+    .status-offer { background-color: rgba(16, 185, 129, 0.3); color: #34d399; border: 1px solid #10b981; font-weight: 700; }
+    .status-rejected { background-color: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+    .status-ghosted { background-color: rgba(156, 163, 175, 0.2); color: #9ca3af; border: 1px solid #6b7280; }
+    .job-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .job-title a { color: #fff; text-decoration: none; }
+    .job-title a:hover { text-decoration: underline; color: var(--accent-blue); }
+    .company { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.75rem; }
+    .details-row { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; font-size: 0.8rem; color: var(--text-muted); }
+    .detail-item { display: flex; align-items: center; gap: 0.35rem; }
+    .detail-icon { opacity: 0.6; }
+    .skills-container { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+    .skill-pill {
+      background-color: #1f2937;
+      color: #9ca3af;
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 0.25rem;
+    }
+    .card-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .btn {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+    .btn-primary { background-color: var(--accent-blue); color: #fff; }
+    .btn-primary:hover { background-color: #2563eb; }
+    .btn-secondary { background-color: #374151; color: #e5e7eb; }
+    .btn-secondary:hover { background-color: #4b5563; }
+    .btn-ghost { background-color: transparent; color: var(--text-muted); border-color: var(--border-color); }
+    .btn-ghost:hover { color: #fff; border-color: var(--accent-blue); }
+    .empty-state { text-align: center; padding: 4rem 2rem; color: var(--text-muted); }
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background-color: var(--accent-green); color: #fff;
+      padding: 0.75rem 1.5rem; border-radius: 0.375rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); display: none; z-index: 1000;
+    }
+    .last-updated { font-size: 0.75rem; color: var(--text-muted); margin-top: 2rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-title">
+        <h1>Job Applications Tracker</h1>
+        <p>AI-OS Job Hunter &middot; All Applications & Status</p>
+      </div>
+      <div class="stats-bar">
+        <div class="stat-pill">Total: <strong id="stat-total">0</strong></div>
+        <div class="stat-pill applied">Applied: <strong id="stat-applied">0</strong></div>
+        <div class="stat-pill interview">Interviews: <strong id="stat-interview">0</strong></div>
+        <div class="stat-pill" style="border-color: rgba(16,185,129,0.4);">Offers: <strong id="stat-offer">0</strong></div>
+        <div class="stat-pill rejected">Rejected: <strong id="stat-rejected">0</strong></div>
+        <div class="stat-pill" style="border-color: rgba(156,163,175,0.4);">Ghosted: <strong id="stat-ghosted">0</strong></div>
+      </div>
+    </div>
+
+    <div class="actions-bar">
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="applied">Applied</button>
+        <button class="filter-btn" data-filter="interview">Interview</button>
+        <button class="filter-btn" data-filter="offer">Offer</button>
+        <button class="filter-btn" data-filter="rejected">Rejected</button>
+        <button class="filter-btn" data-filter="ghosted">Ghosted</button>
+      </div>
+      <button class="btn btn-primary" onclick="exportCSV()">Export CSV</button>
+    </div>
+
+    <div class="grid" id="jobs-grid">
+      <!-- Jobs rendered here -->
+    </div>
+
+    <p class="last-updated">Last updated: <span id="last-updated">-</span></p>
+  </div>
+
+  <div class="toast" id="toast">Copied to clipboard!</div>
+
+  <script>
+    // Job Applications Data - Updated by Job Hunter bot
+    const JOBS_DATA = [
+      // Example structure - will be populated by automation
+      // {
+      //   id: "job-001",
+      //   title: "Senior Python Developer",
+      //   company: "TechCorp Inc",
+      //   location: "Remote (US)",
+      //   source: "LinkedIn",
+      //   url: "https://linkedin.com/jobs/...",
+      //   status: "applied",
+      //   appliedDate: "2026-12-01",
+      //   skills: ["Python", "FastAPI", "PostgreSQL", "Docker"],
+      //   salary: "$150k-$180k",
+      //   notes: "Applied via Easy Apply"
+      // }
+    ];
+
+    const statusLabels = {
+      applied: "Applied",
+      interview: "Interview",
+      offer: "Offer",
+      rejected: "Rejected",
+      ghosted: "Ghosted"
+    };
+
+    const statusClasses = {
+      applied: "status-applied",
+      interview: "status-interview",
+      offer: "status-offer",
+      rejected: "status-rejected",
+      ghosted: "status-ghosted"
+    };
+
+    function renderJobs(filter = "all") {
+      const grid = document.getElementById("jobs-grid");
+      const filtered = filter === "all" ? JOBS_DATA : JOBS_DATA.filter(j => j.status === filter);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty-state"><p>No job applications found' + (filter !== "all" ? ' with status "' + filter + '"' : '') + '.</p><p style="margin-top: 0.5rem; font-size: 0.875rem;">Job Hunter bot will populate this automatically.</p></div>';
+        updateStats();
+        return;
+      }
+
+      grid.innerHTML = filtered.map((job, idx) => `
+        <div class="job-card" data-status="${job.status}">
+          <div class="card-meta">
+            <span class="source-badge">${job.source}</span>
+            <span class="status-badge ${statusClasses[job.status]}">${statusLabels[job.status]}</span>
+          </div>
+          <h2 class="job-title"><a href="${job.url}" target="_blank" rel="noopener noreferrer">${job.title}</a></h2>
+          <p class="company">${job.company} ${job.location ? '· ' + job.location : ''}</p>
+          <div class="details-row">
+            <span class="detail-item"><span class="detail-icon">📅</span>Applied: ${job.appliedDate}</span>
+            ${job.salary ? `<span class="detail-item"><span class="detail-icon">💰</span>${job.salary}</span>` : ''}
+            ${job.responseDate ? `<span class="detail-item"><span class="detail-icon">📬</span>Response: ${job.responseDate}</span>` : ''}
+          </div>
+          <div class="skills-container">
+            ${job.skills.slice(0, 6).map(s => `<span class="skill-pill">${s}</span>`).join('')}
+            ${job.skills.length > 6 ? `<span class="skill-pill">+${job.skills.length - 6} more</span>` : ''}
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-primary" onclick="openJob('${job.url}')">View Posting</button>
+            <button class="btn btn-secondary" onclick="copyJobLink('${job.url}')">Copy Link</button>
+            <button class="btn btn-ghost" onclick="copyJobDetails(${JSON.stringify(job).replace(/"/g, '&quot;')} )">Copy Details</button>
+          </div>
+          ${job.notes ? `<p style="margin-top: 0.75rem; font-size: 0.8rem; color: var(--text-muted);"><strong>Notes:</strong> ${job.notes}</p>` : ''}
+        </div>
+      `).join('');
+
+      updateStats();
+    }
+
+    function updateStats() {
+      const stats = { total: JOBS_DATA.length, applied: 0, interview: 0, offer: 0, rejected: 0, ghosted: 0 };
+      JOBS_DATA.forEach(job => { stats[job.status] = (stats[job.status] || 0) + 1; });
+      document.getElementById("stat-total").textContent = stats.total;
+      document.getElementById("stat-applied").textContent = stats.applied;
+      document.getElementById("stat-interview").textContent = stats.interview;
+      document.getElementById("stat-offer").textContent = stats.offer;
+      document.getElementById("stat-rejected").textContent = stats.rejected;
+      document.getElementById("stat-ghosted").textContent = stats.ghosted;
+      document.getElementById("last-updated").textContent = new Date().toLocaleString();
+    }
+
+    function openJob(url) { window.open(url, '_blank'); showToast('Opening job posting...'); }
+    function copyJobLink(url) { navigator.clipboard.writeText(url); showToast('Job link copied!'); }
+    function copyJobDetails(job) {
+      const text = `${job.title} at ${job.company}\n${job.url}\nStatus: ${statusLabels[job.status]}\nApplied: ${job.appliedDate}\nSkills: ${job.skills.join(', ')}`;
+      navigator.clipboard.writeText(text); showToast('Job details copied!');
+    }
+    function exportCSV() {
+      const headers = ['ID', 'Title', 'Company', 'Location', 'Source', 'URL', 'Status', 'Applied Date', 'Response Date', 'Salary', 'Skills', 'Notes'];
+      const rows = JOBS_DATA.map(j => [
+        j.id, j.title, j.company, j.location || '', j.source, j.url,
+        statusLabels[j.status], j.appliedDate, j.responseDate || '', j.salary || '',
+        j.skills.join('; '), j.notes || ''
+      ]);
+      const csv = [headers.join(','), ...rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'job-applications-' + new Date().toISOString().split('T')[0] + '.csv'; a.click();
+      URL.revokeObjectURL(url); showToast('CSV exported!');
+    }
+    function showToast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2200); }
+
+    // Filter buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderJobs(btn.dataset.filter);
+      });
+    });
+
+    // Initial render
+    renderJobs();
+  </script>
+</body>
+</html>

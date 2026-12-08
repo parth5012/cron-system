@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Freelance Projects Tracker | AI-OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0a0f1d;
+      --bg-card: #111827;
+      --bg-secondary: #1f2937;
+      --border-color: #374151;
+      --accent-blue: #3b82f6;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-purple: #a855f7;
+      --accent-red: #ef4444;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      padding: 2rem 1.5rem;
+      line-height: 1.5;
+    }
+    .container { max-width: 1400px; margin: 0 auto; }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .header-title h1 { font-size: 1.875rem; font-weight: 700; color: #fff; }
+    .header-title p { color: var(--text-muted); font-size: 0.95rem; }
+    .stats-bar { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .stat-pill {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+    }
+    .stat-pill strong { color: var(--accent-blue); }
+    .stat-pill.bid strong { color: var(--accent-blue); }
+    .stat-pill.awarded strong { color: var(--accent-green); }
+    .stat-pill.negotiating strong { color: var(--accent-amber); }
+    .stat-pill.completed strong { color: var(--accent-purple); }
+    .stat-pill.lost strong { color: var(--accent-red); }
+    .actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .filters { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 0.375rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      border-radius: 0.25rem;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+    @media (min-width: 768px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1200px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+    .project-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .project-card:hover { border-color: var(--accent-blue); }
+    .card-meta { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+    .platform-badge {
+      background: #1f2937;
+      color: #d1d5db;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border-radius: 0.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .status-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 9999px;
+    }
+    .status-bid { background-color: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid #3b82f6; }
+    .status-awarded { background-color: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+    .status-negotiating { background-color: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+    .status-completed { background-color: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid #a855f7; }
+    .status-lost { background-color: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+    .project-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .project-title a { color: #fff; text-decoration: none; }
+    .project-title a:hover { text-decoration: underline; color: var(--accent-blue); }
+    .client { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.75rem; }
+    .details-row { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; font-size: 0.8rem; color: var(--text-muted); }
+    .detail-item { display: flex; align-items: center; gap: 0.35rem; }
+    .detail-icon { opacity: 0.6; }
+    .skills-container { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+    .skill-pill {
+      background-color: #1f2937;
+      color: #9ca3af;
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 0.25rem;
+    }
+    .bid-info { display: flex; gap: 1rem; margin-bottom: 1rem; padding: 0.75rem; background: #0d1322; border: 1px solid #1f2937; border-radius: 0.5rem; font-size: 0.85rem; }
+    .bid-amount { color: var(--accent-green); font-weight: 600; }
+    .client-budget { color: var(--text-muted); }
+    .card-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .btn {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+    .btn-primary { background-color: var(--accent-blue); color: #fff; }
+    .btn-primary:hover { background-color: #2563eb; }
+    .btn-secondary { background-color: #374151; color: #e5e7eb; }
+    .btn-secondary:hover { background-color: #4b5563; }
+    .btn-ghost { background-color: transparent; color: var(--text-muted); border-color: var(--border-color); }
+    .btn-ghost:hover { color: #fff; border-color: var(--accent-blue); }
+    .empty-state { text-align: center; padding: 4rem 2rem; color: var(--text-muted); }
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background-color: var(--accent-green); color: #fff;
+      padding: 0.75rem 1.5rem; border-radius: 0.375rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); display: none; z-index: 1000;
+    }
+    .last-updated { font-size: 0.75rem; color: var(--text-muted); margin-top: 2rem; text-align: center; }
+    .proposal-preview {
+      background: #0d1322; border: 1px solid #1f2937; border-radius: 0.5rem; padding: 0.75rem;
+      margin-bottom: 1rem; font-size: 0.8rem; color: #e5e7eb; font-family: var(--font-mono);
+      max-height: 120px; overflow: hidden; position: relative;
+    }
+    .proposal-preview.expanded { max-height: none; }
+    .proposal-toggle { background: none; border: none; color: var(--accent-blue); font-size: 0.75rem; cursor: pointer; padding: 0; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-title">
+        <h1>Freelance Projects Tracker</h1>
+        <p>AI-OS Freelance Pipeline &middot; All Bids & Project Status</p>
+      </div>
+      <div class="stats-bar">
+        <div class="stat-pill">Total: <strong id="stat-total">0</strong></div>
+        <div class="stat-pill bid">Bid Sent: <strong id="stat-bid">0</strong></div>
+        <div class="stat-pill awarded">Awarded: <strong id="stat-awarded">0</strong></div>
+        <div class="stat-pill negotiating">Negotiating: <strong id="stat-negotiating">0</strong></div>
+        <div class="stat-pill completed">Completed: <strong id="stat-completed">0</strong></div>
+        <div class="stat-pill lost">Lost: <strong id="stat-lost">0</strong></div>
+      </div>
+    </div>
+
+    <div class="actions-bar">
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="bid">Bid Sent</button>
+        <button class="filter-btn" data-filter="awarded">Awarded</button>
+        <button class="filter-btn" data-filter="negotiating">Negotiating</button>
+        <button class="filter-btn" data-filter="completed">Completed</button>
+        <button class="filter-btn" data-filter="lost">Lost</button>
+      </div>
+      <button class="btn btn-primary" onclick="exportCSV()">Export CSV</button>
+    </div>
+
+    <div class="grid" id="projects-grid">
+      <!-- Projects rendered here -->
+    </div>
+
+    <p class="last-updated">Last updated: <span id="last-updated">-</span></p>
+  </div>
+
+  <div class="toast" id="toast">Copied to clipboard!</div>
+
+  <script>
+    // Freelance Projects Data - Updated by Freelance automation
+    const PROJECTS_DATA = [
+      // Example structure - will be populated by automation
+      // {
+      //   id: "proj-001",
+      //   title: "Python FastAPI Backend Developer",
+      //   client: "StartupXYZ",
+      //   platform: "Truelancer",
+      //   url: "https://www.truelancer.com/freelance-project/...",
+      //   status: "bid",
+      //   bidDate: "2026-12-01",
+      //   bidAmount: 6000,
+      //   clientBudget: "₹5,000 - ₹10,000",
+      //   skills: ["Python", "FastAPI", "MongoDB", "Docker"],
+      //   proposal: "Hi there! I'm Parth...",
+      //   awardedDate: null,
+      //   completedDate: null,
+      //   finalAmount: null,
+      //   notes: "Applied via automated pipeline"
+      // }
+    ];
+
+    const statusLabels = {
+      bid: "Bid Sent",
+      awarded: "Awarded",
+      negotiating: "Negotiating",
+      completed: "Completed",
+      lost: "Lost / Declined"
+    };
+
+    const statusClasses = {
+      bid: "status-bid",
+      awarded: "status-awarded",
+      negotiating: "status-negotiating",
+      completed: "status-completed",
+      lost: "status-lost"
+    };
+
+    function formatINR(amount) {
+      if (!amount) return '—';
+      return '₹' + Number(amount).toLocaleString('en-IN');
+    }
+
+    function renderProjects(filter = "all") {
+      const grid = document.getElementById("projects-grid");
+      const filtered = filter === "all" ? PROJECTS_DATA : PROJECTS_DATA.filter(p => p.status === filter);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty-state"><p>No freelance projects found' + (filter !== "all" ? ' with status "' + filter + '"' : '') + '.</p><p style="margin-top: 0.5rem; font-size: 0.875rem;">Freelance automation will populate this automatically.</p></div>';
+        updateStats();
+        return;
+      }
+
+      grid.innerHTML = filtered.map((project, idx) => `
+        <div class="project-card" data-status="${project.status}">
+          <div class="card-meta">
+            <span class="platform-badge">${project.platform}</span>
+            <span class="status-badge ${statusClasses[project.status]}">${statusLabels[project.status]}</span>
+          </div>
+          <h2 class="project-title"><a href="${project.url}" target="_blank" rel="noopener noreferrer">${project.title}</a></h2>
+          <p class="client">${project.client}</p>
+          <div class="details-row">
+            <span class="detail-item"><span class="detail-icon">📅</span>Bid: ${project.bidDate}</span>
+            ${project.awardedDate ? `<span class="detail-item"><span class="detail-icon">🏆</span>Awarded: ${project.awardedDate}</span>` : ''}
+            ${project.completedDate ? `<span class="detail-item"><span class="detail-icon">✅</span>Completed: ${project.completedDate}</span>` : ''}
+          </div>
+          <div class="bid-info">
+            <span class="bid-amount">Your Bid: ${formatINR(project.bidAmount)}</span>
+            <span class="client-budget">Client Budget: ${project.clientBudget || 'Not specified'}</span>
+            ${project.finalAmount ? `<span class="bid-amount">Final: ${formatINR(project.finalAmount)}</span>` : ''}
+          </div>
+          <div class="skills-container">
+            ${project.skills.slice(0, 6).map(s => `<span class="skill-pill">${s}</span>`).join('')}
+            ${project.skills.length > 6 ? `<span class="skill-pill">+${project.skills.length - 6} more</span>` : ''}
+          </div>
+          ${project.proposal ? `
+            <div class="proposal-preview" id="proposal-${project.id}">${project.proposal.replace(/\n/g, '<br>')}</div>
+            <button class="proposal-toggle" onclick="toggleProposal('${project.id}')">Show full proposal</button>
+          ` : ''}
+          <div class="card-actions">
+            <button class="btn btn-primary" onclick="openProject('${project.url}')">View Project</button>
+            <button class="btn btn-secondary" onclick="copyProjectLink('${project.url}')">Copy Link</button>
+            <button class="btn btn-ghost" onclick="copyProjectDetails(${JSON.stringify(project).replace(/"/g, '&quot;')} )">Copy Details</button>
+          </div>
+          ${project.notes ? `<p style="margin-top: 0.75rem; font-size: 0.8rem; color: var(--text-muted);"><strong>Notes:</strong> ${project.notes}</p>` : ''}
+        </div>
+      `).join('');
+
+      updateStats();
+    }
+
+    function updateStats() {
+      const stats = { total: PROJECTS_DATA.length, bid: 0, awarded: 0, negotiating: 0, completed: 0, lost: 0 };
+      PROJECTS_DATA.forEach(p => { stats[p.status] = (stats[p.status] || 0) + 1; });
+      document.getElementById("stat-total").textContent = stats.total;
+      document.getElementById("stat-bid").textContent = stats.bid;
+      document.getElementById("stat-awarded").textContent = stats.awarded;
+      document.getElementById("stat-negotiating").textContent = stats.negotiating;
+      document.getElementById("stat-completed").textContent = stats.completed;
+      document.getElementById("stat-lost").textContent = stats.lost;
+      document.getElementById("last-updated").textContent = new Date().toLocaleString();
+    }
+
+    function toggleProposal(id) {
+      const el = document.getElementById('proposal-' + id);
+      const btn = el.nextElementSibling;
+      el.classList.toggle('expanded');
+      btn.textContent = el.classList.contains('expanded') ? 'Show less' : 'Show full proposal';
+    }
+    function openProject(url) { window.open(url, '_blank'); showToast('Opening project page...'); }
+    function copyProjectLink(url) { navigator.clipboard.writeText(url); showToast('Project link copied!'); }
+    function copyProjectDetails(project) {
+      const text = `${project.title} - ${project.client} (${project.platform})\n${project.url}\nStatus: ${statusLabels[project.status]}\nBid: ${formatINR(project.bidAmount)} | Budget: ${project.clientBudget}\nSkills: ${project.skills.join(', ')}`;
+      navigator.clipboard.writeText(text); showToast('Project details copied!');
+    }
+    function exportCSV() {
+      const headers = ['ID', 'Title', 'Client', 'Platform', 'URL', 'Status', 'Bid Date', 'Awarded Date', 'Completed Date', 'Bid Amount (INR)', 'Client Budget', 'Final Amount (INR)', 'Skills', 'Proposal', 'Notes'];
+      const rows = PROJECTS_DATA.map(p => [
+        p.id, p.title, p.client, p.platform, p.url,
+        statusLabels[p.status], p.bidDate, p.awardedDate || '', p.completedDate || '',
+        p.bidAmount || '', p.clientBudget || '', p.finalAmount || '',
+        p.skills.join('; '), (p.proposal || '').replace(/\n/g, ' '), p.notes || ''
+      ]);
+      const csv = [headers.join(','), ...rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'freelance-projects-' + new Date().toISOString().split('T')[0] + '.csv'; a.click();
+      URL.revokeObjectURL(url); showToast('CSV exported!');
+    }
+    function showToast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2200); }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderProjects(btn.dataset.filter);
+      });
+    });
+
+    renderProjects();
+  </script>
+</body>
+</html>
