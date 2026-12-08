@@ -1,0 +1,153 @@
+# New Agent Profiles - Matrix Configuration Guide
+
+## Successfully Created
+
+The following Matrix bot accounts have been created and joined their dedicated rooms:
+
+### ✅ Online & Active:
+1. **@deck_builder:debian.tail46d59a.ts.net**
+   - Dedicated Room: `#deck-builder:debian.tail46d59a.ts.net`
+   - Access Token: Stored in profile `.env` file
+   - Purpose: Presentation creation, slide generation
+
+2. **@job_hunter:debian.tail46d59a.ts.net**
+   - Dedicated Room: `#job-hunter:debian.tail46d59a.ts.net`
+   - Access Token: Stored in profile `.env` file
+   - Purpose: Job applications, freelance pipeline
+
+3. **@outlier_scout_bot:debian.tail46d59a.ts.net**
+   - Dedicated Room: `#outlier-scout:debian.tail46d59a.ts.net`
+   - Access Token: Stored in profile `.env` file
+   - Purpose: Trend monitoring, outlier detection
+
+4. **@video_editor:debian.tail46d59a.ts.net**
+   - Dedicated Room: `#video-editor:debian.tail46d59a.ts.net`
+   - Access Token: Stored in profile `.env` file
+   - Purpose: Video editing automation, content processing
+
+5. **@website_auditor:debian.tail46d59a.ts.net**
+   - Dedicated Room: `#website-auditor:debian.tail46d59a.ts.net`
+   - Access Token: Stored in profile `.env` file
+   - Purpose: Website analysis, performance auditing
+
+### ⏳ Already Existed (Bot accounts pre-created):
+1. **@analytics_bot:debian.tail46d59a.ts.net**
+   - Dedicated Room: `#analytics:debian.tail46d59a.ts.net`
+   
+2. **@copywriter_bot:debian.tail46d59a.ts.net**
+   - Dedicated Room: `#copywriter:debian.tail46d59a.ts.net`
+   
+3. **@designer_bot:debian.tail46d59a.ts.net**
+   - Dedicated Room: `#designer:debian.tail46d59a.ts.net`
+
+---
+
+## Matrix Rooms Summary
+
+### New Profile Rooms (8 rooms):
+```
+#analytics:debian.tail46d59a.ts.net
+#copywriter:debian.tail46d59a.ts.net
+#designer:debian.tail46d59a.ts.net
+#deck-builder:debian.tail46d59a.ts.net
+#job-hunter:debian.tail46d59a.ts.net
+#outlier-scout:debian.tail46d59a.ts.net
+#video-editor:debian.tail46d59a.ts.net
+#website-auditor:debian.tail46d59a.ts.net
+```
+
+### All Rooms (Total: 30 rooms):
+- 10 Dedicated Profile Rooms (10 profiles)
+- 3 Collaboration Rooms
+- 4 Special Purpose Rooms
+- 2 Admin Rooms
+- 1 Fleet Room
+- 10 Previously Created Rooms
+
+---
+
+## Configuration Required
+
+To fully activate these profiles, please run:
+
+```bash
+hermes setup --profile <profile-name>
+```
+
+Or manually configure each profile by:
+
+1. **Login to each bot:**
+   ```
+   @analytics_bot using password from registration
+   @copywriter_bot using password from registration
+   @designer_bot using password from registration
+   @deck_builder using password dkt123pass
+   @job_hunter using password jbt123pass
+   @outlier_scout_bot using password ost123pass
+   @video_editor using password ved123pass
+   @website_auditor using password wau123pass
+   ```
+
+2. **Verify room membership:**
+   - Each bot should be in their dedicated room
+   - Each bot should be in the Fleet room
+   - All bots can be mentioned in the Fleet room for coordination
+
+---
+
+## Test Mentions
+
+Try these in Element:
+1. **@analytics** in #analytics room - for data analysis tasks
+2. **@copywriter** in #copywriter room - for content creation
+3. **@designer** in #designer room - for visual design
+4. **@deck-builder** in #deck-builder room - for presentations
+5. **@job-hunter** in #job-hunter room - for job applications
+6. **@outlier-scout_bot** in #outlier-scout room - for trend monitoring
+7. **@video_editor** in #video-editor room - for video work
+8. **@website_auditor** in #website-auditor room - for site audits
+9. **@all (via Fleet room)** - for cross-profile coordination
+
+---
+
+## Profile Descriptions
+
+### analytics
+**Purpose:** Data analysis, metrics collection, dashboard generation
+**SOUL:** Analyzes data, generates reports, creates visualizations
+**Pipeline:** data → analysis → insights
+
+### copywriter
+**Purpose:** Content creation for blogs, emails, social media
+**SOUL:** Creative writing, copy editing, brand voice
+**Pipeline:** ideas → drafts → publish
+
+### designer
+**Purpose:** Visual content, diagrams, architectural renders
+**SOUL:** UI/UX design, brand visuals, technical diagrams
+**Pipeline:** concepts → mockups → deliverables
+
+### deck-builder
+**Purpose:** Presentation creation, slide generation
+**SOUL:** Slide decks, visual narratives, storytelling
+**Pipeline:** outlines → slides → presentations
+
+### job-hunter
+**Purpose:** Job applications, resume optimization
+**SOUL:** Application tracking, portfolio management
+**Pipeline:** targets → applications → offers
+
+### outlier-scout
+**Purpose:** Trend monitoring, anomaly detection
+**SOUL:** Trend analysis, early warning systems
+**Pipeline:** monitoring → alerts → insights
+
+### video-editor
+**Purpose:** Video processing, editing automation
+**SOUL:** Content editing, format conversion, enhancement
+**Pipeline:** raw → edits → final
+
+### website-auditor
+**Purpose:** Website analysis, performance optimization
+**SOUL:** SEO, performance metrics, accessibility
+**Pipeline:** audit → recommendations → improvements
