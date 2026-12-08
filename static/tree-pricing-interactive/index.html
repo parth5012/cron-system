@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8×8ft LED Tree Sculpture — Interactive Material Cost Calculator</title>
+    <style>
+        :root {
+            --color-bg: #f8fafc;
+            --color-surface: #ffffff;
+            --color-border: #e2e8f0;
+            --color-text: #1e293b;
+            --color-text-muted: #64748b;
+            --color-primary: #059669;
+            --color-primary-hover: #047857;
+            --color-primary-light: #d1fae5;
+            --color-accent: #3b82f6;
+            --color-accent-light: #dbeafe;
+            --color-warning: #f59e0b;
+            --color-warning-light: #fef3c7;
+            --color-danger: #dc2626;
+            --color-danger-light: #fee2e2;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --font-mono: 'SF Mono', 'Fira Code', 'Fira Mono', Menlo, Consolas, monospace;
+            --transition-fast: 150ms ease;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        * { margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: var(--spacing-lg) var(--spacing-md);
+        }
+
+        .page {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+            color: white;
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            margin-bottom: var(--spacing-lg);
+            box-shadow: var(--shadow-lg);
+        }
+
+        header h1 { font-size: clamp(1.5rem, 4vw, 2rem); margin-bottom: var(--spacing-xs); font-weight: 700; }
+        header p { opacity: 0.95; font-size: clamp(0.9rem, 2.5vw, 1rem); }
+
+        .card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-md);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-md);
+            padding-bottom: var(--spacing-sm);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .card-header::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: var(--color-primary);
+            border-radius: 2px;
+        }
+
+        .card-header h2 { font-size: 1.1rem; font-weight: 600; color: var(--color-text); }
+
+        .material-group {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--spacing-md);
+        }
+
+        @media (min-width: 640px) {
+            .material-group { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (min-width: 900px) {
+            .material-group { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        .material-option {
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            background: var(--color-surface);
+        }
+
+        .material-option:hover {
+            border-color: var(--color-primary);
+            box-shadow: var(--shadow-md);
+        }
+
+        .material-option.selected {
+            border-color: var(--color-primary);
+            background: var(--color-primary-light);
+        }
+
+        .material-option input[type="radio"] { display: none; }
+
+        .material-name { font-weight: 600; font-size: 0.95rem; margin-bottom: var(--spacing-xs); }
+        .material-desc { font-size: 0.8rem; color: var(--color-text-muted); margin-bottom: var(--spacing-sm); }
+        .material-price { font-family: var(--font-mono); font-size: 1.1rem; font-weight: 700; color: var(--color-primary); }
+        .material-price .unit { font-size: 0.75rem; font-weight: 400; color: var(--color-text-muted); }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-sm);
+            padding-top: var(--spacing-sm);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .quantity-control label { font-size: 0.8rem; color: var(--color-text-muted); white-space: nowrap; }
+        .quantity-control input[type="number"] {
+            width: 80px;
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        .quantity-control input[type="number"]:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px var(--color-primary-light);
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-accent-light) 100%);
+            border: 2px solid var(--color-primary);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+        }
+
+        .summary-item {
+            background: var(--color-surface);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--color-border);
+        }
+
+        .summary-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--color-text-muted); margin-bottom: var(--spacing-xs); }
+        .summary-value { font-family: var(--font-mono); font-size: 1.5rem; font-weight: 700; color: var(--color-primary); }
+        .summary-value.total { font-size: 2rem; color: var(--color-text); }
+
+        .breakdown-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .breakdown-table th,
+        .breakdown-table td {
+            padding: var(--spacing-sm) var(--spacing-md);
+            text-align: left;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .breakdown-table th {
+            background: var(--color-bg);
+            font-weight: 600;
+            color: var(--color-text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .breakdown-table tfoot td {
+            border-top: 2px solid var(--color-primary);
+            font-weight: 700;
+        }
+
+        .breakdown-table .cost-cell { font-family: var(--font-mono); font-weight: 600; }
+        .breakdown-table .cost-min { color: var(--color-primary); }
+        .breakdown-table .cost-max { color: var(--color-danger); }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-lg);
+            justify-content: center;
+        }
+
+        button {
+            padding: var(--spacing-sm) var(--spacing-lg);
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+        .btn-primary:hover { background: var(--color-primary-hover); transform: translateY(-1px); }
+        .btn-primary:active { transform: translateY(0); }
+
+        .btn-secondary {
+            background: var(--color-surface);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+        .btn-secondary:hover { background: var(--color-bg); border-color: var(--color-text-muted); }
+
+        .btn-accent {
+            background: var(--color-accent);
+            color: white;
+        }
+        .btn-accent:hover { background: #2563eb; }
+
+        .note {
+            background: var(--color-warning-light);
+            border: 1px solid var(--color-warning);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            margin-top: var(--spacing-lg);
+            font-size: 0.85rem;
+        }
+        .note strong { color: #92400e; }
+        .note ul { margin: var(--spacing-sm) 0 0 var(--spacing-lg); font-size: 0.8rem; }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .material-group legend { font-weight: 600; margin-bottom: var(--spacing-sm); color: var(--color-text); }
+        fieldset { border: none; padding: 0; }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <h1>🌳 8×8ft LED Tree Sculpture</h1>
+            <p>Interactive Material Cost Calculator — Low Budget Build</p>
+        </header>
+
+        <main>
+            <!-- Mounting & Trunk -->
+            <section class="card" aria-labelledby="mounting-title">
+                <header class="card-header">
+                    <h2 id="mounting-title">Wall Mounting & Trunk Core</h2>
+                </header>
+                <fieldset class="material-group">
+                    <legend class="sr-only">Trunk material options</legend>
+                    <label class="material-option" data-component="trunk" data-min="800" data-max="1500" data-qty="1" data-unit="sheet">
+                        <input type="radio" name="trunk" value="plywood-12mm" checked>
+                        <div class="material-name">12mm Plywood (8×4ft)</div>
+                        <div class="material-desc">Standard commercial plywood, cut to tree silhouette</div>
+                        <div class="material-price">₹800–1,500 <span class="unit">/ sheet</span></div>
+                    </label>
+                    <label class="material-option" data-component="trunk" data-min="1200" data-max="2000" data-qty="1" data-unit="sheet">
+                        <input type="radio" name="trunk" value="plywood-18mm">
+                        <div class="material-name">18mm Plywood (8×4ft)</div>
+                        <div class="material-desc">Thicker for more rigid trunk, less flexing</div>
+                        <div class="material-price">₹1,200–2,000 <span class="unit">/ sheet</span></div>
+                    </label>
+                    <label class="material-option" data-component="trunk" data-min="600" data-max="1000" data-qty="1" data-unit="sheet">
+                        <input type="radio" name="trunk" value="mdf-12mm">
+                        <div class="material-name">12mm MDF Board (8×4ft)</div>
+                        <div class="material-desc">Smoother surface for painting, heavier</div>
+                        <div class="material-price">₹600–1,000 <span class="unit">/ sheet</span></div>
+                    </label>
+                </fieldset>
+
+                <div class="quantity-control" style="margin-top: var(--spacing-md);">
+                    <label for="mounting-anchors">Heavy-duty wall anchors (set):</label>
+                    <input type="number" id="mounting-anchors" name="mounting" value="1" min="1" max="4" data-min="1500" data-max="3000" data-unit="set">
+                </div>
+            </section>
+
+            <!-- Branches -->
+            <section class="card" aria-labelledby="branches-title">
+                <header class="card-header">
+                    <h2 id="branches-title">Branches (Wall Putty + Armature)</h2>
+                </header>
+                <fieldset class="material-group">
+                    <legend class="sr-only">Branch armature options</legend>
+                    <label class="material-option selected" data-component="armature" data-min="800" data-max="1200" data-qty="2" data-unit="roll">
+                        <input type="radio" name="armature" value="chicken-wire" checked>
+                        <div class="material-name">Chicken Wire / Hardware Cloth</div>
+                        <div class="material-desc">1m×10m roll, flexible for organic branch shapes</div>
+                        <div class="material-price">₹400–600 <span class="unit">/ roll</span></div>
+                    </label>
+                    <label class="material-option" data-component="armature" data-min="1500" data-max="2500" data-qty="2" data-unit="roll">
+                        <input type="radio" name="armature" value="welded-mesh">
+                        <div class="material-name">Welded Wire Mesh (heavier gauge)</div>
+                        <div class="material-desc">More rigid, holds shape better for large branches</div>
+                        <div class="material-price">₹750–1,250 <span class="unit">/ roll</span></div>
+                    </label>
+                    <label class="material-option" data-component="armature" data-min="300" data-max="600" data-qty="1" data-unit="kg">
+                        <input type="radio" name="armature" value="steel-wire">
+                        <div class="material-name">MS Binding Wire (8–10 gauge)</div>
+                        <div class="material-desc">Traditional sculptor's wire, needs more skill</div>
+                        <div class="material-price">₹300–600 <span class="unit">/ kg</span></div>
+                    </label>
+                </fieldset>
+
+                <fieldset class="material-group" style="margin-top: var(--spacing-md);">
+                    <legend class="sr-only">Wall putty options</legend>
+                    <label class="material-option selected" data-component="putty" data-min="350" data-max="450" data-qty="15" data-unit="bag">
+                        <input type="radio" name="putty" value="jk-putty" checked>
+                        <div class="material-name">JK Wall Putty (20kg bag)</div>
+                        <div class="material-desc">White cement based, good adhesion, standard choice</div>
+                        <div class="material-price">₹350–450 <span class="unit">/ bag</span></div>
+                    </label>
+                    <label class="material-option" data-component="putty" data-min="400" data-max="500" data-qty="15" data-unit="bag">
+                        <input type="radio" name="putty" value="asian-putty">
+                        <div class="material-name">Asian Paints Wall Putty (20kg)</div>
+                        <div class="material-desc">Acrylic modified, smoother finish, less cracking</div>
+                        <div class="material-price">₹400–500 <span class="unit">/ bag</span></div>
+                    </label>
+                    <label class="material-option" data-component="putty" data-min="250" data-max="350" data-qty="15" data-unit="bag">
+                        <input type="radio" name="putty" value="generic-putty">
+                        <div class="material-name">Generic White Cement Putty</div>
+                        <div class="material-desc">Cheapest option, may need more coats</div>
+                        <div class="material-price">₹250–350 <span class="unit">/ bag</span></div>
+                    </label>
+                </fieldset>
+            </section>
+
+            <!-- Leaves -->
+            <section class="card" aria-labelledby="leaves-title">
+                <header class="card-header">
+                    <h2 id="leaves-title">Leaves / Foliage</h2>
+                </header>
+                <fieldset class="material-group">
+                    <legend class="sr-only">Leaf material options</legend>
+                    <label class="material-option selected" data-component="leaves" data-min="300" data-max="500" data-qty="3" data-unit="sheet">
+                        <input type="radio" name="leaves" value="mdf-3mm" checked>
+                        <div class="material-name">3mm MDF Board (4×4ft)</div>
+                        <div class="material-desc">Jigsaw/laser cut leaf shapes, durable, paintable</div>
+                        <div class="material-price">₹300–500 <span class="unit">/ sheet</span></div>
+                    </label>
+                    <label class="material-option" data-component="leaves" data-min="1000" data-max="1500" data-qty="2" data-unit="sheet">
+                        <input type="radio" name="leaves" value="acrylic-3mm">
+                        <div class="material-name">3mm Cast Acrylic (4×4ft)</div>
+                        <div class="material-desc">Translucent for backlit glow, premium look</div>
+                        <div class="material-price">₹1,000–1,500 <span class="unit">/ sheet</span></div>
+                    </label>
+                    <label class="material-option" data-component="leaves" data-min="10" data-max="15" data-qty="100" data-unit="sheet">
+                        <input type="radio" name="leaves" value="ivory-paper">
+                        <div class="material-name">Ivory Sheet / Cardstock (A1)</div>
+                        <div class="material-desc">Hand-cut or die-cut, lightest, least durable</div>
+                        <div class="material-price">₹10–15 <span class="unit">/ sheet</span></div>
+                    </label>
+                    <label class="material-option" data-component="leaves" data-min="500" data-max="800" data-qty="2" data-unit="sheet">
+                        <input type="radio" name="leaves" value="coroplast">
+                        <div class="material-name">Coroplast / Corrugated Plastic (4×4ft)</div>
+                        <div class="material-desc">Lightweight, weather-resistant, semi-translucent</div>
+                        <div class="material-price">₹500–800 <span class="unit">/ sheet</span></div>
+                    </label>
+                    <label class="material-option" data-component="leaves" data-min="200" data-max="400" data-qty="2" data-unit="sheet">
+                        <input type="radio" name="leaves" value="foam-board">
+                        <div class="material-name">Foam Board / Sunboard (4×4ft, 5mm)</div>
+                        <div class="material-desc">Very light, easy to cut, indoor only</div>
+                        <div class="material-price">₹200–400 <span class="unit">/ sheet</span></div>
+                    </label>
+                </fieldset>
+
+                <div class="quantity-control" style="margin-top: var(--spacing-md);">
+                    <label for="leaf-glue">Hot glue sticks (1kg pack):</label>
+                    <input type="number" id="leaf-glue" name="glue" value="2" min="1" max="5" data-min="300" data-max="500" data-unit="kg">
+                </div>
+            </section>
+
+            <!-- LED System -->
+            <section class="card" aria-labelledby="led-title">
+                <header class="card-header">
+                    <h2 id="led-title">LED Lighting System</h2>
+                </header>
+                <fieldset class="material-group">
+                    <legend class="sr-only">LED strip options</legend>
+                    <label class="material-option selected" data-component="led" data-min="300" data-max="450" data-qty="5" data-unit="reel">
+                        <input type="radio" name="led" value="ws2812b-ip20" checked>
+                        <div class="material-name">WS2812B 60 LEDs/m IP20 (5m reel)</div>
+                        <div class="material-desc">Addressable RGB, indoor, cheapest per meter</div>
+                        <div class="material-price">₹300–450 <span class="unit">/ 5m reel</span></div>
+                    </label>
+                    <label class="material-option" data-component="led" data-min="500" data-max="700" data-qty="5" data-unit="reel">
+                        <input type="radio" name="led" value="ws2812b-ip65">
+                        <div class="material-name">WS2812B 60 LEDs/m IP65 (5m reel)</div>
+                        <div class="material-desc">Silicone coated, splash resistant</div>
+                        <div class="material-price">₹500–700 <span class="unit">/ 5m reel</span></div>
+                    </label>
+                    <label class="material-option" data-component="led" data-min="400" data-max="600" data-qty="5" data-unit="reel">
+                        <input type="radio" name="led" value="sk6812">
+                        <div class="material-name">SK6812 RGBW 60 LEDs/m (5m reel)</div>
+                        <div class="material-desc">RGB + dedicated white channel, better whites</div>
+                        <div class="material-price">₹400–600 <span class="unit">/ 5m reel</span></div>
+                    </label>
+                    <label class="material-option" data-component="led" data-min="200" data-max="350" data-qty="5" data-unit="reel">
+                        <input type="radio" name="led" value="ws2811">
+                        <div class="material-name">WS2811 30 LEDs/m (5m reel)</div>
+                        <div class="material-desc">Lower density, cheaper, less smooth gradients</div>
+                        <div class="material-price">₹200–350 <span class="unit">/ 5m reel</span></div>
+                    </label>
+                </fieldset>
+
+                <fieldset class="material-group" style="margin-top: var(--spacing-md);">
+                    <legend class="sr-only">Controller options</legend>
+                    <label class="material-option selected" data-component="controller" data-min="250" data-max="350" data-qty="1" data-unit="board">
+                        <input type="radio" name="controller" value="esp32" checked>
+                        <div class="material-name">ESP32 Dev Board (WROOM-32)</div>
+                        <div class="material-desc">Runs WLED firmware, WiFi + Bluetooth, best value</div>
+                        <div class="material-price">₹250–350 <span class="unit">/ board</span></div>
+                    </label>
+                    <label class="material-option" data-component="controller" data-min="150" data-max="250" data-qty="1" data-unit="board">
+                        <input type="radio" name="controller" value="arduino-nano">
+                        <div class="material-name">Arduino Nano + Level Shifter</div>
+                        <div class="material-desc">Classic choice, needs USB power, no WiFi</div>
+                        <div class="material-price">₹150–250 <span class="unit">/ board</span></div>
+                    </label>
+                    <label class="material-option" data-component="controller" data-min="500" data-max="800" data-qty="1" data-unit="unit">
+                        <input type="radio" name="controller" value="wled-prebuilt">
+                        <div class="material-name">Pre-built WLED Controller (QuinLED etc.)</div>
+                        <div class="material-desc">Plug & play, fused, terminal blocks, no soldering</div>
+                        <div class="material-price">₹500–800 <span class="unit">/ unit</span></div>
+                    </label>
+                </fieldset>
+
+                <fieldset class="material-group" style="margin-top: var(--spacing-md);">
+                    <legend class="sr-only">Power supply options</legend>
+                    <label class="material-option selected" data-component="psu" data-min="800" data-max="1200" data-qty="1" data-unit="unit">
+                        <input type="radio" name="psu" value="meanwell-20a" checked>
+                        <div class="material-name">Mean Well 12V 20A (240W)</div>
+                        <div class="material-desc">Reliable, certified, runs ~20m of 60LED/m strip</div>
+                        <div class="material-price">₹800–1,200 <span class="unit">/ unit</span></div>
+                    </label>
+                    <label class="material-option" data-component="psu" data-min="1200" data-max="1800" data-qty="1" data-unit="unit">
+                        <input type="radio" name="psu" value="meanwell-30a">
+                        <div class="material-name">Mean Well 12V 30A (360W)</div>
+                        <div class="material-desc">Headroom for 30m+ strips, future expansion</div>
+                        <div class="material-price">₹1,200–1,800 <span class="unit">/ unit</span></div>
+                    </label>
+                    <label class="material-option" data-component="psu" data-min="400" data-max="700" data-qty="1" data-unit="unit">
+                        <input type="radio" name="psu" value="generic-20a">
+                        <div class="material-name">Generic 12V 20A Switching PSU</div>
+                        <div class="material-desc">Cheaper, less reliable, no certifications</div>
+                        <div class="material-price">₹400–700 <span class="unit">/ unit</span></div>
+                    </label>
+                </fieldset>
+            </section>
+
+            <!-- Cityscape Base -->
+            <section class="card" aria-labelledby="base-title">
+                <header class="card-header">
+                    <h2 id="base-title">Cityscape Silhouette Base</h2>
+                </header>
+                <fieldset class="material-group">
+                    <legend class="sr-only">Base material options</legend>
+                    <label class="material-option selected" data-component="base" data-min="300" data-max="500" data-qty="1" data-unit="sheet">
+                        <input type="radio" name="base" value="mdf-3mm-base" checked>
+                        <div class="material-name">3mm MDF (4×2ft piece)</div>
+                        <div class="material-desc">Jigsaw cut silhouette, paint black, backlight</div>
+                        <div class="material-price">₹300–500 <span class="unit">/ piece</span></div>
+                    </label>
+                    <label class="material-option" data-component="base" data-min="800" data-max="1200" data-qty="1" data-unit="sheet">
+                        <input type="radio" name="base" value="acrylic-3mm-base">
+                        <div class="material-name">3mm Black Acrylic (4×2ft)</div>
+                        <div class="material-desc">Cleaner edges, premium look, laser cut</div>
+                        <div class="material-price">₹800–1,200 <span class="unit">/ piece</span></div>
+                    </label>
+                    <label class="material-option" data-component="base" data-min="100" data-max="200" data-qty="1" data-unit="sheet">
+                        <input type="radio" name="base" value="cardboard">
+                        <div class="material-name">Thick Cardboard / Foam Board</div>
+                        <div class="material-desc">Cheapest, hand cut, least durable</div>
+                        <div class="material-price">₹100–200 <span class="unit">/ piece</span></div>
+                    </label>
+                </fieldset>
+            </section>
+
+            <!-- Paint & Finish -->
+            <section class="card" aria-labelledby="paint-title">
+                <header class="card-header">
+                    <h2 id="paint-title">Paint & Protective Finish</h2>
+                </header>
+                <fieldset class="material-group">
+                    <legend class="sr-only">Paint system options</legend>
+                    <label class="material-option selected" data-component="paint" data-min="1500" data-max="2500" data-qty="1" data-unit="set">
+                        <input type="radio" name="paint" value="acrylic-set" checked>
+                        <div class="material-name">Acrylic Paint Set (12 colors, 12ml tubes)</div>
+                        <div class="material-desc">Artist grade, mixable, good coverage on putty/MDF</div>
+                        <div class="material-price">₹500–800 <span class="unit">/ set</span></div>
+                    </label>
+                    <label class="material-option" data-component="paint" data-min="800" data-max="1200" data-qty="1" data-unit="set">
+                        <input type="radio" name="paint" value="wall-paint">
+                        <div class="material-name">Wall Paint (Asian/Berger, 1L each)</div>
+                        <div class="material-desc">Brown/black/green 1L tins, cheaper for large areas</div>
+                        <div class="material-price">₹300–400 <span class="unit">/ litre</span></div>
+                    </label>
+                    <label class="material-option" data-component="paint" data-min="2000" data-max="3000" data-qty="1" data-unit="set">
+                        <input type="radio" name="paint" value="spray-paint">
+                        <div class="material-name">Spray Paint Cans (Rust-Oleum / Asian)</div>
+                        <div class="material-desc">Fast application, smooth finish, more expensive</div>
+                        <div class="material-price">₹250–350 <span class="unit">/ can</span></div>
+                    </label>
+                </fieldset>
+
+                <fieldset class="material-group" style="margin-top: var(--spacing-md);">
+                    <legend class="sr-only">Protective coating options</legend>
+                    <label class="material-option selected" data-component="coat" data-min="200" data-max="350" data-qty="2" data-unit="can">
+                        <input type="radio" name="coat" value="varnish-spray" checked>
+                        <div class="material-name">Clear Acrylic Varnish Spray (400ml)</div>
+                        <div class="material-desc">UV protection, matte/gloss, seals putty & paint</div>
+                        <div class="material-price">₹200–350 <span class="unit">/ can</span></div>
+                    </label>
+                    <label class="material-option" data-component="coat" data-min="400" data-max="600" data-qty="1" data-unit="litre">
+                        <input type="radio" name="coat" value="polyurethane">
+                        <div class="material-name">Water-based Polyurethane (1L)</div>
+                        <div class="material-desc">Brush on, tougher, better moisture resistance</div>
+                        <div class="material-price">₹400–600 <span class="unit">/ litre</span></div>
+                    </label>
+                </fieldset>
+            </section>
+
+            <!-- Tools -->
+            <section class="card" aria-labelledby="tools-title">
+                <header class="card-header">
+                    <h2 id="tools-title">Tools (Borrow / Rent / Buy)</h2>
+                </header>
+                <fieldset class="material-group">
+                    <legend class="sr-only">Tool options</legend>
+                    <label class="material-option" data-component="tools" data-min="0" data-max="0" data-qty="1" data-unit="">
+                        <input type="checkbox" name="tool-jigsaw" value="jigsaw" checked>
+                        <div class="material-name">Jigsaw + Wood Blade</div>
+                        <div class="material-desc">Essential for cutting plywood/MDF shapes</div>
+                        <div class="material-price">Owned / Borrowed <span class="unit"></span></div>
+                    </label>
+                    <label class="material-option" data-component="tools" data-min="0" data-max="0" data-qty="1" data-unit="">
+                        <input type="checkbox" name="tool-hotglue" value="hotglue" checked>
+                        <div class="material-name">Hot Glue Gun</div>
+                        <div class="material-desc">Essential for attaching leaves</div>
+                        <div class="material-price">Owned / Borrowed <span class="unit"></span></div>
+                    </label>
+                    <label class="material-option" data-component="tools" data-min="0" data-max="0" data-qty="1" data-unit="">
+                        <input type="checkbox" name="tool-drill" value="drill" checked>
+                        <div class="material-name">Drill + Masonry Bits</div>
+                        <div class="material-desc">For wall anchors</div>
+                        <div class="material-price">Owned / Borrowed <span class="unit"></span></div>
+                    </label>
+                    <label class="material-option" data-component="tools" data-min="500" data-max="1000" data-qty="1" data-unit="set">
+                        <input type="checkbox" name="tool-solder" value="solder">
+                        <div class="material-name">Soldering Iron + Solder + Heat Shrink</div>
+                        <div class="material-desc">For LED strip connections (or use screw terminals)</div>
+                        <div class="material-price">₹500–1,000 <span class="unit">/ set</span></div>
+                    </label>
+                    <label class="material-option" data-component="tools" data-min="300" data-max="600" data-qty="1" data-unit="set">
+                        <input type="checkbox" name="tool-sandpaper" value="sandpaper" checked>
+                        <div class="material-name">Sandpaper (80, 120, 220 grit)</div>
+                        <div class="material-desc">For smoothing putty between coats</div>
+                        <div class="material-price">₹100–200 <span class="unit">/ pack</span></div>
+                    </label>
+                    <label class="material-option" data-component="tools" data-min="200" data-max="400" data-qty="1" data-unit="set">
+                        <input type="checkbox" name="tool-brushes" value="brushes">
+                        <div class="material-name">Paint Brushes / Rollers</div>
+                        <div class="material-desc">For primer, paint, varnish</div>
+                        <div class="material-price">₹200–400 <span class="unit">/ set</span></div>
+                    </label>
+                </fieldset>
+            </section>
+
+            <!-- Live Summary -->
+            <section class="card summary-card" aria-live="polite" aria-labelledby="summary-title">
+                <header class="card-header">
+                    <h2 id="summary-title">💰 Live Cost Estimate</h2>
+                </header>
+
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-label">Minimum Total</div>
+                        <div class="summary-value cost-min" id="total-min">₹0</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Maximum Total</div>
+                        <div class="summary-value cost-max" id="total-max">₹0</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Mid Estimate</div>
+                        <div class="summary-value total" id="total-mid">₹0</div>
+                    </div>
+                </div>
+
+                <table class="breakdown-table" style="margin-top: var(--spacing-lg);">
+                    <thead>
+                        <tr>
+                            <th>Component</th>
+                            <th>Selected Material</th>
+                            <th class="cost-cell">Min (₹)</th>
+                            <th class="cost-cell">Max (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="breakdown-body">
+                        <!-- populated by JS -->
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="2"><strong>TOTAL</strong></td>
+                            <td class="cost-cell cost-min"><strong id="foot-min">₹0</strong></td>
+                            <td class="cost-cell cost-max"><strong id="foot-max">₹0</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </section>
+
+            <div class="actions">
+                <button type="button" class="btn-primary" onclick="exportConfig()">📥 Export Config (JSON)</button>
+                <button type="button" class="btn-secondary" onclick="resetAll()">↺ Reset to Defaults</button>
+                <button type="button" class="btn-accent" onclick="printEstimate()">🖨️ Print / Save PDF</button>
+            </div>
+
+            <div class="note">
+                <strong>📝 Build Notes:</strong>
+                <ul>
+                    <li><strong>No steel frame</strong> — Trunk plywood mounts directly to wall with heavy-duty anchors into masonry</li>
+                    <li><strong>Branches:</strong> Shape chicken wire → 2–3 coats wall putty (sand between coats) → prime → paint</li>
+                    <li><strong>Leaves:</strong> MDF = jigsaw cut + paint + hot glue. Paper = hand-cut + glue. Acrylic = laser cut + backlit.</li>
+                    <li><strong>LED:</strong> Run strips along back of trunk/branches for backlit glow. ESP32 runs WLED (free firmware, phone control).</li>
+                    <li><strong>Cityscape:</strong> Cut black silhouette from MDF/acrylic → mount on spacers → backlight with separate LED strip.</li>
+                    <li><strong>Durability:</strong> Indoor only. Wall putty may crack if moved. Seal well with primer + 2 coats varnish.</li>
+                    <li><strong>Tools:</strong> Borrow jigsaw, drill, hot glue gun. Buy only soldering iron if making LED joints.</li>
+                </ul>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ===== CONFIGURATION DATA =====
+        const components = {
+            trunk: { label: 'Trunk Core', required: true },
+            armature: { label: 'Branch Armature', required: true },
+            putty: { label: 'Wall Putty', required: true },
+            leaves: { label: 'Leaves / Foliage', required: true },
+            led: { label: 'LED Strips', required: true },
+            controller: { label: 'Controller', required: true },
+            psu: { label: 'Power Supply', required: true },
+            base: { label: 'Cityscape Base', required: true },
+            paint: { label: 'Paint System', required: true },
+            coat: { label: 'Protective Coat', required: true },
+            tools: { label: 'Tools', required: false },
+            mounting: { label: 'Wall Anchors', required: true },
+            glue: { label: 'Hot Glue', required: true }
+        };
+
+        // ===== STATE =====
+        const state = {};
+
+        // ===== DOM ELEMENTS =====
+        const breakdownBody = document.getElementById('breakdown-body');
+        const totalMinEl = document.getElementById('total-min');
+        const totalMaxEl = document.getElementById('total-max');
+        const totalMidEl = document.getElementById('total-mid');
+        const footMinEl = document.getElementById('foot-min');
+        const footMaxEl = document.getElementById('foot-max');
+
+        // ===== INITIALIZATION =====
+        function init() {
+            // Radio groups
+            document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.addEventListener('change', onRadioChange);
+                if (radio.checked) {
+                    const label = radio.closest('.material-option');
+                    if (label) label.classList.add('selected');
+                    updateComponentFromRadio(radio);
+                }
+            });
+
+            // Checkboxes (tools)
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                cb.addEventListener('change', onCheckboxChange);
+                if (cb.checked) {
+                    const label = cb.closest('.material-option');
+                    if (label) label.classList.add('selected');
+                    updateComponentFromCheckbox(cb);
+                }
+            });
+
+            // Number inputs
+            document.querySelectorAll('input[type="number"]').forEach(input => {
+                input.addEventListener('input', onQuantityChange);
+                updateComponentFromQuantity(input);
+            });
+
+            // Update all
+            calculateTotals();
+        }
+
+        // ===== EVENT HANDLERS =====
+        function onRadioChange(e) {
+            const radio = e.target;
+            const name = radio.name;
+            // Update visual selection
+            document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+                r.closest('.material-option')?.classList.toggle('selected', r === radio);
+            });
+            updateComponentFromRadio(radio);
+            calculateTotals();
+        }
+
+        function onCheckboxChange(e) {
+            const cb = e.target;
+            cb.closest('.material-option')?.classList.toggle('selected', cb.checked);
+            updateComponentFromCheckbox(cb);
+            calculateTotals();
+        }
+
+        function onQuantityChange(e) {
+            const input = e.target;
+            updateComponentFromQuantity(input);
+            calculateTotals();
+        }
+
+        // ===== STATE UPDATES =====
+        function updateComponentFromRadio(radio) {
+            const label = radio.closest('.material-option');
+            const component = label?.dataset.component;
+            if (!component) return;
+            const qty = parseInt(label?.dataset.qty || '1', 10);
+            state[component] = {
+                type: 'radio',
+                label: radio.value,
+                name: label?.querySelector('.material-name')?.textContent?.trim() || radio.value,
+                min: parseInt(label?.dataset.min || '0', 10),
+                max: parseInt(label?.dataset.max || '0', 10),
+                qty: qty,
+                unit: label?.dataset.unit || ''
+            };
+        }
+
+        function updateComponentFromCheckbox(cb) {
+            const label = cb.closest('.material-option');
+            const component = label?.dataset.component;
+            if (!component) return;
+            if (!state[component]) state[component] = { type: 'checkbox', items: {} };
+            const key = cb.value;
+            const qty = parseInt(label?.dataset.qty || '1', 10);
+            if (cb.checked) {
+                state[component].items[key] = {
+                    name: label?.querySelector('.material-name')?.textContent?.trim() || key,
+                    min: parseInt(label?.dataset.min || '0', 10),
+                    max: parseInt(label?.dataset.max || '0', 10),
+                    qty: qty,
+                    unit: label?.dataset.unit || ''
+                };
+            } else {
+                delete state[component].items[key];
+            }
+        }
+
+        function updateComponentFromQuantity(input) {
+            const component = input.name;
+            const qty = parseInt(input.value, 10) || 1;
+            const min = parseInt(input.dataset.min || '0', 10);
+            const max = parseInt(input.dataset.max || '0', 10);
+            state[component] = { type: 'quantity', qty, min, max, unit: input.dataset.unit || '' };
+        }
+
+        // ===== CALCULATION =====
+        function calculateTotals() {
+            let totalMin = 0;
+            let totalMax = 0;
+            const rows = [];
+
+            for (const [key, comp] of Object.entries(components)) {
+                const data = state[key];
+                if (!data) continue;
+
+                let compMin = 0;
+                let compMax = 0;
+                let displayName = comp.label;
+                let detail = '';
+
+                if (data.type === 'radio') {
+                    compMin = data.min * data.qty;
+                    compMax = data.max * data.qty;
+                    detail = data.name;
+                } else if (data.type === 'checkbox') {
+                    for (const item of Object.values(data.items)) {
+                        compMin += item.min * item.qty;
+                        compMax += item.max * item.qty;
+                    }
+                    detail = Object.values(data.items).map(i => i.name).join(', ');
+                } else if (data.type === 'quantity') {
+                    compMin = data.min * data.qty;
+                    compMax = data.max * data.qty;
+                    detail = `Qty: ${data.qty} ${data.unit}`.trim();
+                }
+
+                if (compMin > 0 || compMax > 0) {
+                    totalMin += compMin;
+                    totalMax += compMax;
+                    rows.push({ label: displayName, detail, min: compMin, max: compMax });
+                }
+            }
+
+            // Update summary cards
+            totalMinEl.textContent = formatINR(totalMin);
+            totalMaxEl.textContent = formatINR(totalMax);
+            totalMidEl.textContent = formatINR(Math.round((totalMin + totalMax) / 2));
+            footMinEl.textContent = formatINR(totalMin);
+            footMaxEl.textContent = formatINR(totalMax);
+
+            // Update breakdown table
+            breakdownBody.innerHTML = rows.map(r => `
+                <tr>
+                    <td>${r.label}</td>
+                    <td>${r.detail}</td>
+                    <td class="cost-cell cost-min">${formatINR(r.min)}</td>
+                    <td class="cost-cell cost-max">${formatINR(r.max)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function formatINR(n) {
+            return '₹' + n.toLocaleString('en-IN');
+        }
+
+        // ===== ACTIONS =====
+        function exportConfig() {
+            const config = {
+                timestamp: new Date().toISOString(),
+                project: '8x8ft LED Tree Sculpture - Low Budget',
+                selections: state,
+                totals: {
+                    min: parseInt(totalMinEl.textContent.replace(/[₹,]/g, ''), 10),
+                    max: parseInt(totalMaxEl.textContent.replace(/[₹,]/g, ''), 10),
+                    mid: parseInt(totalMidEl.textContent.replace(/[₹,]/g, ''), 10)
+                }
+            };
+            const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tree-sculpture-config-${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function resetAll() {
+            // Reset radios
+            document.querySelectorAll('input[type="radio"]').forEach(r => {
+                r.checked = r.defaultChecked;
+                r.closest('.material-option')?.classList.toggle('selected', r.defaultChecked);
+            });
+            // Reset checkboxes
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                cb.checked = cb.defaultChecked;
+                cb.closest('.material-option')?.classList.toggle('selected', cb.defaultChecked);
+            });
+            // Reset quantities
+            document.querySelectorAll('input[type="number"]').forEach(input => {
+                input.value = input.defaultValue;
+            });
+            // Recalculate
+            state.length = 0;
+            init();
+        }
+
+        function printEstimate() {
+            window.print();
+        }
+
+        // ===== START =====
+        init();
+    </script>
+</body>
+</html>
