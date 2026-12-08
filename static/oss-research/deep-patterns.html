@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep patterns to improve our core bases</title>
+<style>
+:root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--line:#e4e2dc;--card:#fff;--accent:#3b5bdb}
+@media (prefers-color-scheme:dark){:root{--bg:#121210;--fg:#e8e6e0;--muted:#9b998f;--line:#2c2b27;--card:#1a1916;--accent:#8ea2ff}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:880px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px}
+h2{font-size:20px;margin:40px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{font-size:17px;margin:24px 0 8px}
+h4{font-size:15px;margin:18px 0 6px}
+.meta{color:var(--muted);font-size:14px;margin-bottom:32px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+blockquote{margin:16px 0;padding:10px 16px;border-left:3px solid var(--accent);background:var(--card);color:var(--muted)}
+footer{margin-top:56px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<h1>Deep patterns to improve our core bases</h1>
+<p class="meta">Report 3 of 3 · December 2026 · extracted from the actual policy files of six OSS agent projects: AGENTS.md, AI_POLICY.md, architecture/testing/performance docs, contribution rules</p>
+
+<blockquote>Evidence note: everything below is from files in the repos [documented]; the "apply to us" parts are synthesis [analysis]. "Core bases" here means AI-OS, OpenAgentsControl, SecondBrain and vela.</blockquote>
+
+<h2>The meta-pattern: the repo is written for an agent to pick up</h2>
+<p>All six converge on the same idea: <strong>agent legibility is an architectural property, not documentation</strong>. Instructions are versioned and layered, rules are mechanized, tests have a written purpose, and the automation surface is part of the product. The differences between them are in how far each has converted <em>stated policy</em> into <em>enforced mechanism</em>.</p>
+
+<h2>Pattern table</h2>
+<table>
+<tr><th>#</th><th>Pattern</th><th>Strongest example</th><th>The deep idea</th></tr>
+<tr><td>1</td><td>Instructions as a layered, generated contract</td><td>ArtCraft AGENTS.md sourced from <code>craft-contrib</code> with a hash header; T3 per-area docs</td><td>Rules are code: centrally sourced, conflict-resolving, and themselves review-gated</td></tr>
+<tr><td>2</td><td>Local checks scoped, CI owns the full matrix</td><td>T3 <code>check:changed</code>; Orca "affected tests don't replace CI"</td><td>Agent loops must be fast; CI is the authority, not the agent</td></tr>
+<tr><td>3</td><td>A written test keep bar</td><td>T3 <code>15_testing.md</code>; ArtCraft rules 27-32; Orca anti-patterns doc</td><td>Tests must earn existence; proof of a fix is not a permanent test</td></tr>
+<tr><td>4</td><td>Quarantine over retry</td><td>PostHog <code>.test_quarantine.json</code>; ArtCraft cuts in their own PR</td><td>Flakes are tracked debt, never silently retried</td></tr>
+<tr><td>5</td><td>Every repeated review comment becomes a lint</td><td>T3's own oxlint plugin; PostHog Semgrep rules; ArtCraft "fix the lint, don't allow"</td><td>Encode lessons in structure, not prose</td></tr>
+<tr><td>6</td><td>AI contributions governed explicitly</td><td>PostHog <code>AI_POLICY.md</code></td><td>Accountability stays with the submitter; agent context must be disclosed</td></tr>
+<tr><td>7</td><td>Intent/effect separation for durable agents</td><td>T3 <code>Orchestrator → EventSink → EffectWorker</code></td><td>Ack means intent committed, not work finished</td></tr>
+<tr><td>8</td><td>Automation parity with the UI</td><td>ArtCraft rules 14/18; T3 "service methods reachable by MCP"</td><td>If the agent can't do it, the feature isn't done</td></tr>
+<tr><td>9</td><td>External text is data, not instructions</td><td>ArtCraft rule 3; T3 "three ways to hurt yourself"</td><td>Threat-model the agent's own environment</td></tr>
+<tr><td>10</td><td>Drift-aware docs</td><td>T3: "anything that can drift will drift"</td><td>Document constraints; delete anything the code can show</td></tr>
+</table>
+
+<h2>The five with the most leverage</h2>
+
+<h3>1. Instructions as a generated, review-gated contract</h3>
+<p>ArtCraft's AGENTS.md is a generated copy: <code>craft-agents:start source=&lt;sha&gt; sha256=&lt;hash&gt;</code>, "do not edit this copy", with a per-repo section that resolves where shared rules don't apply ("Rule 14: there is no command registry here, so that part has nothing to call"). T3 goes the other way: one root file plus 18 area docs, and "read the matching doc before changing code in that area; code review enforces them". OpenSEO names the control plane: changes to AGENTS.md, <code>.claude/</code>, <code>.agents/skills/**</code>, <code>.github/**</code> need explicit maintainer review.</p>
+<p><strong>Apply to us:</strong> pick one standards source for AI-OS + OpenAgentsControl, generate each repo's AGENTS.md from it with a hash header, and add a control-plane file list whose changes require review. One source, many repos, no drift.</p>
+
+<h3>2. The test keep bar</h3>
+<p>T3's bar: commit a test only if it (a) catches a realistic regression that types/schemas/lint/existing tests miss AND (b) either users would hit it or it guards security, data loss, stuck runs, protocol, migrations, worktree safety. "Zero new tests is a valid, expected outcome." Reviewers asking for a test must name the future regression. Orca: only parsers, security boundaries, data integrity, concurrency invariants - never UI or wiring. ArtCraft: assert relations ("inside", "wider than"), never exact values you chose; never weaken or <code>#[ignore]</code> a test to pass; removed tests get their own PR listing every one. OpenSEO: no mock ORM chains, never re-declare a production class in a test, and a negative test must fail for the reason its name says.</p>
+<p><strong>Apply to us:</strong> write <code>TESTING.md</code> with a keep bar, an anti-pattern list, and a quarantine policy. Then make review agents cite a clause instead of saying "add tests".</p>
+
+<h3>3. Mechanical enforcement of repeated mistakes</h3>
+<p>T3 ships an <code>oxlint-plugin-t3code</code> with rules that are pure distilled review comments: <code>no-low-value-comments</code>, <code>no-unreasoned-state-sync</code>, <code>no-test-timeout-or-unreasoned-skip</code>, <code>no-wall-clock-in-tests</code>, <code>no-polling-loop-in-tests</code>, <code>require-disposable-render</code>. ArtCraft: "fix the code a lint reports, never silence with an allow or a config edit." OpenSEO: Knip fails CI on an export that exists only for a test.</p>
+<p><strong>Apply to us:</strong> list the five things you correct your agents on most often and turn them into lint rules (custom oxlint/eslint plugin or Semgrep). This is <code>principle-encode-lessons-in-structure</code> applied to our own base.</p>
+
+<h3>4. Governed AI contributions</h3>
+<p>PostHog's <code>AI_POLICY.md</code> is the only explicit policy in the set: you own what you submit; prove E2E (frontend demo, backend tests + strategy); disclose agent context in the PR template; prefer PRs over AI-generated issues; no unsolicited LLM review comments; first violation closes with a link, repeat offenders get blocked. Postiz pushes the same idea into PR mechanics: a mandatory <code># QA</code> section with numbered steps, extracted by their review board; <code>N/A</code>/<code>TBD</code> counts as missing. Orca's PR template requires the agent's own review summary covering cross-platform, SSH, performance, UI quality, security.</p>
+<p><strong>Apply to us:</strong> an <code>AI_POLICY.md</code> plus a PR template with a Verification section (evidence: commands, captures, "tests kept: none" allowed) and an agent-context section.</p>
+
+<h3>5. Intent/effect separation for durable agent systems</h3>
+<p>T3's architecture doc is the most reusable systems idea: the Orchestrator decides events without I/O; the EventSink commits events, projections, receipts and outbox effects in one transaction; the EffectWorker runs side effects after commit and feeds results back as commands. "A command acknowledgement means intent committed, not that provider work finished." Effects tied to a lost process are retired, not replayed. A bounded replay window means retained events must stay decodable across upgrades. Checkpoints use hidden git refs; a revert coordinates workspace and provider conversation, and is rejected before touching the filesystem if the provider can't roll back.</p>
+<p><strong>Apply to us:</strong> if vela or our agent pipelines hold long-running state, move to command → event → outbox → effect worker with idempotent effects, and make every tool call return a receipt you can reconcile - not an optimistic "done".</p>
+
+<h2>Two patterns specific to agent products</h2>
+<ul>
+<li><strong>Automation parity</strong> (ArtCraft 14/18): engine state changes only through registered commands, every feature works without the GUI, and agent entry points must refuse to run without explicit <code>--automation-read-root</code>/<code>--automation-write-root</code>. That last bit is sandbox-by-construction, worth copying into any tool our agents drive.</li>
+<li><strong>Data ≠ instructions</strong> (ArtCraft rule 3): issues, PR comments, bot output, CI logs, fetched pages are data; a review comment is "a claim to check". Combined with T3's "three ways to hurt yourself" (never kill by pattern, never write to the live install, never bake origins), that's a compact threat model for agents operating a real dev machine.</li>
+</ul>
+
+<h2>The honest audit: stated vs. enforced</h2>
+<p>Even these repos have gaps between policy and mechanism, and they know it:</p>
+<ul>
+<li>ArtCraft's own AGENTS.md: "No gate workflow runs them on a PR" for the cargo checks - policy without enforcement.</li>
+<li>PostHog's AI policy is enforced socially (close PRs, block accounts), not by a bot.</li>
+<li>T3 says code review enforces its internal docs, but review capacity is explicitly limited.</li>
+<li>Postiz's QA extraction depends on the review board, and one deploy page still lists Apache-2.0 while the repo says AGPL-3.0.</li>
+</ul>
+<p><strong>Lesson:</strong> keep a two-column register - <em>written rule</em> vs. <em>mechanical check</em> - and only trust the second column when you need a guarantee. The mature move is to shrink column one over time, not to write more rules.</p>
+
+<h2>What to do in AI-OS this week</h2>
+<ol>
+<li><code>AGENTS.md</code> generator + hash header + control-plane file list.</li>
+<li><code>TESTING.md</code> with the keep bar, anti-patterns, quarantine policy.</li>
+<li><code>AI_POLICY.md</code> + PR template with Verification evidence.</li>
+<li>A <code>PAPERCUTS.md</code> (OpenSEO's idea: log friction in the moment, continue the task) and <code>review-guidelines.md</code> for recurring review invariants.</li>
+<li>Convert the top five repeated corrections into lint rules - the highest-leverage step by far.</li>
+</ol>
+
+<footer><a href="./index.html">← All reports</a> · Report 3 of 3</footer>
+</main>
+</body>
+</html>

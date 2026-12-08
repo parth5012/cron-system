@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research: Agent-Verified Integrations &amp; OSS Deep Patterns</title>
+<style>
+:root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--line:#e4e2dc;--card:#fff;--accent:#3b5bdb}
+@media (prefers-color-scheme:dark){:root{--bg:#121210;--fg:#e8e6e0;--muted:#9b998f;--line:#2c2b27;--card:#1a1916;--accent:#8ea2ff}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:880px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px}
+h2{font-size:20px;margin:40px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{font-size:17px;margin:24px 0 8px}
+.meta{color:var(--muted);font-size:14px;margin-bottom:32px}
+code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.cards{display:grid;gap:14px;margin-top:24px}
+a.card{display:block;padding:18px 20px;background:var(--card);border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none}
+a.card:hover{border-color:var(--accent)}
+a.card h3{margin:0 0 6px;color:var(--accent)}
+a.card p{margin:0;color:var(--muted);font-size:14px}
+footer{margin-top:56px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>Research: Agent-Verified Integrations &amp; OSS Deep Patterns</h1>
+<p class="meta">Compiled December 2026 · public-hosted via cron-system · sources: official docs, SDK references, repository policy files</p>
+
+<p>Three reports from a research thread on how agent-facing products let their agents verify what they build, and what the largest open-source agent projects encode in their repositories.</p>
+
+<div class="cards">
+<a class="card" href="./alchemy-agent-verification.html">
+  <h3>1. Alchemy: how agents verify integrations</h3>
+  <p>Simulation, dry-runs, testnet rehearsal, scoped wallets, webhook confirmation - what each layer proves, what it cannot, and an audit of the ideas (strong evidence vs. plausible vs. marketing).</p>
+</a>
+<a class="card" href="./oss-projects-audit.html">
+  <h3>2. Six huge OSS projects: verification audit</h3>
+  <p>T3 Code, the ArtCraft suite, PostHog, Postiz, Orca and OpenSEO - stacks, licenses, the verification machinery visible in each repo, and which ideas hold up.</p>
+</a>
+<a class="card" href="./deep-patterns.html">
+  <h3>3. Deep patterns to improve our core bases</h3>
+  <p>Ten cross-cutting patterns extracted from the repos' own AGENTS.md, AI policy, testing and architecture docs - plus an honest stated-vs-enforced gap analysis and an adoption order.</p>
+</a>
+</div>
+
+<footer>Everything here is non-sensitive and public. Generated from live web research in the main thread; repository facts were read from GitHub pages and raw policy files.</footer>
+</main>
+</body>
+</html>

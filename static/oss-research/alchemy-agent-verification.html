@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alchemy: how agents verify integrations</title>
+<style>
+:root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--line:#e4e2dc;--card:#fff;--accent:#3b5bdb}
+@media (prefers-color-scheme:dark){:root{--bg:#121210;--fg:#e8e6e0;--muted:#9b998f;--line:#2c2b27;--card:#1a1916;--accent:#8ea2ff}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:880px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px}
+h2{font-size:20px;margin:40px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{font-size:17px;margin:24px 0 8px}
+.meta{color:var(--muted);font-size:14px;margin-bottom:32px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:20px;border:1px solid var(--line);color:var(--muted);vertical-align:middle}
+.tag.strong{border-color:#2f9e44;color:#2f9e44}
+.tag.weak{border-color:#e8590c;color:#e8590c}
+.tag.market{border-color:#c2255c;color:#c2255c}
+blockquote{margin:16px 0;padding:10px 16px;border-left:3px solid var(--accent);background:var(--card);color:var(--muted)}
+footer{margin-top:56px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<h1>Alchemy: how agents verify the integrations they build</h1>
+<p class="meta">Report 1 of 3 · December 2026 · evidence from Alchemy docs, SDK references and engineering write-ups</p>
+
+<blockquote>Short answer: Alchemy doesn't ship one "verification" product. It ships a stack of affordances that each answer a different question - <em>would it revert, did it send, did it land, can it hurt me, did it actually happen</em> - and the strongest documented pattern is a staged promotion ladder, not a single test.</blockquote>
+
+<h2>1. What "agent" means in Alchemy's stack</h2>
+<table>
+<tr><th>Surface</th><th>What it gives an agent</th><th>Verification role</th></tr>
+<tr><td><strong>Agent Skills</strong> (<code>npx skills add alchemyplatform/skills</code>)</td><td>Teaches the agent every API: endpoints, auth, pagination, error handling</td><td>Prevents malformed integrations by construction</td></tr>
+<tr><td><strong>MCP server</strong> (~166-168 tools across 100+ chains)</td><td>Live tool calls: RPC, simulation, traces, token/NFT data</td><td>Lets the agent close the loop in-conversation</td></tr>
+<tr><td><strong>CLI</strong> (<code>alchemy ... --json --no-interactive</code>)</td><td>Wallet ops, sends, swaps, webhooks, account admin</td><td><code>--dry-run</code>, <code>evm status</code>, scriptable checks</td></tr>
+<tr><td><strong>Agent Wallet session</strong></td><td>Scoped signer, no private key exposed, expiry + revocation</td><td>Containment (blast radius), not correctness</td></tr>
+<tr><td><strong>AgentPay / AgentCard</strong></td><td>Payment rail for agents (x402, MPP, ACP; Mastercard Agent Pay)</td><td>Payment receipts, not build verification</td></tr>
+</table>
+<p>Docs: <a href="https://www.alchemy.com/docs/alchemy-agent-skills">Agent Skills</a> · <a href="https://www.alchemy.com/docs/alchemy-mcp-server">MCP server</a> · <a href="https://www.alchemy.com/docs/alchemy-cli">CLI</a> · <a href="https://www.alchemy.com/docs/agent-wallets">Agent Wallets</a></p>
+
+<h2>2. The verification stack, layer by layer</h2>
+<table>
+<tr><th>Layer</th><th>Alchemy surface</th><th>What it proves</th><th>What it can't</th></tr>
+<tr><td>Know the API</td><td>Agent Skills</td><td>The agent calls endpoints the documented way</td><td>That the code is correct or current</td></tr>
+<tr><td>Simulate pre-sign</td><td><code>alchemy_simulateAssetChanges</code>, <code>...AssetChangesBundle</code> (max 3 txs, state persists), <code>alchemy_simulateExecution</code> (decoded traces/logs/revert reason)</td><td>The tx would not revert at that block; exact asset deltas, approvals, gas</td><td>Nothing about inclusion, ordering, MEV, or intent</td></tr>
+<tr><td>Dry-run the signer</td><td><code>alchemy evm send ... --dry-run</code>; <code>wallet status --verify</code></td><td>The exact CLI action is well-formed and the session is valid</td><td>Mainnet state drift between dry-run and send</td></tr>
+<tr><td>Rehearse</td><td>Sepolia / Base Sepolia + faucets</td><td>The full loop (code, signing, monitoring) works end to end</td><td>Mainnet liquidity, contracts, token quirks, gas</td></tr>
+<tr><td>Contain</td><td>Session wallet: no key exposure, expiry, revocation, capability list; gas policies</td><td>Worst case is bounded</td><td>A bug inside the bound; sponsorship policies are <strong>fee controls, not spend limits</strong></td></tr>
+<tr><td>Confirm</td><td><code>alchemy evm status &lt;call-id-or-tx-hash&gt;</code>; Address Activity webhooks (up to 100k addresses), custom GraphQL webhooks, <code>alchemy_minedTransactions</code> WebSocket</td><td>The transaction landed and emitted events</td><td>Finality; webhook delivery is at-least-once and spoofable without HMAC</td></tr>
+<tr><td>Reconcile</td><td>Receipts, logs, Transfers/Portfolio APIs</td><td>Post-state matches intent</td><td>That the intent was the right one</td></tr>
+</table>
+
+<p><strong>Important detail:</strong> simulation methods <em>do not run on chain</em> - they execute against a chosen block (<code>latest</code>, <code>safe</code>, <code>finalized</code>, or pinned). And <code>alchemy_simulateExecution</code> carries a deprecation notice dated <strong>Sept 30, 2026</strong>, already past as of this writing - so execution traces are the least stable primitive; asset-change simulation is the durable one.</p>
+
+<h2>3. The loop Alchemy actually documents</h2>
+<p>From <a href="https://www.alchemy.com/overviews/onchain-ai-agent-architectures">Onchain AI agent architectures</a>:</p>
+<ul>
+<li><strong>watch → decide → act</strong>, with push infrastructure (webhooks / WebSocket) instead of polling.</li>
+<li><strong>Detect-then-execute split by privilege:</strong> a detector reads untrusted input and holds no keys; an executor re-verifies evidence onchain, enforces expiry, and signs through a scoped wallet with spend caps. This is prompt-injection containment, not correctness.</li>
+<li><strong>Four gates before real value:</strong> dry-run every tx, cap the key, rehearse on testnet, keep human approval on fund-moving actions.</li>
+<li><strong>Promotion ladder:</strong> read-only mainnet → testnet writes → capped mainnet writes → full budget. Each stage produces logs that justify the next.</li>
+<li><strong>Handler hygiene:</strong> verify the HMAC (<code>x-alchemy-signature</code>), dedupe (at-least-once delivery), match tokens by <strong>contract address, not symbol</strong>, skip <code>log.removed</code> (reorgs), wait a confirmation depth before irreversible actions.</li>
+</ul>
+
+<h2>4. Audit: which ideas hold up</h2>
+
+<h3>Strong evidence <span class="tag strong">holds up</span></h3>
+<ul>
+<li>Simulation surfaces are real, documented, and useful: bundle simulation persisting state across approve→swap is exactly the right shape for multi-step integrations.</li>
+<li>Dry-run + <code>evm status</code> + webhooks is a complete confirmation chain <em>if</em> the agent actually waits for the receipt.</li>
+<li>Privilege-split architecture and the promotion ladder are the soundest ideas in the whole write-up - they treat verification as accumulated evidence, not a single test.</li>
+<li>Explicitly separating fee controls from spend limits is unusually honest for infra marketing.</li>
+</ul>
+
+<h3>Plausible but oversold <span class="tag weak">partial</span></h3>
+<ul>
+<li>"The agent verifies" usually means "the agent rehearses; a policy or human authorizes." The docs are candid; the marketing less so.</li>
+<li>Testnet rehearsal proves plumbing, not economics: different liquidity, contracts, token semantics. Alchemy's own advice to use <code>viem simulateContract</code> against live mainnet state exists precisely because testnets don't mirror mainnet.</li>
+<li>MCP tool counts (148 at beta → 166-168 now) are a surface-area metric, not a verification-quality metric.</li>
+<li>Skills teach the API as of their snapshot; they can silently go stale against a live API.</li>
+</ul>
+
+<h3>Marketing claims, not verification <span class="tag market">claim</span></h3>
+<ul>
+<li>"Agents can sign themselves up with their own wallet" is an auth/payment story.</li>
+<li>"Best-in-class ease of integration" (customer quote) is a testimonial.</li>
+</ul>
+
+<h3>False-confidence traps an agent must actively defend against</h3>
+<ol>
+<li>Stale ABI or contract address - the integration targets something that no longer matches the chain.</li>
+<li>"Submitted" treated as "mined" - call ID ≠ hash ≠ receipt ≠ finality; reorgs can undo it.</li>
+<li>Simulation at <code>latest</code> races execution: state changes, gas moves, MEV reorders. Pin a block for reproducibility, re-simulate right before send.</li>
+<li>A successful simulation that grants an unlimited approval looks "fine" but is a liability - assert on the <em>absence</em> of extra approvals, not just success.</li>
+<li>Mocked or fixture RPC responses in tests that quietly diverge from real chain behavior.</li>
+<li>Webhook without HMAC verification, without dedupe, or without an independent receipt check - events are notifications, not proof.</li>
+<li>Rate limits silently truncating a backfill or reconciliation pass.</li>
+</ol>
+
+<h2>5. What Alchemy does not solve</h2>
+<ul>
+<li><strong>No invariant oracle:</strong> it cannot tell the agent whether the integration matches product intent, only whether the transaction executes.</li>
+<li><strong>No built-in assertion framework:</strong> you still bring viem/Foundry/Anvil for property tests and fork assertions.</li>
+<li><strong>No consensus guarantee:</strong> simulation is preview, never inclusion, ordering, or finality.</li>
+<li><strong>No perfect sandbox:</strong> testnet ≠ mainnet, and no Alchemy product closes that gap.</li>
+<li><strong>Autonomy is bounded by design:</strong> sessions are human-approved, expiring, revocable. That is a safety feature, but it means fully autonomous verification is not the documented mode.</li>
+<li><strong>Cross-chain work:</strong> quote → execute → status exists, but atomicity and finality risks remain the developer's problem.</li>
+</ul>
+
+<h2>6. Three verification recipes an agent can follow</h2>
+<h3>A. ERC-20 transfer integration</h3>
+<ol>
+<li>Pin chain + token address (never symbol); fetch <code>decimals</code>, <code>balanceOf</code>, <code>allowance</code>.</li>
+<li><code>simulateAssetChanges</code> for the transfer; assert sender/recipient deltas and no unexpected approvals.</li>
+<li><code>--dry-run</code> via CLI, then execute through the session wallet.</li>
+<li><code>evm status</code> until the hash exists; fetch the receipt; assert <code>status == 1</code> and the Transfer log.</li>
+<li>Reconcile balances against the simulated delta.</li>
+</ol>
+<h3>B. Approve → swap</h3>
+<ol>
+<li>Build <code>approve(exactIn)</code> + <code>swap</code> with a live quote, minOut, and expiry.</li>
+<li><code>simulateAssetChangesBundle</code> (≤3 txs, state persists); assert no standing allowance remains.</li>
+<li>Re-simulate immediately before send (state drift); execute.</li>
+<li>Assert receipt status, decode Swap/Transfer logs, compare final balances to simulation within tolerance.</li>
+</ol>
+<h3>C. Webhook monitoring</h3>
+<ol>
+<li>Register a custom webhook filtered by contract + topics.</li>
+<li>On every delivery: verify HMAC, dedupe by <code>txHash:logIndex</code>, persist raw event.</li>
+<li>Independently fetch the receipt via RPC; require confirmation depth before acting.</li>
+<li>Keep the handler idempotent; backfill via Transfers API to catch missed deliveries.</li>
+</ol>
+
+<h2>Bottom line</h2>
+<p>Alchemy's real contribution is a trust ladder plus a railing. Simulation, dry-run, testnet, scoped keys, and event streams each answer a different question, and none of them answer <em>was this the right thing to build</em>. An agent that treats each layer as proof of the next is exactly the failure mode the documentation warns about; one that treats them as cumulative evidence, with receipt-level assertions between layers, gets a verification loop that actually holds.</p>
+
+<footer><a href="./index.html">← All reports</a> · Report 1 of 3</footer>
+</main>
+</body>
+</html>

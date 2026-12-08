@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six huge OSS projects: verification audit</title>
+<style>
+:root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--line:#e4e2dc;--card:#fff;--accent:#3b5bdb}
+@media (prefers-color-scheme:dark){:root{--bg:#121210;--fg:#e8e6e0;--muted:#9b998f;--line:#2c2b27;--card:#1a1916;--accent:#8ea2ff}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:880px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px}
+h2{font-size:20px;margin:40px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{font-size:17px;margin:24px 0 8px}
+h4{font-size:15px;margin:18px 0 6px}
+.meta{color:var(--muted);font-size:14px;margin-bottom:32px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+blockquote{margin:16px 0;padding:10px 16px;border-left:3px solid var(--accent);background:var(--card);color:var(--muted)}
+footer{margin-top:56px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<h1>Six huge OSS projects: verification audit</h1>
+<p class="meta">Report 2 of 3 · December 2026 · evidence read from GitHub repository pages (project identity, stack, license, scale) and each project's own policy and engineering docs</p>
+
+<blockquote>Focus: how each project verifies the work its agents build - test gates, AI-review plumbing, agent instruction files - and which of its ideas actually hold up.</blockquote>
+
+<h2>Inventory</h2>
+<table>
+<tr><th>Project</th><th>Repo</th><th>Stack</th><th>License</th><th>Snapshot</th></tr>
+<tr><td>T3 Code</td><td><code>pingdotgg/t3code</code></td><td>TypeScript/Effect monorepo (server, web, desktop, mobile)</td><td>MIT</td><td>93.2k★, 15.9k forks, 17.4k commits</td></tr>
+<tr><td>ArtCraft (suite)</td><td><code>storytold/artcraft</code> + 85 repos</td><td>Rust + frontend</td><td>MIT OR Apache-2.0</td><td>43.3k★, 6.6k forks, 75 commits on main</td></tr>
+<tr><td>PostHog</td><td><code>PostHog/posthog</code></td><td>Python/Django, ClickHouse, Rust, React</td><td>MIT except <code>ee/</code></td><td>41.4k★, 3.8k forks, 82.5k commits</td></tr>
+<tr><td>Postiz</td><td><code>gitroomhq/postiz-app</code></td><td>Next.js + NestJS + Prisma/Postgres + Temporal/Redis</td><td>AGPL-3.0</td><td>43.3k★, 8.4k forks, 3.9k commits</td></tr>
+<tr><td>Orca</td><td><code>stablyai/orca</code></td><td>Electron + React + Vite</td><td>MIT</td><td>165.7k★, 10.6k forks, 29.5k commits</td></tr>
+<tr><td>OpenSEO</td><td><code>every-app/open-seo</code></td><td>TypeScript on Cloudflare Workers, Drizzle</td><td>MIT</td><td>30.1k★, 4.3k forks, 1.2k commits</td></tr>
+</table>
+
+<h2>1. T3 Code <span style="font-weight:400;color:var(--muted);font-size:14px">- the meta one</span></h2>
+<p><strong>What it is:</strong> control plane for coding agents - runs Claude Code, Codex, OpenCode and others on your machine behind one UI, with worktrees, diff review, and PR creation built in.</p>
+<h4>Verification ideas it encodes</h4>
+<ul>
+<li><code>evals/</code> - the agent's own behavior is evaluated, not just its code.</li>
+<li><code>oxlint-plugin-t3code</code> - house rules encoded as a custom lint plugin instead of prose.</li>
+<li><code>knip.jsonc</code> - dead code/dependency detection.</li>
+<li><code>tsconfig.effect.json</code> + Effect - type-level discipline over effects and errors.</li>
+<li><code>.coderabbit.config.ts</code> - AI review as a gate; performance is a stated feature ("a dropped frame is a bug").</li>
+<li>Contribution gate: "limited review capacity, small focused fixes most likely to be merged" - an honest throttle.</li>
+</ul>
+<h4>Audit</h4>
+<p>Strong: custom lint + evals + a perf budget is a real verification stack, not just CI. Weak: contribution throughput is a bottleneck, and third-party star snapshots range from ~27k (Oct) to ~93k (now) - popularity numbers are directional at best.</p>
+
+<h2>2. ArtCraft - the suite</h2>
+<p><strong>What it is:</strong> "the IDE for artists" - AI image/video studio plus a family of Rust apps (PhotoCraft, VectorCraft, FilmCraft, LightCraft, PdfCraft, EffectCraft, DesignCraft, TextureCraft...), 85 repos under <code>storytold</code>.</p>
+<h4>Verification ideas</h4>
+<ul>
+<li><code>.sqlx</code> + <code>_database/sql/artcraft_migrations</code> - compile-time-checked SQL; migrations are the source of truth.</li>
+<li><code>Cranky.toml</code> - strict Clippy lints; <code>rustfmt.toml</code>.</li>
+<li>SonarCloud static analysis, CodeRabbit review, <code>.claude/rules</code> + AGENTS.md/CLAUDE.md for agent behavior, <code>test_data/</code>.</li>
+<li>Rust itself as a correctness harness (ownership, exhaustive matches).</li>
+<li>Central standards: AGENTS.md generated from <code>storytold/craft-contrib</code> with a hash header; RFC 2119 rules; external text explicitly treated as data, not instructions.</li>
+</ul>
+<h4>Audit</h4>
+<p>Strong: typed SQL + strict lints + a centrally sourced rules file is exactly how you make agent-written Rust safe. Weak: only 75 commits on main with 43k stars means public history is not development history; the suite sprawl makes "verified" claims hard to check per app; secondary write-ups claim "310,000 GitHub stars / 51M downloads" that GitHub's own page contradicts - uncorroborated numbers.</p>
+
+<h2>3. PostHog - the heavyweight</h2>
+<p><strong>What it is:</strong> product analytics + replay + flags + experiments + error tracking + AI observability; Django/ClickHouse backend, Rust services, React frontend.</p>
+<h4>Verification ideas</h4>
+<ul>
+<li><code>.test_quarantine.json</code> - explicit flaky-test quarantine instead of retry-until-green. Rare and excellent.</li>
+<li><code>playwright/</code> + <code>Dockerfile.playwright</code> + <code>docker-compose.playwright.yml</code> - E2E in pinned containers.</li>
+<li><code>.semgrep/rules</code> - custom security lint rules; Trunk, Husky, oxlint/oxfmt.</li>
+<li><code>ee/</code> with its own license + a separate <code>posthog-foss</code> mirror - an explicit, checkable open-core boundary.</li>
+<li><code>AI_POLICY.md</code> and agent dirs (<code>.claude</code>, <code>.codex</code>, <code>.cursor</code>, <code>.agents</code>) - AI contributions are governed, not implicit.</li>
+<li>"Self-driving": agents produce reports and PRs from product signals - dogfooding the product as CI for agent behavior.</li>
+</ul>
+<h4>Audit</h4>
+<p>Strong: flake quarantine + containerized E2E + a FOSS mirror is one of the best verification cultures in this set. Weak: "open source" needs the <code>ee/</code> qualifier; PostHog itself disclaims support and guarantees for self-hosted OSS deployments.</p>
+
+<h2>4. Postiz - the scheduler</h2>
+<p><strong>What it is:</strong> self-hostable social scheduler (30+ platforms) with MCP server, CLI and API for agents; Next.js + NestJS + Prisma + Temporal + Redis.</p>
+<h4>Verification ideas</h4>
+<ul>
+<li>Jest configured (<code>jest.config.ts</code>, <code>jest.preset.js</code>), ESLint/Prettier, SonarCloud, CodeRabbit, CLAUDE.md, a Jenkins dir (unusual - Jenkins, not only GitHub Actions).</li>
+<li>ICLA/CCLA - contributor license agreements keep AGPL relicensing possible.</li>
+<li>Real-platform OAuth: self-hosters create their own platform apps and pass Meta/YouTube/TikTok approval - the real integration test is a third party.</li>
+<li>Mandatory <code># QA</code> PR section with numbered reviewer steps, extracted by their review board; placeholder text counts as missing.</li>
+</ul>
+<h4>Audit</h4>
+<p>Strong: AGPL + CLAs is coherent licensing hygiene; Docker compose makes the full stack reproducible. Weak: verification against 30+ third-party APIs is inherently rate-limited and toil-heavy; the README admits Cloud vs. self-host differ materially (pre-approved apps, analytics scopes, AI quotas) despite the "same core product" framing.</p>
+
+<h2>5. Orca - the agent IDE</h2>
+<p><strong>What it is:</strong> "bots inside your agent IDE" - Electron app + mobile + remote runtime running fleets of Claude Code/Codex/Grok/etc. in parallel worktrees, with Slack/Linear/GitHub bots.</p>
+<h4>Verification ideas</h4>
+<ul>
+<li>Parallel worktrees as the isolation boundary - agents can't clobber each other's git state.</li>
+<li><code>tests/</code>, Husky, oxlint/oxfmt, CodeRabbit.</li>
+<li><code>skills/</code>, <code>skill-guides/</code>, <code>skill-stubs/</code> + AGENTS.md - a versioned skill system for its own agents.</li>
+<li>Bot memory as plain Markdown (<code>SOUL.md</code>, <code>MEMORY.md</code>) - inspectable and editable, unlike opaque memory.</li>
+<li>Mobile emulator + computer use: the agent can tap, type, and check its own UI work - closing the loop visually.</li>
+<li>CLI so agents can drive Orca itself (create worktrees, start workers, schedule automations).</li>
+<li>PR template requires the agent's own review summary across cross-platform, SSH, performance, UI quality, security.</li>
+</ul>
+<h4>Audit</h4>
+<p>Strong: isolation + inspectable memory + self-driving the UI is a genuinely good verification loop. Weak: 165.7k stars is a hype signal, not a quality signal; "Run Anywhere" (local, SSH, cloud VM, mobile relay) multiplies the trust surface; a "tested pull request" claim deserves skepticism until you check which suite ran.</p>
+
+<h2>6. OpenSEO - the SEO tool</h2>
+<p><strong>What it is:</strong> open-source Semrush/Ahrefs alternative; TypeScript on Cloudflare Workers with Drizzle, MCP server and Agent Skills; bring your own DataForSEO key.</p>
+<h4>Verification ideas</h4>
+<ul>
+<li><code>specs/</code> - spec-driven development; <code>tests/</code>; Knip; oxlint; AGENTS.md.</li>
+<li>Agent-native distribution: <code>.claude-plugin</code>, <code>.cursor-plugin</code>, <code>.agents</code>, MCP - designed to be verified <em>by agents calling it</em>.</li>
+<li>Security-conscious self-hosting: Cloudflare Access or Tailscale/no-sign-in options.</li>
+<li>Unusually honest economics: hosted charges a 28% markup over DataForSEO.</li>
+<li>Testing rules: no mock ORM chains; never re-declare a production class in a test; a negative test must fail for the reason its name gives; minimal fixtures with factories.</li>
+</ul>
+<h4>Audit</h4>
+<p>Strong: transparent unit economics and a real data-provider dependency (no fake "we crawl the web" claims). Weak: every insight is only as good as DataForSEO; "AI visibility" is a fuzzy metric with no ground truth; MCP widgets are interface, not verification.</p>
+
+<h2>The cross-cutting ideas worth stealing</h2>
+<ol>
+<li><strong>Encode house rules mechanically</strong> - custom lint plugin (T3), Semgrep rules (PostHog), strict Clippy (ArtCraft). Prose rules decay; lints don't.</li>
+<li><strong>Quarantine flakes explicitly</strong> - PostHog's <code>.test_quarantine.json</code> beats retry-until-green.</li>
+<li><strong>Types as tests at boundaries</strong> - Effect types (T3), <code>.sqlx</code> checked SQL (ArtCraft), Prisma/Drizzle (Postiz/OpenSEO).</li>
+<li><strong>E2E in pinned containers</strong> - PostHog's Playwright stack.</li>
+<li><strong>Isolate parallel agents in worktrees</strong> - T3 and Orca treat this as a correctness boundary.</li>
+<li><strong>Give agents a self-check channel</strong> - Orca's emulator, OpenSEO's MCP, T3's CLI.</li>
+<li><strong>Evals for the agent itself</strong> - only T3 has an explicit <code>evals/</code> dir.</li>
+<li><strong>Govern AI contributions explicitly</strong> - only PostHog has an <code>AI_POLICY.md</code>; everyone else just has agent config files.</li>
+</ol>
+
+<h2>What doesn't hold up</h2>
+<ul>
+<li><strong>Star counts as quality</strong> - T3 ranges 27k→93k across sources; Orca 152k vs 166k; ArtCraft "310k" claimed vs 43.3k actual.</li>
+<li><strong>"Open source" without the qualifier</strong> - <code>ee/</code> splits, restricted review capacity, CLA-bound AGPL.</li>
+<li><strong>MCP/skills marketed as verification</strong> - they are distribution and interface, not proof of correctness.</li>
+</ul>
+
+<footer><a href="./index.html">← All reports</a> · Report 2 of 3</footer>
+</main>
+</body>
+</html>
