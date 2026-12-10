@@ -57,17 +57,30 @@ def prompt_library_alias():
     return RedirectResponse(url="/prompts", status_code=308)
 
 
-def _verify_admin(x_admin_secret: Optional[str] = Header(None)) -> None:
-    """Same ADMIN_SECRET pattern as main.py, read at request time.
+def _verify_write(
+    x_admin_secret: Optional[str] = Header(None),
+    x_prompt_client_token: Optional[str] = Header(None),
+) -> None:
+    """Accept either the full admin secret or a scoped client token.
 
-    The secret is only ever accepted as a header on an edit request. It is
-    never read from a query string, cookie, or browser storage by this app.
+    Both are read at request time and only ever accepted as headers on edit
+    requests. A client token grants prompt-library writes only; it never
+    unlocks any other admin route. Neither secret is read from a query string,
+    cookie, or response body.
     """
-    secret = os.environ.get("ADMIN_SECRET", "")
-    if not secret or not x_admin_secret or not secrets.compare_digest(
-        x_admin_secret, secret
+    admin_secret = os.environ.get("ADMIN_SECRET", "")
+    if admin_secret and x_admin_secret and secrets.compare_digest(
+        x_admin_secret, admin_secret
     ):
-        raise HTTPException(status_code=401, detail="Invalid admin secret")
+        return
+
+    client_token = os.environ.get("PROMPT_CLIENT_TOKEN", "")
+    if client_token and x_prompt_client_token and secrets.compare_digest(
+        x_prompt_client_token, client_token
+    ):
+        return
+
+    raise HTTPException(status_code=401, detail="Invalid write credentials")
 
 
 class PromptWrite(BaseModel):
@@ -127,7 +140,7 @@ def list_versions(slug: str, db: PromptLibraryDB = Depends(get_db)):
 @router.post("/prompts", status_code=201)
 def create_prompt(
     payload: PromptCreate,
-    _admin: None = Depends(_verify_admin),
+    _auth: None = Depends(_verify_write),
     db: PromptLibraryDB = Depends(get_db),
 ):
     try:
@@ -142,7 +155,7 @@ def create_prompt(
 def update_prompt(
     slug: str,
     payload: PromptWrite,
-    _admin: None = Depends(_verify_admin),
+    _auth: None = Depends(_verify_write),
     db: PromptLibraryDB = Depends(get_db),
 ):
     try:
@@ -159,7 +172,7 @@ def update_prompt(
 def update_metadata(
     slug: str,
     payload: PromptMetadata,
-    _admin: None = Depends(_verify_admin),
+    _auth: None = Depends(_verify_write),
     db: PromptLibraryDB = Depends(get_db),
 ):
     """Toggle non-versioned metadata (expose as T3/OpenCode command)."""
@@ -175,7 +188,7 @@ def update_metadata(
 def restore_prompt(
     slug: str,
     version: int,
-    _admin: None = Depends(_verify_admin),
+    _auth: None = Depends(_verify_write),
     db: PromptLibraryDB = Depends(get_db),
 ):
     try:
@@ -191,7 +204,7 @@ def restore_prompt(
 @router.delete("/prompts/{slug}")
 def delete_prompt(
     slug: str,
-    _admin: None = Depends(_verify_admin),
+    _auth: None = Depends(_verify_write),
     db: PromptLibraryDB = Depends(get_db),
 ):
     try:
