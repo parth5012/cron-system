@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 · Vela Audit + Rollout</title><style>
+:root{--bg:#0b0f17;--panel:#111827;--panel2:#0f172a;--ink:#e5e7eb;--mut:#9aa7bd;--acc:#7dd3fc;--good:#34d399;--warn:#fbbf24;--bad:#f87171;--line:#26334d;--code:#0a0e16}
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--acc)}header,.wrap{max-width:1080px;margin:auto;padding:24px}h1{font-size:36px}h2{margin:34px 0 10px;border-bottom:1px solid var(--line);padding-bottom:8px}h3{margin:20px 0 6px}
+p,li{color:var(--ink)}.mut{color:var(--mut)}code{background:var(--code);border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.9em}
+pre{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto}pre code{border:0;background:none;padding:0}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}th{background:var(--panel2);text-align:left}
+blockquote{border-left:4px solid var(--acc);margin:16px 0;padding:8px 16px;background:var(--panel2);color:var(--mut)}
+.have{color:var(--good)}.part{color:var(--warn)}.miss{color:var(--bad)}
+/* mobile responsiveness */
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+pre{max-width:100%}
+@media(max-width:900px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}}
+@media(max-width:640px){header,.wrap{padding-left:14px;padding-right:14px}h1{font-size:27px !important;line-height:1.2}h2{font-size:21px}table{font-size:12.5px}th,td{padding:6px 7px}pre{font-size:12.5px;padding:12px}code{word-break:break-word}}
+</style></head><body>
+<header><p><a href="index.html">← Index</a> · <a href="02-rules-atlas-59.html">02 Atlas</a></p>
+<h1>03 · Vela Audit + Rollout</h1>
+<p class="mut">Fresh read-only audit (Dec 2026, re-verified by the research round) mapped to your 59, with a build order, starter snippets, and the 4-week curriculum. Headline: Vela is already agent-native in its bones — it lacks breadth (typed rules, Python depth, hooks, suppression governance), not philosophy. The research also found <strong>live violations</strong> the new rules should catch on day one.</p></header>
+<div class="wrap">
+
+<h2>What Vela already enforces (evidence)</h2>
+<table><tr><th>Mechanism</th><th>Evidence</th><th>Covers</th></tr>
+<tr><td>ESLint 9.39 flat config: react-hooks + 5 core + <code>no-restricted-syntax</code> single-owner selectors (ADR-0012; canonical owners carry justified disables; tests/e2e exempt)</td><td><code>client/eslint.config.js:43-86</code> (parser only — no ts-eslint plugin)</td><td>#6/#21/#51 partial</td></tr>
+<tr><td>dependency-cruiser, 17 error rules, <code>tsPreCompilationDeps</code> (no circular/orphan rules)</td><td><code>client/.dependency-cruiser.cjs</code>, <code>arch:check</code></td><td>#1/#2/#5, #49 partial</td></tr>
+<tr><td>Custom design scanner, 10 rules (6 error, 4 warn), allowlist requiring <code>reason</code> (currently empty)</td><td><code>client/scripts/design-lint.mjs</code> (558 lines, scopes <code>app/components/styles</code> + <code>theme.ts</code>), <code>designLint.test.ts</code></td><td>#33/#34 partial</td></tr>
+<tr><td>Jest source-scan guards: duplication (8 assertions incl. <code>sendHeight</code>/<code>handleScriptError</code> ESLint misses), Tarjan SCC (1 approved 3-node cycle), motion audit</td><td><code>architectureDuplication.test.ts</code>, <code>architectureCycles.test.ts</code>, <code>motion.test.ts</code></td><td>#4, #51 backstop</td></tr>
+<tr><td>Ruff <code>E,F,I,B,ASYNC,BLE,RUF,TID</code> + <code>TID251</code> env ban; <strong>changed-lines-only gate</strong> (~450 pre-existing findings grandfathered)</td><td><code>backend/pyproject.toml:73-97</code>, <code>vela_ci.py</code> ruff step</td><td>#15/#21/#24/#28 partial</td></tr>
+<tr><td>Backend AST boundary tests (6) + env-key registry test (broader than TID251: subscript/setdefault/stale keys)</td><td><code>backend/tests/test_architecture_boundaries.py</code>, <code>test_env_key_registry.py</code>; <code>docs/ARCHITECTURE_CONTRACT.md:144</code> anticipated import-linter (WF-462-03)</td><td>#5, #21, #52 nucleus</td></tr>
+<tr><td>Ratchets: coverage 60%/50% never-lower, corpus floors refuse-to-lower, perf baseline label-locked, <code>BUGS.toml</code> fixed⇒failing_test</td><td><code>vela_ci.py</code>, <code>backend/corpus/floors.py</code>, <code>perf-baseline.json</code></td><td>Governance template for every new rule</td></tr>
+<tr><td>DS/token substrate stronger than the lint: <code>theme.ts</code> tokens, <code>elevation.ts</code> bundles, <code>PressableScale</code> (role default), <code>settingsKit</code> required-label buttons; backend <code>StructuredLogger</code>, <code>get_db_session()</code> tx owner, <code>utils/llm.py</code> gateway nucleus</td><td><code>client/utils/theme.ts</code>, <code>components/ui/</code>, <code>backend/db/session.py:115-135</code>, <code>backend/utils/llm.py</code></td><td>Builds for #33–39, #52–59 already started</td></tr>
+<tr><td><code>tsconfig strict:true</code> (+ Expo base: <code>skipLibCheck:true</code>, <code>allowJs:true</code>)</td><td><code>client/tsconfig.json</code></td><td>Foundation; none of the extra strictness flags pinned</td></tr></table>
+
+<h2>Live violations the research found (your first RuleTester seeds)</h2>
+<table><tr><th>Violation</th><th>Location</th><th>Rule it seeds</th></tr>
+<tr><td>N+1 loop: <code>for thread → await loadMessages(thread.id)</code></td><td><code>client/db/chatRepository.ts:352-353</code> (also serial <code>saveThreads :92</code>)</td><td>#9 — fix: single <code>inArray</code> query + group</td></tr>
+<tr><td>Multi-writes without transaction</td><td><code>queueMessageForSync :204-230</code>; <code>replaceThreadMessages :298</code></td><td>#12</td></tr>
+<tr><td>Caller abort signal silently overwritten</td><td><code>client/utils/fetchWithTimeout.ts:16</code> (<code>{...options, signal: controller.signal}</code>)</td><td>#14 (test, not lint)</td></tr>
+<tr><td><code>session.commit()</code> inside <code>with get_db_session()</code> (+ silent except)</td><td><code>backend/agent/graph.py:138-140</code> — violates <code>db/session.py:119-125</code> owner rule; more <code>.commit()</code> in <code>tools/memory.py</code>, <code>webview_browser.py</code>, <code>notify.py</code></td><td>#12 backend ban</td></tr>
+<tr><td>Unbounded <code>.all()</code> (5 sites) + silent fallbacks</td><td><code>backend/db/client.py:164,191,250,352,410</code>; <code>except: pass/return [] :274-309</code></td><td>#11, #28</td></tr>
+<tr><td>Route handler bypassing schema pattern</td><td><code>backend/agent/main.py:1913 payload: dict</code></td><td>#17</td></tr>
+<tr><td>Private-name cross-module import</td><td><code>backend/agent/graph.py:176</code> (<code>_LLM_PROVIDER_OVERRIDE</code>)</td><td>#3 (Ruff preview <code>PLC2701</code> catches exactly this)</td></tr>
+<tr><td>Model-name substring capability check outside registry</td><td><code>backend/agent/graph.py:206</code> (<code>"nemotron"/"mixtral"/"llama" in mn</code>)</td><td>#58</td></tr>
+<tr><td>Inline ~50-line system prompt</td><td><code>backend/agent/prompt.py:13-64</code> (<code>MAIN_PROMPT</code>)</td><td>#57</td></tr>
+<tr><td>No structured output / budgets / recursion limit / token+cost instrumentation</td><td><code>backend/agent/graph.py:67,214</code> raw invokes; <code>utils/llm.py:106</code> <code>get_llm()</code> arg-less; <code>FallbackLoggingHandler</code> attempt-only logs</td><td>#53–55, #59</td></tr>
+<tr><td>Empty catches in prod</td><td><code>client/db/chatRepository.ts:139,162,200</code> (139 = WAL ownership transfer — reason, don’t blind-fix)</td><td>#24/#28</td></tr></table>
+
+<h2>Biggest gaps</h2>
+<ol>
+<li><strong>No typed ESLint</strong> (parser only) — blocks #25/#40/#46/#48. Biggest single unlock.</li>
+<li><strong>No hooks at all</strong> — first gate is CI; <code>design:lint</code> isn’t even a direct <code>vela_ci.py</code> step (reached via Jest), and the perf ratchet lives in two divergent workflows (one shadow/non-blocking, one running a <em>different copy</em> of <code>ratchet.py</code> under <code>.opencode/skills/</code>) — three ratchet surfaces, no single owner.</li>
+<li><strong>Python depth:</strong> Ruff-only, 8 groups, changed-lines gate; no mypy/pyright (so <code>NewType</code>/deprecated/Any rules are theatre), no <code>S/LOG/G/C901/TRY</code> groups, no import-linter, no Semgrep/ast-grep.</li>
+<li><strong>Suppression discipline unguarded:</strong> 14 <code>@ts-nocheck</code> (all tests/fixtures — prod is clean), 1 <code>@ts-ignore</code> (<code>cookieSync.ts:172</code>, reasoned), 9 <code>eslint-disable</code> (6 justified canonical-owner, 3 bare incl. 1 dead <code>global-require</code>), 26 <code># noqa</code> (~21 <code>BLE001</code>, code-specific but reason-less), 5 <code># type: ignore</code>, 1 <code>TRY004</code> noqa for a group not even enabled. Only design-lint’s allowlist requires reasons.</li>
+<li><strong>No formatter anywhere</strong> (no Prettier/Biome/<code>ruff format</code>) — agents churn whitespace that buries semantics.</li>
+<li><strong>Shallow TS strictness:</strong> <code>strict</code> umbrella only; no <code>noUncheckedIndexedAccess</code>, <code>exactOptionalPropertyTypes</code>, <code>noUnusedLocals/Parameters</code>, <code>forceConsistentCasingInFileNames</code>, etc.</li>
+</ol>
+
+<h2>Build order: first 12 moves</h2>
+<table><tr><th>#</th><th>Move</th><th>How</th><th>Rules</th></tr>
+<tr><td>1</td><td>no-eval trio + Ruff S-subset</td><td><code>no-eval/no-new-func/no-implied-eval</code> error; Ruff extend-select <code>S110,S112,S105,S106,S107,S301,S324,S608,S602</code> (+<code>C901</code>, <code>TRY002/004/201/203</code>, <code>EM101–103</code>, <code>PGH003/004</code>, <code>LOG001/002/009/014/015</code>) — baseline via existing changed-lines gate. Skip <code>G001–G004</code> fixes (break StructuredLogger), <code>TRY003</code> for now.</td><td>#23, #19 (partial), #24, #7-Py</td></tr>
+<tr><td>2</td><td>Finish the fetch ban + fix the signal bug</td><td>Add <code>CallExpression[callee.name='fetch']</code> selector to the ONE existing <code>no-restricted-syntax</code> object (canonical file exempt via its justified disable); fix <code>fetchWithTimeout.ts:16</code> signal merge (<code>AbortSignal.any</code> where available / manual forwarding) + drip-feed test.</td><td>#14, #6</td></tr>
+<tr><td>3</td><td>SELECT * + model-name literal bans</td><td>ast-grep/Semgrep YAML (AST literals, registry-file allowlist) — copy #21’s registry pattern for models: seed <code>backend/utils/llm.py</code> literals as the registry, flag <code>graph.py:206</code> first.</td><td>#10, #58</td></tr>
+<tr><td>4</td><td>Suppression governance (unified script)</td><td>Below. Enables every later rule safely.</td><td>#42, #41, #43</td></tr>
+<tr><td>5</td><td>ban-ts-comment + jest detection</td><td>Install ts-eslint plugin (untyped subset first): <code>ban-ts-comment</code> with expiry <code>descriptionFormat</code>, <code>no-explicit-any</code>, <code>consistent-type-assertions</code> (objectLiteral never), <code>jest/no-disabled-tests</code> (warn). Baseline: 1 ts-ignore → convert/shim; 14 ts-nocheck tests → ticketed entries; 3 bare disables → add reasons.</td><td>#41, #40 (stage 1), #43</td></tr>
+<tr><td>6</td><td>Complexity caps</td><td>ESLint <code>complexity/max-lines-per-function</code> warn→error ratchet; Ruff <code>C901=10</code>. Thresholds from measured p95.</td><td>#7</td></tr>
+<tr><td>7</td><td><strong>Typed ESLint foundation</strong></td><td><code>recommendedTypeChecked</code> subset scoped to prod dirs via <code>projectService:true</code>; tests/e2e/JS via <code>disableTypeChecked</code>; <code>allowDefaultProject</code> kept ≤8 config files. Benchmark vs <code>tsc</code> (<code>TIMING=1</code>); if wall-time hurts, trial Oxlint <code>--type-aware</code> for built-ins [vendor claims — verify]. ≥1 day, platform investment.</td><td>unlocks #25/#40/#46/#48</td></tr>
+<tr><td>8</td><td>Floating/misused promises + unsafe family</td><td>Stock typed rules from move 7; <code>ignoreVoid:false</code> stance or explicit convention; <code>checksVoidReturn.attributes</code> tuned for RN handlers. Treat any-sprays as poison-source tracing, by directory.</td><td>#25, #40</td></tr>
+<tr><td>9</td><td>Deprecation + no-console-in-prod</td><td><code>no-deprecated</code> (strictTypeChecked) with <code>allow</code> list; <code>no-console</code> except new <code>utils/logger.ts</code> (+ perfTracker). Python: ban stdlib <code>logging</code> imports outside <code>utils/logger.py</code>, <code>T20</code> print ban in prod paths.</td><td>#46, #32</td></tr>
+<tr><td>10</td><td>DB cluster warn-tier rules</td><td>Client: N+1 rule (repo paths, warn) seeded with <code>chatRepository.ts:352/92</code> TPs + batch fixes; transaction-wrap warn seeded with <code>:204/:298</code>. Backend: stdlib-ast visitor (Sketch A) for commit-outside-owner + loop queries + unbounded <code>.all()</code> warn — seeded with <code>graph.py:138</code>, <code>client.py</code> sites. Query-count tests as proof.</td><td>#9, #11, #12</td></tr>
+<tr><td>11</td><td>Semantic log + SQL layer (one YAML engine)</td><td>Pick Semgrep <em>or</em> ast-grep (not both over same rules): sensitive-log segment rule + SQL interpolation taint; ship warn, baseline keys by rule+file+symbol (never line). Add recursive runtime redaction filter same release.</td><td>#18, #19, #22</td></tr>
+<tr><td>12</td><td>AI gateway hardening (design-first)</td><td>Below: <code>get_llm(role, budget, loop)</code> required params; <code>complete_structured</code> split; registry roles; <code>on_llm_end</code> usage records; provider-import ban extended into existing AST boundary test (+ import-linter Protected spike).</td><td>#52–59 borders</td></tr></table>
+
+<h3>The unified suppression-registry script (move 4)</h3>
+<p>One ~120-line CI script (house style: <code>validate-coverage.mjs</code>) scanning prod sources for <code>eslint-disable</code>, <code>@ts-ignore/@ts-expect-error/@ts-nocheck</code>, <code># noqa:</code>, <code># type: ignore</code>, <code>nosemgrep</code> — asserting: specific rule codes present (never blanket), reason ≥N chars, issue ref <code>#\d+</code>, expiry <code>YYYY-MM-DD</code> parses and is ≥ today (warn T-30d, error expired; permanent ⇒ ADR link instead of date). Generates <code>SUPPRESSIONS.md</code> (file, line, rule, issue, expiry); CI fails on drift. Canonical forms: <code>// eslint-disable-next-line rule -- reason (#123, expires 2027-03-01)</code>; <code># noqa: BLE001 # reason (#123, expires …)</code> (second <code>#</code> shields trailing text from <code>RUF100 --fix</code>). Pair with: <code>reportUnusedDisableDirectives:'error'</code>, secrets scanner in pre-commit once hooks exist, baseline counts that only shrink (CI rejects increases vs base — Sentry/Notion pattern).</p>
+
+<h3>Python Sketch A — stdlib-ast visitor (commit-outside-owner + DB-in-loop)</h3>
+<pre><code>import ast
+from pathlib import Path
+OWNER = Path("backend/db/session.py")            # sole legal .commit()/.rollback() site
+SESSION_BASES = {"session", "db_session", "s"}   # receiver names meaning a Session
+TERMINALS = {"all","first","one","one_or_none","scalars","execute","get"}
+
+def chain(expr):  # walk Call.func.value / Attribute.value → (base_name, attr_set)
+    attrs, node = set(), expr
+    while isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+        attrs.add(node.func.attr); node = node.func.value
+    while isinstance(node, ast.Attribute):
+        attrs.add(node.attr); node = node.value
+    return (node.id if isinstance(node, ast.Name) else ""), attrs
+
+class V(ast.NodeVisitor):
+    def __init__(s, path): s.path, s.loop, s.out = path, 0, []
+    def _loop(s, n): s.loop += 1; s.generic_visit(n); s.loop -= 1
+    visit_For = visit_AsyncFor = visit_While = _loop
+    visit_ListComp = visit_SetComp = visit_DictComp = visit_GeneratorExp = _loop
+    def visit_Call(s, n):
+        if isinstance(n.func, ast.Attribute):
+            base, attrs = chain(n)
+            if n.func.attr in {"commit","rollback"} and s.path != OWNER:
+                s.out.append((n.lineno, f"{n.func.attr}() outside db/session.py — get_db_session() owns tx"))
+            if s.loop and n.func.attr in TERMINALS and (base in SESSION_BASES or attrs &amp; {"query","execute","get"}):
+                s.out.append((n.lineno, f"DB call .{n.func.attr}() inside loop — batch/join instead"))
+        s.generic_visit(n)
+# Harness: unit-test on ast.parse() snippets (valid/invalid), then repo-scan vs shrinking baseline.
+# Known blind spots (state in review): helper-wrapped queries, lazy-load N+1, aliased sessions.</code></pre>
+
+<h3>AI gateway shape (move 12) — make omission a type error</h3>
+<pre><code># backend/model_gateway/ — sole importer of provider packages
+@dataclass(frozen=True)
+class TokenBudget:   # ALL required, no defaults, no None
+    max_input_tokens: int; max_output_tokens: int; max_total_tokens: int
+    max_cost_usd: float; timeout_s: float
+@dataclass(frozen=True)
+class LoopLimit:     # ALL required, no defaults, no None (reject max_turns=None-style)
+    max_steps: int; max_agent_calls: int
+class Permission(StrEnum): READ_ONLY="read_only"; WRITE="write"; DESTRUCTIVE="destructive"; EXTERNAL_SEND="external_send"
+@dataclass(frozen=True)
+class ToolSpec:      # required at registration — bare @tool becomes a lint finding
+    name: str; permission: Permission; approval: Literal["never","always","policy"]; idempotent: bool
+
+def complete_structured(*, prompt: PromptId, role: ModelRole, schema: type[T],
+                        budget: TokenBudget, loop: LoopLimit, user_input: str,
+                        tools: tuple[ToolSpec, ...] = ()) -&gt; StructuredResult[T]: ...
+    # pins with_structured_output(schema, method="json_schema", strict=True)
+def chat_text(*, prompt: PromptId, role: ModelRole, budget: TokenBudget, text: str) -&gt; str: ...  # separate narrow API
+# TS twin: PromptRef = `${string}@v${number}`; GatewayOptions{prompt, role, schema, maxOutputTokens, maxSteps, abortSignal} all required.</code></pre>
+<p>Rollout order for #52–59: import ban (warn→error) → model registry/literal ban → instrumentation (<code>on_llm_end</code> usage records; <code>cost_usd_est</code> with versioned price table) → required budget/limit params (deliberate breaking change, proven by instrumentation) → structured split call-site by call-site → prompt registry (move <code>MAIN_PROMPT</code> first) → tool declarations (declare first, enforce approval pauses per tool).</p>
+
+<h2>The operating loop (per new rule)</h2>
+<ol>
+<li><strong>Ledger:</strong> review comment/incident/revert → ledger row (date, PR link, mistake class, count, replacement told). Recurred ≥2× (or severe once) or it stays prose.</li>
+<li><strong>Tier check:</strong> can tier 0–2 kill it cheaper than lint? Can the trigger be a <em>present</em> pattern? Can you name the replacement in one line? Is there a distinguishable FP twin?</li>
+<li><strong>Spec:</strong> trigger, non-trigger twin, replacement, message (<code>messageId</code>+<code>data</code>), fix/suggest/none decision, <strong>FP budget + trial exit criteria declared up front</strong> (e.g. promote at FP &lt;5% over ≥20 adjudicated findings, zero high-severity FPs), owner, review/retire conditions.</li>
+<li><strong>Tests:</strong> invalid = verbatim past mistake; valid FP twins; fix-negative (<code>output:null</code>) or suggestion outputs asserted. Prove the invalid case fails on the old pattern.</li>
+<li><strong>Rollout:</strong> <code>--fix</code> first → baseline per-rule (suppressions file / changed-lines gate) at <code>error</code> (warn only as time-boxed FP trial) → scope one directory first → agent mass-fix in slices (codemod → per-directory PRs, “do NOT suppress” in the prompt) → prune after each slice → graduate at budget 0.</li>
+<li><strong>Govern:</strong> floors only rise (severity/scope), debt ceilings only fall; suppressions need reason+ticket+expiry via the registry script; unused disables error.</li>
+<li><strong>Measure:</strong> per-rule weekly — live violations, new-violation rate, burn rate, FP rate, fix-through rate, suppression count/age, lint wall-time share (<code>TIMING=1</code>). Adversarial audit before graduation: evade your own rule three ways (alias, wrapper, dynamic) — widen, twin-test, or record residual risk in the spec.</li>
+<li><strong>Retire:</strong> pattern gone + higher tier prevents it, or superseded — deprecate + remove config/baseline in same PR. Rules rot silently; quarterly review with an owner.</li>
+</ol>
+
+<h2>CI placement</h2>
+<table><tr><th>Tier</th><th>Where</th><th>Runs</th></tr>
+<tr><td>Editor</td><td>on-save</td><td>Syntactic rules + suggestions (typed via server cache where available)</td></tr>
+<tr><td>Pre-commit</td><td>local commit (new — Vela has none)</td><td>Syntactic only, staged files, safe fixes; ≲10s or people bypass with <code>--no-verify</code></td></tr>
+<tr><td>PR gate</td><td><code>vela_ci.py</code> (required check)</td><td>Full lint incl. typed, suppression-budget-vs-base (reject increases), registry script, secret scan, <code>tsc</code> in parallel. Same command locally and in CI for the gating tier.</td></tr>
+<tr><td>Nightly</td><td>scheduled</td><td>Full-repo lint <em>without</em> suppressions (<code>--backlog</code>), prune verification, ROI metrics, CodeQL if adopted</td></tr></table>
+<p>Fix while you’re here: make <code>design:lint</code> a direct <code>vela_ci.py</code> step; unify the perf ratchet to one <code>scripts/ratchet.py</code> invoked from the gate (kill the skill-copy divergence and shadow-only workflow, or explicitly bless shadow with an expiry).</p>
+
+<h2>4-week mastery curriculum</h2>
+<table><tr><th>Week</th><th>Learn</th><th>Exercise (in Vela)</th><th>Pass gate</th></tr>
+<tr><td>1 Capture &amp; spec</td><td>Tier ladder (§2 of workflow brief); Notion ratchet + ESLint bulk-suppressions posts</td><td>Mine last ~30 PRs/reverts → ledger ≥10 mistake classes with counts; tier-classify each; write full spec for best candidate (trigger, twin, message, fix decision, FP budget, owner)</td><td>Spec names a replacement symbol/module; FP twin exists on paper; tier 0–2 rejected with reasons</td></tr>
+<tr><td>2 Implement &amp; test</td><td>ESLint custom-rules docs end-to-end (S9 APIs!); RuleTester; Python Sketch-A visitor</td><td>Ship a syntactic rule (e.g. raw-fetch ban) + a Python AST visitor rule (commit-outside-owner); historical invalid case verbatim, FP twins, <code>output:null</code> fix-negative; hand the bare message to a fresh agent and watch it fix unaided</td><td>Every imagined FP has a valid twin; no fix without output assertion; first-attempt agent fix correct</td></tr>
+<tr><td>3 Roll out &amp; govern</td><td>Suppressions docs; Sentry Lint Incubator; typed-linting perf docs</td><td>error+baseline per-rule; agent mass-fix 2–3 directory slices with prune-after-each; suppression registry script live; typed foundation (move 7) enabled warn→error by directory; pre-commit syntactic tier + PR budget-vs-base check in <code>vela_ci.py</code></td><td>New violation fails PR; fixing legacy auto-prunes; bare disable fails; <code>--no-verify</code> can’t bypass the gate</td></tr>
+<tr><td>4 Measure &amp; harden</td><td>ROI metrics; evasion modes; the other briefs’ deep dives</td><td>Nightly per-rule JSON (live/new/FP/suppression-age/TIMING); adversarial audit (alias/wrapper/dynamic escapes); promote/narrow/retire memo with numbers; capstone: second ledger class shipped end-to-end at whatever tier wins</td><td>You can state with numbers whether each rule earned its place; review dates scheduled; ledger now drives a queue, not repeated comments</td></tr></table>
+
+<h2>What NOT to do</h2>
+<ul>
+<li><strong>Don’t big-bang all 59.</strong> Twelve adopted-and-ratcheting beats 59 resented — teams and agents route around unusable gates.</li>
+<li><strong>Don’t lint behaviour.</strong> #9-proof/#16-proof/#26/#39/#54/#55/#59 live in query-count tests, route-walk tests, gateway signatures, and runtime instrumentation. Lint checks borders.</li>
+<li><strong>Don’t fake types with names.</strong> Floating promises / branded laundering / timeout-presence need typed rules or wrapper bans — syntactic approximations produce FP floods that discredit the programme.</li>
+<li><strong>Don’t write “Ruff rules” in Python.</strong> They don’t exist. Enable groups; custom = Pylint/mypy plugin, Semgrep/ast-grep, or stdlib-ast pytest visitors (house style).</li>
+<li><strong>Don’t copy pre-v7 boundaries snippets or pre-ESLint-9 scope APIs.</strong> Both changed; pin majors and verify option spellings against installed versions (boundaries v7, import-x ≥4.19, unicorn needs ESLint ≥10 — don’t adopt wholesale on ESLint 9).</li>
+<li><strong>Don’t autofix semantics, don’t baseline fixable violations, don’t re-freeze budgets to get green.</strong></li>
+<li><strong>Don’t ignore the suppressions surface.</strong> Agents optimise for green checks: bare disables, raised budgets, wrapper-shaped evasions. Govern it like code (registry + expiry + CI-vs-base), or the whole system decays into theatre.</li>
+</ul>
+<blockquote>Your repo already proves the thesis in miniature: single-owner functions, env-key registry, design refuse-list, ratcheted floors, a gateway nucleus. The work ahead is breadth — typed rules, Python depth, hooks, suppression governance, gateway API design — applied in the order above. Be ambitious with what agents build; be rigorous about how they build it; encode the rigour where it executes: in the linter.</blockquote>
+<p><a href="index.html">← Back to index</a></p>
+</div></body></html>

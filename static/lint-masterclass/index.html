@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lint Masters — Agent-Native Guardrails</title><style>
+:root{--bg:#0b0f17;--panel:#111827;--panel2:#0f172a;--ink:#e5e7eb;--mut:#9aa7bd;--acc:#7dd3fc;--good:#34d399;--warn:#fbbf24;--bad:#f87171;--line:#26334d;--code:#0a0e16}
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--acc)}header,.wrap{max-width:1080px;margin:auto;padding:24px}h1{font-size:42px;line-height:1.12}h2{font-size:25px;margin:32px 0 10px}
+p,li{color:var(--ink)}.mut{color:var(--mut)}code{background:var(--code);border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.9em}
+pre{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto}pre code{border:0;background:none;padding:0}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}th{background:var(--panel2);text-align:left}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin:20px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;text-decoration:none;display:block;color:var(--ink)}
+.card:hover{border-color:var(--acc)}.card b{font-size:19px;color:#fff}.card span{display:block;color:var(--mut);margin-top:6px;font-size:14px}
+blockquote{border-left:4px solid var(--acc);margin:16px 0;padding:8px 16px;background:var(--panel2);color:var(--mut)}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line)}
+/* mobile responsiveness */
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+pre{max-width:100%}
+@media(max-width:900px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}}
+@media(max-width:640px){header{padding-top:32px}.wrap{padding-bottom:44px}h1{font-size:27px !important;line-height:1.2}h2{font-size:21px}.grid{grid-template-columns:1fr !important}.card{padding:16px}table{font-size:12.5px}th,td{padding:6px 7px}pre{font-size:12.5px;padding:12px}code{word-break:break-word}}
+</style></head><body>
+<header><p class="mut">For Parth · Vela repo (Expo/TypeScript client + Python/FastAPI backend + SQLAlchemy · Drizzle/expo-sqlite) · December 2026 · <span class="badge">Researched by 13 parallel subagents on <code>opencode/muse-ember-1.1-free</code>, then synthesised</span></p>
+<h1>Lint Masters: encoding engineering judgement so agents stop needing reminders</h1>
+<p>Your thesis, operationalised: <em>identify a recurring mistake → turn it into a custom lint rule → give it a clear, actionable error message → let agents fix existing violations → enforce it in CI so the same mistake doesn’t come back.</em></p>
+<blockquote><strong>Research status:</strong> all 13 subagent briefs completed (ESLint internals · ecosystem · type-aware · Python · architecture · security · reliability/DB · frontend/RN · code-quality · AI-app rules · ast-grep/Semgrep/CodeQL · guardrail workflow · Vela audit), each grounded in official docs and direct reads of this repo. Vendor benchmark claims are labelled <strong>[vendor]</strong> throughout; version-sensitive items say <strong>[verify]</strong>. Where briefs corrected the earlier draft, the corrections won.</blockquote>
+</header><div class="wrap">
+<div class="grid">
+<a class="card" href="01-foundations.html"><b>01 · Linter Foundations</b><span>Parse → AST → scope → traverse → report → fix. ESLint 9 rule anatomy with the new scope APIs, selectors, RuleTester (incl. typed fixtures), autofix hazards, the three different “tsgolint”s, Ruff’s hard truth, ast-grep/Semgrep YAML anatomy, taint mode, and the full ecosystem decision matrix.</span></a>
+<a class="card" href="02-rules-atlas-59.html"><b>02 · The 59-Rule Atlas</b><span>Every one of your 59 rules: enforcement tier, concrete tool + pattern, false-positive traps, effort, and Vela’s current status — now with verified in-repo evidence (real N+1 and transaction violations, the <code>fetchWithTimeout</code> signal-overwrite bug, the gateway nucleus in <code>backend/utils/llm.py</code>).</span></a>
+<a class="card" href="03-vela-audit-and-rollout.html"><b>03 · Vela Audit + Rollout</b><span>What this repo already enforces and where the evidence lives, the gaps, a prioritised first-12 build order with starter snippets (incl. the unified suppression-registry script and the AI gateway API design), and the 4-week mastery curriculum with pass gates.</span></a>
+</div>
+
+<h2>The one idea to internalise first</h2>
+<p>A correction written only in <code>AGENTS.md</code> is read probabilistically, costs context every turn, and can be argued around. A lint rule fires deterministically at the exact mistake, gives human and agent the same message, tests itself, and costs zero context until it fires. <strong>Rules are physics; prompts are advice.</strong> They compound because they are deterministic (same at 3am in CI), local (on the offending line, naming the replacement), testable (RuleTester cases, including false-positive twins), and ratchetable (baseline today, block new, shrink — Vela’s existing floors philosophy).</p>
+
+<h2>Step 0 before any rule: the tier ladder</h2>
+<p>Lint is tier 3 of 5. Writing a brittle rule for something a type or API change eliminates is the classic own-goal (guardrail-workflow brief):</p>
+<table>
+<tr><th>Tier</th><th>Mechanism</th><th>Semantic level it answers</th><th>Example from your 59</th></tr>
+<tr><td><strong>0 Eliminate</strong></td><td>Change the shape so the mistake can’t be written (delete legacy client; only gateway exported)</td><td>Existence</td><td>#52 gateway-only LLM imports become structural</td></tr>
+<tr><td><strong>1 Types</strong></td><td>Make the bad state unrepresentable (branded IDs, required <code>TokenBudget</code> fields)</td><td>Meaning</td><td>#48 branded IDs; #53–55 required schema/budget/limit params</td></tr>
+<tr><td><strong>2 Behaviour test</strong></td><td>Assert observable behaviour (query-count test, route-table auth walk)</td><td>Behaviour</td><td>#9 N+1 proof; #16 auth completeness proof; #39 state rendering</td></tr>
+<tr><td><strong>3 Lint rule</strong></td><td>Detect a present, nameable bad pattern</td><td>Shape (+ types if typed)</td><td>#23 no-eval; #25 floating promises; boundaries</td></tr>
+<tr><td><strong>4 Prose</strong></td><td>Judgement only, until it recurs twice</td><td>—</td><td>Anything you can’t yet name the replacement for</td></tr>
+</table>
+<p>Operating rules distilled from all 13 briefs: <strong>(a)</strong> use the lowest tier that proves the rule; <strong>(b)</strong> prefer <em>present-pattern</em> triggers (“this import exists”) over <em>absence</em> proofs (“nowhere does X”) — absence is where false positives flood; <strong>(c)</strong> if you can’t name the replacement symbol/module in one line, fix the design first, because the message will fail the agent; <strong>(d)</strong> every false positive becomes a new valid-twin test case before you tune anything.</p>
+
+<h2>The ecosystem in one screen (corrected)</h2>
+<table>
+<tr><th>Tool</th><th>Custom rules?</th><th>Type-aware?</th><th>Use it for</th></tr>
+<tr><td><strong>ESLint 9 + typescript-eslint</strong></td><td>Yes — the platform</td><td>Yes, your own rules can use the checker</td><td>Bespoke TS rules, incl. typed (#25/#40/#46/#48)</td></tr>
+<tr><td><strong>Oxlint + tsgolint/tsrs</strong></td><td>JS plugins alpha; <strong>no custom typed rules</strong></td><td>Built-in typed rules only (61/63 ported) [vendor 10–20×]</td><td>Fast built-in typed rules at scale</td></tr>
+<tr><td><strong>Biome</strong></td><td>GritQL patterns (<code>.grit</code>) + JS plugins in Developer Preview</td><td>Limited own inference (e.g. noFloatingPromises PoC)</td><td>One-binary format+lint consolidation</td></tr>
+<tr><td><strong>Ruff</strong></td><td><strong>None — native Rust only</strong> (plugin RFC #21412 under discussion, not shipped)</td><td>No (pair with mypy/pyright)</td><td>All stock Python rules; enable more groups first</td></tr>
+<tr><td><strong>ast-grep</strong></td><td>YAML structural patterns + <code>fix:</code></td><td>No</td><td>Fastest review-comment → rule, TS+Python</td></tr>
+<tr><td><strong>Semgrep CE / Pro</strong></td><td>YAML + taint (CE: single-function; Pro: interfile)</td><td>Shallow propagation</td><td>Security dataflow: SQLi, XSS, secret-to-log</td></tr>
+<tr><td><strong>CodeQL</strong></td><td>QL queries, whole-program dataflow</td><td>Deep</td><td>Nightly security audits / variant analysis (licence check for private repos)</td></tr>
+<tr><td><strong>dependency-cruiser · import-linter</strong></td><td>Declarative contracts/graph rules</td><td>Graph-level</td><td>Architecture: layers, cycles, forbidden transitive imports</td></tr>
+<tr><td><strong>Pylint · mypy plugins · Bandit · flake8</strong></td><td>Yes (checkers/hooks/tests)</td><td>mypy full types; Pylint inference</td><td>Python custom rules needing inference/scope/type hooks</td></tr>
+</table>
+
+<h2>How to use this series</h2>
+<ol><li>Read <a href="01-foundations.html">01</a> once, end to end. Do the RuleTester exercise (the scope-aware <code>prefer-canonical-uuid</code> example).</li>
+<li>Scan <a href="02-rules-atlas-59.html">02</a> by the Tier column — that’s your difficulty dial — and by the Vela-status column, which now cites real violations found by the research.</li>
+<li>Build in <a href="03-vela-audit-and-rollout.html">03</a>’s order: cheap stock rules and Vela-pattern copies first, the typed-ESLint foundation next, gateway design for the AI rules, flagship branded-ID rule last.</li></ol>
+<p class="mut">Nothing here requires new production dependencies to start: the first five moves are config changes plus one CI script.</p>
+</div></body></html>

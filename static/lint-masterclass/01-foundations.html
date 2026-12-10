@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01 · Linter Foundations</title><style>
+:root{--bg:#0b0f17;--panel:#111827;--panel2:#0f172a;--ink:#e5e7eb;--mut:#9aa7bd;--acc:#7dd3fc;--line:#26334d;--code:#0a0e16}
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--acc)}header,.wrap{max-width:1080px;margin:auto;padding:24px}h1{font-size:36px}h2{font-size:25px;margin:34px 0 10px;border-bottom:1px solid var(--line);padding-bottom:8px}h3{margin:20px 0 6px}
+p,li{color:var(--ink)}.mut{color:var(--mut)}code{background:var(--code);border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.9em}
+pre{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto}pre code{border:0;background:none;padding:0}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}th{background:var(--panel2);text-align:left}
+blockquote{border-left:4px solid var(--acc);margin:16px 0;padding:8px 16px;background:var(--panel2);color:var(--mut)}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 24px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}.step{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px}.arrow{color:var(--acc);font-weight:700}
+/* mobile responsiveness */
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+pre{max-width:100%}
+@media(max-width:900px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}}
+@media(max-width:640px){header,.wrap{padding-left:14px;padding-right:14px}h1{font-size:27px !important;line-height:1.2}h2{font-size:21px}table{font-size:12.5px}th,td{padding:6px 7px}pre{font-size:12.5px;padding:12px}code{word-break:break-word}.toc{padding:12px 16px}}
+</style></head><body>
+<header><p><a href="index.html">← Index</a></p><h1>01 · Linter Foundations</h1>
+<p class="mut">How a linter runs (parse → AST → scope → traverse → report → fix), the ESLint 9 APIs that changed (old tutorials will crash), RuleTester done right, type-aware linting and its three “tsgolint”s, Python’s custom-rule reality, YAML engines + taint, and the baselines that let you ratchet legacy debt instead of big-banging.</p></header>
+<div class="wrap">
+<div class="toc"><strong>Contents</strong><ol>
+<li><a href="#pipe">The pipeline on one tiny example</a></li><li><a href="#scope">Scope (ESLint 9 APIs — the crash trap)</a></li>
+<li><a href="#anatomy">Rule anatomy + a complete scope-aware rule</a></li><li><a href="#selectors">Selectors &amp; restricted-imports: config before code</a></li>
+<li><a href="#test">RuleTester, incl. typed fixtures</a></li><li><a href="#fix">Autofix vs suggest</a></li>
+<li><a href="#typed">Type-aware linting: checker, projectService, native backends</a></li><li><a href="#eco">Ecosystem decision matrix</a></li>
+<li><a href="#python">Python: Ruff truth + the engines that exist</a></li><li><a href="#yaml">ast-grep &amp; Semgrep YAML + taint</a></li>
+<li><a href="#base">Baselines: three ratchet mechanisms</a></li><li><a href="#msg">Error messages agents can act on</a></li></ol></div>
+
+<h2 id="pipe">1. The pipeline, end to end</h2>
+<div class="flow"><span class="step">Source</span><span class="arrow">→</span><span class="step">Parser → TSESTree AST</span><span class="arrow">→</span><span class="step">Scope analysis</span><span class="arrow">→</span><span class="step">Visitors fire (down + :exit up)</span><span class="arrow">→</span><span class="step">Reports</span><span class="arrow">→</span><span class="step">--fix: apply non-overlapping, re-lint, ≤10 passes</span></div>
+<p>ESLint never sees TypeScript’s native AST: <code>@typescript-eslint/parser</code> emits an <strong>ESTree-shaped TSESTree</strong> (espree would throw on <code>: string</code>). Every node carries <code>type</code>, <code>range:[start,end)</code> char offsets (what fixers edit), <code>loc</code> (1-based line, 0-based column), and <code>parent</code>. Comments/tokens are fetched via <code>sourceCode</code>, not stored in the tree. Node families you’ll live in: <code>FunctionDeclaration/ArrowFunctionExpression/FunctionExpression</code>, <code>CallExpression/MemberExpression</code>, <code>ImportDeclaration</code>, <code>TemplateLiteral</code>, JSX nodes (<code>JSXOpeningElement…</code>), TS-only nodes (<code>TSAsExpression</code>, <code>TSTypeAnnotation</code>…). Never guess a node shape — check the ESLint AST explorer or TS playground first. Python equivalent: stdlib <code>ast</code> (<code>Call</code>, <code>ImportFrom.level</code>, <code>JoinedStr</code> = f-string, <code>ExceptHandler.type is None</code> = bare except) or <code>astroid</code> under Pylint.</p>
+<p>Traversal is depth-first; <code>create(context)</code> returns a visitor map subscribed by node type or esquery selector, with <code>:exit</code> firing on the way up (use <code>Program:exit</code> for whole-file checks).</p>
+
+<h2 id="scope">2. Scope — and the ESLint 9 API break</h2>
+<p><strong>ESLint 9 removed</strong> <code>context.getScope()/getDeclaredVariables()/getAncestors()/markVariableAsUsed()</code>. Tutorials using them crash on Vela’s ESLint 9.39. Replacements live on <code>context.sourceCode</code> and take an explicit node: <code>getScope(node)</code>, <code>getDeclaredVariables(node)</code>, <code>markVariableAsUsed(name, refNode)</code>, <code>isGlobalReference(id)</code>. The canonical resolution idiom — memorise it:</p>
+<pre><code>function lookup(sourceCode, node, name) {
+  let scope = sourceCode.getScope(node);
+  while (scope) {
+    const variable = scope.set.get(name);   // this scope only; walk .upper outward
+    if (variable) return variable;
+    scope = scope.upper;
+  }
+  return null; // unresolved / global
+}
+// Then branch on variable.defs[0].type:
+// 'ImportBinding' | 'Variable' | 'Parameter' | 'FunctionName' | 'ClassName' | 'CatchClause' | …
+</code></pre>
+<p><code>Reference.resolved === null</code> means unresolved/global. That one check is the difference between “rename this import” and “rename the user’s shadowed parameter”. Scope ≠ types: scope answers <em>which declaration</em>; only typed linting (§7) answers <em>what type</em>.</p>
+
+<h2 id="anatomy">3. Rule anatomy + a complete example</h2>
+<p>A rule is <code>{meta, create}</code>. <code>meta</code>: <code>type</code> (problem/suggestion/layout), <code>docs</code>, <code>schema</code> (<strong>mandatory if options exist</strong> — omit it and passing options throws), <code>messages</code> (central <code>messageId → template</code> map; report with <code>messageId</code>+<code>data</code>, never inline prose), <code>fixable:"code"</code> (<strong>mandatory iff any report carries <code>fix</code></strong>), <code>hasSuggestions</code> (mandatory iff any <code>suggest</code>). A complete, scope-aware rule in Vela’s own idiom — flag the legacy <code>generateUUID</code> alias, autofix <em>only</em> when scope proves <code>generateUuidV4</code> already exists in the file:</p>
+<pre><code>// client/eslint-rules/prefer-canonical-uuid.js  (local plugin: { rules: { 'prefer-canonical-uuid': … } })
+const OLD = 'generateUUID', NEW = 'generateUuidV4';
+function lookup(sourceCode, node, name) { /* … idiom from §2 … */ }
+module.exports = {
+  meta: {
+    type: 'suggestion',
+    docs: { description: 'Use generateUuidV4 from utils/uuid, not the generateUUID alias.' },
+    fixable: 'code', schema: [],
+    messages: {
+      useCanonical: "Use '{{canonical}}' instead of '{{old}}'.",
+      missingImport: "'{{old}}' is not the canonical import; import { {{canonical}} } from 'utils/uuid'.",
+    },
+  },
+  create(context) {
+    const { sourceCode } = context;
+    return {
+      "CallExpression[callee.type='Identifier'][callee.name='generateUUID']"(node) {
+        const calleeVar = lookup(sourceCode, node.callee, OLD);
+        const defType = calleeVar?.defs?.[0]?.type;
+        if (defType &amp;&amp; defType !== 'ImportBinding') return; // shadowed local/param — leave alone
+        const canonicalVar = lookup(sourceCode, node.callee, NEW);
+        context.report({
+          node: node.callee,
+          messageId: canonicalVar ? 'useCanonical' : 'missingImport',
+          data: { old: OLD, canonical: NEW },
+          ...(canonicalVar &amp;&amp; defType === 'ImportBinding'
+            ? { fix: (fixer) =&gt; fixer.replaceText(node.callee, NEW) } : {}),
+        });
+      },
+    };
+  },
+};</code></pre>
+<p>Deliberate non-fix: the now-unused import is left for a human. Safety lives in the guards, not the fix.</p>
+
+<h2 id="selectors">4. Selectors &amp; restricted imports — config before code</h2>
+<p><code>no-restricted-syntax</code> takes esquery selectors (CSS-for-AST: <code>[attr="v"]</code>, <code>/regex/</code>, child/descendant, <code>:not()</code>, <code>:has()</code>…). Vela’s <code>client/eslint.config.js:58-77</code> is the study example — single-owner functions, UUID literal, <code>process.env.EXPO_PUBLIC_E2E</code> ban — with the hard-won lesson baked in: <strong>all selectors for a rule must live in ONE object</strong>, repeated flat-config blocks shadow each other. <code>no-restricted-imports</code> (paths + gitignore-style <code>patterns</code> + <code>importNames</code>) is the right tool for import bans; it’s static-imports-only (dynamic <code>import()</code> escapes — supplement with a selector). Selector limits: no scope resolution, no types, single-node patterns. When you need “inside a loop”, “resolves to import X”, or types, graduate: visitor → typed rule → import-graph tool.</p>
+<table><tr><th>Need</th><th>Use first</th></tr>
+<tr><td>Ban a syntactic shape anywhere</td><td><code>no-restricted-syntax</code> selector (zero code)</td></tr>
+<tr><td>Ban imports/names/path patterns</td><td><code>no-restricted-imports</code></td></tr>
+<tr><td>“This name must resolve to that definition”</td><td>Custom rule + scope (§2–3)</td></tr>
+<tr><td>Layer/cycle graph rules</td><td>dependency-cruiser (TS) / import-linter (Python)</td></tr>
+<tr><td>“What type is this / is it a Promise / branded”</td><td>Typed rule (§7)</td></tr>
+<tr><td>Cross-language shape or dataflow</td><td>ast-grep YAML / Semgrep (§10)</td></tr></table>
+
+<h2 id="test">5. RuleTester — including typed fixtures</h2>
+<p><code>RuleTester</code> (core <code>eslint</code> for plain rules; <code>@typescript-eslint/rule-tester</code> for typed) runs <code>valid[]</code>/<code>invalid[]</code> and throws on mismatch. ESLint 9 strictness: every expected error needs <code>message</code> or <code>messageId</code>; <code>output</code> asserts exact autofix text, <code>output: null</code> asserts <em>no</em> fix happened (<code>output === code</code> now throws); suggestions asserted per-error. <strong>Twin discipline (highest-value habit):</strong> the invalid case is a <em>verbatim past mistake</em>; every imagined false positive gets a valid near-twin case; every wild FP becomes a new valid case <em>before</em> tuning. Typed tests need a real program: <code>projectService: { allowDefaultProject: ['*.ts*'] }</code> suffices for single-file snippets, but cross-file scenarios (factory in <code>ids.ts</code>, deprecated tag on a re-export) need real files on disk + per-case <code>filename</code>. Classic misconfig symptom: “rule requires type information but parserOptions not set” = a per-case override clobbered the constructor config.</p>
+
+<h2 id="fix">6. Autofix vs suggest</h2>
+<ul>
+<li><code>fix</code>: ESLint applies non-overlapping fixes, re-parses, repeats ≤10 passes. Circular-fix warnings mean two rules undo each other. Keep fixes tiny, single-purpose, semantics-preserving; never guess imports/names/styles.</li>
+<li><code>suggest</code>: editor-only, single-shot, not applied by <code>--fix</code>. Use for anything intent-dependent or multi-shape.</li>
+<li>Never autofix: renames without scope proof, deletions, control-flow restructuring, anything needing type/graph info you don’t have. A wrong autofix is worse than none — and mass-fix backlogs with codemods (<code>ts-morph</code>/<code>LibCST</code>/ast-grep <code>fix:</code>) under tests, not blind <code>--fix</code>.</li>
+</ul>
+
+<h2 id="typed">7. Type-aware linting</h2>
+<p>Typed rules query a <strong><code>ts.Program</code></strong> via <code>parserServices</code> (bridged to TSESTree nodes by maps): <code>services.getTypeAtLocation(node)</code>, <code>getSymbolAtLocation(node)</code>, <code>program.getTypeChecker()</code>. Toolkit essentials: decompose <code>type.flags</code> bitfields <em>and unions</em> (use <code>@typescript-eslint/type-utils</code>: <code>isTypeFlagSet</code>, <code>discriminateAnyType</code>, <code>getConstrainedTypeAtLocation</code> for generics, <code>isUnsafeAssignment</code>); resolve alias chains before judging a symbol (<code>checker.getImmediateAliasedSymbol</code>, one hop at a time, cycle-guarded); for “is it a Promise?” there is <strong>no <code>TypeFlags.Promise</code></strong> — use <code>isPromiseLike(program, type)</code>; for branded types <code>isTypeBrandedLiteralLike(type)</code> exists. Every checker call can return <code>undefined</code>; official rules wrap <code>getJsDocTags</code> in try/catch (known TS bug) — copy that paranoia, a throwing rule gets disabled.</p>
+<p>Enabling: <code>parserOptions.projectService: true</code> (v8 recommended; auto-discovers nearest <code>tsconfig.json</code> — note: <em>only</em> files literally named <code>tsconfig.json/jsconfig.json</code>, never <code>tsconfig.eslint.json</code>) + <code>tsconfigRootDir</code>. Out-of-project files need <code>allowDefaultProject</code> globs (no <code>**</code>), default-capped at <strong>8 files</strong>, and <em>each such file forces a new <code>ts.Program</code> build</em> — the cap is a design smell detector. Typed lint ≈ <code>tsc</code> cost; saturate with <code>TIMING=1</code> (first typed rule looks slowest — cold cache). <code>any</code>-poisoning is the dominant FP source: an unresolved import makes everything downstream <code>any</code> and every <code>no-unsafe-*</code> rule fires in clean-looking files — fix the poison source (hover-type in IDE; align tsc/editor/lint tsconfigs), stage at <code>warn</code> per directory.</p>
+<p><strong>Three different “tsgolint”s — never conflate:</strong> (1) <code>typescript-eslint/tsgolint</code> — experimental prototype, inactive, no plugin system [vendor 20–40× claim]; (2) <code>oxc-project/tsgolint</code> — Oxlint’s stable backend, 61/63 upstream typed rules, <strong>runs built-ins only, cannot host your custom typed rules</strong> [vendor 10–20× on vscode/typescript/typeorm/vue-core]; (3) typescript-eslint’s own experimental <code>tsgo</code> parser backend (<code>EXPERIMENTAL_backend:'tsgo'</code>, TS 7.1 side-by-side, documented limitations) [verify against your pinned version]. Plus Oxc’s newer Rust <code>tsrs</code> backend [verify]. Native backends change the cost curve, not rule semantics — benchmark on <em>your</em> repo before believing any ×.</p>
+<p>When <em>not</em> typed: purely syntactic facts; file sets without stable tsconfig inclusion; projects where <code>tsc</code> itself is too slow/OOM (typed lint inherits that floor); custom JS-plugin rules under a native backend (fixed corpus only). Hybrid tiering: syntax-only in editor/pre-commit → <code>tsc</code> always → typed lint scoped to production dirs in CI/PR → optional native backend if wall-time hurts.</p>
+
+<h2 id="eco">8. Ecosystem decision matrix</h2>
+<table>
+<tr><th>Tool</th><th>Custom rules</th><th>Type-aware</th><th>Best for (and trap)</th></tr>
+<tr><td>ESLint 9 + typescript-eslint</td><td>Full plugin API + <code>RuleCreator</code></td><td>Full checker for <em>your</em> rules</td><td>Canonical custom-TS platform. Trap: typed = slowest; two-speed loop/gate split.</td></tr>
+<tr><td>Oxlint (+tsgolint/tsrs)</td><td>JS plugins alpha (Mar 2026); speed collapses with JS plugins; <strong>no custom typed</strong></td><td>Built-ins only</td><td>Fast inner loop. Trap: alpha API for gate-critical rules without ESLint fallback.</td></tr>
+<tr><td>Biome</td><td>GritQL <code>.grit</code> patterns (no semantic model/path) + JS plugins (Developer Preview, breaking changes warned)</td><td>Limited own inference, PoC-grade</td><td>One-binary format+lint. Trap: preview plugin stability.</td></tr>
+<tr><td>Ruff</td><td><strong>None</strong> (plugin RFC #21412 discussed late-2025, not shipped; #283 open)</td><td>No</td><td>900+ stock Python rules at Rust speed. Trap: “add a Ruff rule” roadmaps.</td></tr>
+<tr><td>ast-grep</td><td>YAML patterns + <code>fix:</code>, test mode</td><td>No (tree-sitter syntax)</td><td>Cross-language bans/codemods fastest. Trap: aliasing/name escapes, no scope.</td></tr>
+<tr><td>Semgrep CE/Pro</td><td>YAML patterns + taint (CE single-function; Pro cross-file, ~4–8GB RAM)</td><td>Propagation only</td><td>Security flows. Trap: promising interfile findings from CE.</td></tr>
+<tr><td>CodeQL</td><td>QL path queries, whole-program</td><td>Deep semantic DB</td><td>Nightly/variant analysis. Trap: DB build cost + private-repo licensing.</td></tr>
+<tr><td>dependency-cruiser / import-linter</td><td>Declarative graph contracts</td><td>Graph-level</td><td>Layers/cycles/transitive bans. Neither sees runtime/dynamic imports reliably.</td></tr>
+<tr><td>Pylint / mypy / Bandit / Flake8</td><td>Checkers / hooks / tests / entry-points</td><td>Pylint inference; mypy full types</td><td>Python custom rules needing inference or type contracts (§9).</td></tr>
+<tr><td>stylelint</td><td>JS plugins (PostCSS AST)</td><td>—</td><td>CSS token strictness (<code>declaration-strict-value</code>). Trap: it cannot parse RN StyleSheet TS.</td></tr>
+</table>
+<p class="mut">Decision rule: stock rule in Ruff/Biome/Oxlint → use today. Bespoke TS shape → ESLint syntactic. Needs types → ESLint typed (or Oxlint/tsgolint for built-ins). Cross-language shape/taint → ast-grep/Semgrep. Import architecture → depcruise/import-linter. Behaviour → tests/runtime.</p>
+
+<h2 id="python">9. Python: enable Ruff groups before writing anything</h2>
+<p>Astral’s FAQ is unambiguous: Ruff implements every rule natively in Rust and <em>does not support custom or third-party rules</em> (tracking issue #283; external-lint RFC #21412 under discussion, not shipped). <strong>Config is the extension surface</strong> (<code>banned-api</code>, per-file-ignores, <code>extend-select</code>), and it cannot express loop/decorator/value context. Vela selects <code>E,F,I,B,ASYNC,BLE,RUF,TID</code> — untapped built-ins mapped to your list: <code>S110/S112</code> try-except-pass/continue, <code>S105–107</code> hardcoded passwords (password-names only — <code>api_key="…"</code> passes; pair with Semgrep name rule), <code>S608</code> hardcoded SQL (SQL-like string building; no dataflow), <code>C901</code> complexity, <code>TRY002/004/201/203</code> + <code>EM101–103</code> taxonomy nudges, <code>LOG001/002/009/014/015</code>, <code>PGH003/PGH004</code> blanket-suppression bans, <code>ANN001–003/201…</code> presence-only annotations. <strong>Trap with teeth:</strong> <code>G001–G004</code> fixes convert f-string logging to <code>%</code>-args — Vela’s <code>utils/logger.py:36-47</code> <code>StructuredLogger.info(message, **kwargs)</code> takes no positional args, so those fixes would crash; enforce the kwargs shape with a custom AST rule instead. Preview <code>PLC2701</code> (import-private-name) catches <code>from utils.llm import _LLM_PROVIDER_OVERRIDE</code> (<code>graph.py:176</code>) but preview mode is global — weigh that.</p>
+<p>Custom Python engines that exist: <strong>Pylint checkers</strong> (<code>BaseChecker</code>, astroid <code>inferred()</code> — the only plugin route that can plausibly catch lazy-load N+1; custom IDs 51–99; <code>CheckerTestCase</code> harness; run <code>--disable=all --enable=&lt;symbols&gt;</code> to avoid duplicating Ruff); <strong>mypy plugins</strong> (function/method/signature hooks — narrow, experimental API, <em>cannot invent new type kinds</em>; branded IDs need no plugin, just <code>NewType</code> + a checker actually running, which Vela lacks today); <strong>Flake8 plugins</strong> (viable but forces two runners forever in a Ruff shop — prefer the pytest-AST pattern); <strong>Bandit tests</strong> (mostly superseded by Ruff <code>S</code>); <strong>stdlib <code>ast</code> visitors in pytest</strong> (Vela’s house style — <code>test_architecture_boundaries.py</code>, <code>test_env_key_registry.py</code>; zero deps, CI-speed feedback, name-based); <strong>ast-grep/Semgrep YAML</strong>; <strong>import-linter</strong> contracts (layers/independence/forbidden/protected/private_modules — transitive, unlike Vela’s direct-import AST tests).</p>
+
+<h2 id="yaml">10. ast-grep &amp; Semgrep YAML, taint, graduation</h2>
+<p>ast-grep rule anatomy: <code>id/language/message/severity/rule{pattern|kind|regex} + inside/has/not/all/any + constraints + fix:</code>. Metavars: <code>$X</code> single node (reused = textual equality), <code>$_</code> uncaptured, <code>$$$ARGS</code> zero+ siblings. Constraints filter only <em>single</em> metavariables — hence the bookend trick <code>console.$M($$$BEFORE, $ARG, $$$AFTER)</code>. Teaching trio: empty-catch (<code>any</code> over variants), sensitive-log-arg (callee-metavar + <code>(?i)(password|token|…)</code> constraint), fetch-without-timeout (<code>all</code> + <code>not.has</code> — and its honest FP: signal built into a variable earlier). Test mode vocabulary: <em>noisy</em> (flagged valid) / <em>missing</em> (missed invalid) — write both before promoting severity. Semgrep adds <strong>taint mode</strong>: <code>pattern-sources → pattern-sanitizers → pattern-sinks</code> with <code>focus-metavariable</code> (e.g. only the SQL-<em>text</em> argument of <code>execute(q, params)</code> is a sink — bound params are safe). CE taint is <strong>single-function</strong>; cross-function/file is Pro (or CodeQL). Vendor any community rule you depend on.</p>
+<p><strong>Graduation path:</strong> 0 playground sketch → 1 YAML rule at warn + tests → 2 ratcheted error + baseline → 3 ESLint visitor (scope/import awareness) → 4 type-aware (alias/wrapper resolution) → 5 dataflow (Semgrep Pro/CodeQL). Promote only on earned signals: FP pain, scope blindness, wrapper escapes. Python has no stage 3–4 equivalent in a standard Ruff setup — graduate to Semgrep taint, then CodeQL.</p>
+
+<h2 id="base">11. Baselines: three ratchet mechanisms</h2>
+<table><tr><th>Mechanism</th><th>How</th><th>Drift protection</th></tr>
+<tr><td>ESLint bulk suppressions (≥9.24)</td><td><code>--fix</code> first, then <code>--suppress-all</code>/<code>--suppress-rule</code> writes committed <code>eslint-suppressions.json</code> (file→rule→count); rule stays <code>error</code></td><td>Count grows in a file → <em>all</em> its violations re-report; fixed entries must be pruned (<code>--prune-suppressions</code>) — stale entry = failure. CLI-only in 9.x; <code>warn</code> rules aren’t suppressible.</td></tr>
+<tr><td>Semgrep <code>--baseline-commit</code></td><td>Scan baseline ref + HEAD, report only new findings</td><td>None — the moving ref <em>is</em> the baseline; nothing to review, nothing to game either.</td></tr>
+<tr><td>ast-grep / Ruff</td><td>No baseline file: severity-off while drafting, inline ignores, diff-only CI (ast-grep); <code># noqa: CODE</code> + per-file-ignores (Ruff)</td><td>PGH004 bans blanket noqa; RUF100 catches stale ones.</td></tr></table>
+<p>Discipline regardless of tool: autofix before baselining (never baseline a tool-fixable violation); baseline per-rule, scoped; budgets only shrink — a PR that raises a count or lowers a severity to get green is a ratchet violation, not a fix. Reported practice converges here: Notion (error-underneath + processor-downgraded budgets + TSV ratchet file) and Sentry’s Lint Incubator (per-workspace budgets, CI rejects increases, graduation at zero) are the same shape as Vela’s coverage/corpus/perf floors.</p>
+
+<h2 id="msg">12. Error messages agents can act on</h2>
+<ul>
+<li><strong>Name the replacement:</strong> “Use <code>generateUuidV4</code> from <code>utils/uuid</code>” beats “don’t use X”. Formula: forbidden thing → exact replacement (symbol + module) → why → “do not disable” → doc link (<code>meta.docs.url</code>).</li>
+<li><strong>Template with <code>messageId</code>+<code>data</code></strong> (“‘<code>formatTimestamp</code>’ defined outside <code>utils/date.ts</code>”) — <code>messageId</code> is also your metrics key.</li>
+<li><strong>~2 lines.</strong> Rationale lives at the docs URL. Every wild FP becomes a valid-twin test before retuning.</li>
+<li><strong>Suppression governance is part of the message system:</strong> narrowest scope, specific rule IDs, mandatory <code>-- reason (issue, expires YYYY-MM-DD)</code>, unused directives at <code>error</code> (<code>reportUnusedDisableDirectives</code>), expiry enforced by CI script (ESLint/Ruff have no native expiry — Ruff #5182 open). Vela’s <code>design-lint-allowlist.json</code> (reason required or lint fails) is the in-repo exemplar.</li>
+</ul>
+<blockquote>The lint-as-test, lint-as-config and lint-as-code tiers obey one law: the error must tell the agent <em>what to do instead</em> in the same breath as what it did wrong. That single property is most of the leverage in your 59-rule thesis.</blockquote>
+<p><a href="02-rules-atlas-59.html">Next: 02 · The 59-Rule Atlas →</a></p>
+</div></body></html>
