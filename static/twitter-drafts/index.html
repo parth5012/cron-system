@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Twitter Draft Review — Parth's AI-OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-elevated: #11111a;
+      --fg: #e8e8ed;
+      --fg-muted: #888899;
+      --accent: #00d4aa;
+      --accent-dim: #00b896;
+      --warning: #ffb800;
+      --danger: #ff4d6a;
+      --card: #16161f;
+      --border: #2a2a3a;
+      --border-focus: #00d4aa;
+      --shadow: rgba(0, 0, 0, 0.4);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #fafafa;
+        --bg-elevated: #ffffff;
+        --fg: #1a1a2e;
+        --fg-muted: #666677;
+        --accent: #00a888;
+        --accent-dim: #009074;
+        --warning: #e6a000;
+        --danger: #e03e5a;
+        --card: #ffffff;
+        --border: #e0e0e8;
+        --shadow: rgba(0, 0, 0, 0.08);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-left { display: flex; align-items: center; gap: 1rem; }
+
+    .logo {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--accent), #0099cc);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 1.25rem; color: var(--bg);
+    }
+
+    h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { font-size: 0.875rem; color: var(--fg-muted); margin-top: 0.25rem; }
+
+    .meta {
+      display: flex; align-items: center; gap: 1.5rem;
+      font-size: 0.875rem; color: var(--fg-muted);
+    }
+
+    .meta-item { display: flex; align-items: center; gap: 0.375rem; }
+    .meta-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent);
+    }
+    .meta-dot.warning { background: var(--warning); }
+
+    .posts-grid {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .post-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+    }
+
+    .post-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 8px 32px var(--shadow);
+      transform: translateY(-2px);
+    }
+
+    .post-header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 1rem; margin-bottom: 1rem;
+    }
+
+    .post-angle {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem; font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase; letter-spacing: 0.05em;
+      background: rgba(0, 212, 170, 0.1);
+      padding: 0.25rem 0.625rem; border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .post-status {
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+
+    .status-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.625rem; font-weight: 600;
+      padding: 0.1875rem 0.5rem; border-radius: 4px;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .status-badge.staged { background: rgba(255, 184, 0, 0.15); color: var(--warning); }
+    .status-badge.posted { background: rgba(0, 212, 170, 0.15); color: var(--accent); }
+    .status-badge.archived { background: var(--fg-muted); color: var(--bg); opacity: 0.6; }
+
+    .post-content {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.875rem; line-height: 1.7;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      color: var(--fg);
+      margin-bottom: 1rem;
+      min-height: 120px;
+    }
+
+    .post-description {
+      font-size: 0.8125rem; color: var(--fg-muted);
+      margin-bottom: 1rem; padding: 0.75rem;
+      background: var(--bg); border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .post-actions {
+      display: flex; gap: 0.75rem; flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 0.8125rem; font-weight: 500;
+      padding: 0.5rem 1rem; border-radius: 8px;
+      border: 1px solid transparent; cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex; align-items: center; gap: 0.375rem;
+    }
+
+    .btn-primary {
+      background: var(--accent); color: var(--bg); border-color: var(--accent);
+    }
+    .btn-primary:hover { background: var(--accent-dim); border-color: var(--accent-dim); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      background: transparent; color: var(--fg); border-color: var(--border);
+    }
+    .btn-secondary:hover { background: var(--bg-elevated); border-color: var(--accent); color: var(--accent); }
+
+    .btn-danger {
+      background: transparent; color: var(--danger); border-color: var(--danger);
+    }
+    .btn-danger:hover { background: rgba(255, 77, 106, 0.1); }
+
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+    .btn-icon { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .empty-state {
+      text-align: center; padding: 4rem 2rem; color: var(--fg-muted);
+    }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; }
+    .empty-state h3 { font-size: 1.125rem; margin-bottom: 0.5rem; color: var(--fg); }
+    .empty-state p { font-size: 0.875rem; }
+
+    .loading { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 300px; gap: 1rem; color: var(--fg-muted); }
+    .spinner {
+      width: 32px; height: 32px; border: 3px solid var(--border);
+      border-top-color: var(--accent); border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 1000;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1rem 1.5rem;
+      box-shadow: 0 12px 40px var(--shadow);
+      display: flex; align-items: center; gap: 0.75rem;
+      transform: translateY(100px); opacity: 0;
+      transition: transform 0.3s, opacity 0.3s;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-left: 4px solid var(--accent); }
+    .toast.error { border-left: 4px solid var(--danger); }
+
+    @media (max-width: 600px) {
+      .container { padding: 1.5rem 1rem; }
+      header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .meta { flex-wrap: wrap; }
+      .post-card { padding: 1.25rem; }
+    }
+
+    .character-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem; color: var(--fg-muted);
+      margin-top: 0.5rem;
+    }
+    .character-count.over { color: var(--danger); }
+    .character-count.warning { color: var(--warning); }
+
+    .edit-mode .post-content { background: var(--bg); border: 1px solid var(--border-focus); border-radius: 8px; padding: 0.75rem; min-height: 120px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-left">
+        <div class="logo">◈</div>
+        <div>
+          <h1>Twitter Draft Review</h1>
+          <p class="subtitle">Review, edit, and publish staged posts</p>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-item">
+          <span class="meta-dot" id="status-dot"></span>
+          <span id="status-text">Loading...</span>
+        </div>
+        <div class="meta-item">
+          <span id="draft-date"></span>
+        </div>
+        <div class="meta-item">
+          <span id="posts-count"></span>
+        </div>
+      </div>
+    </header>
+
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <span>Loading latest drafts...</span>
+    </div>
+
+    <div id="empty" class="empty-state" style="display: none;">
+      <div class="icon">📭</div>
+      <h3>No drafts staged</h3>
+      <p>The next automation run will populate this page.</p>
+    </div>
+
+    <div id="posts" class="posts-grid" style="display: none;"></div>
+  </div>
+
+  <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+  <script>
+    // SVG Icons
+    const ICONS = {
+      copy: `<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`,
+      edit: `<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>`,
+      post: `<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4 20-7z"></path></svg>`,
+      archive: `<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg>`,
+      check: `<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>`,
+      warning: `<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`,
+      refresh: `<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>`
+    };
+
+    let currentDraft = null;
+    let editStates = {};
+
+    async function loadDrafts() {
+      try {
+        // Try to load the latest draft file
+        const response = await fetch('/static/twitter-drafts/latest.json');
+        if (!response.ok) throw new Error('No drafts found');
+        currentDraft = await response.json();
+        render();
+      } catch (e) {
+        showEmpty();
+      }
+    }
+
+    function showEmpty() {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('empty').style.display = 'block';
+      document.getElementById('status-text').textContent = 'No drafts';
+      document.getElementById('status-dot').classList.add('warning');
+    }
+
+    function render() {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('posts').style.display = 'grid';
+
+      if (!currentDraft || !currentDraft.post_options || currentDraft.post_options.length === 0) {
+        showEmpty();
+        return;
+      }
+
+      // Update meta
+      const date = currentDraft.date || 'Unknown';
+      document.getElementById('draft-date').textContent = `Draft: ${date}`;
+      document.getElementById('posts-count').textContent = `${currentDraft.post_options.length} posts`;
+      document.getElementById('status-text').textContent = 'Ready to review';
+      document.getElementById('status-dot').classList.remove('warning');
+
+      // Render posts
+      const container = document.getElementById('posts');
+      container.innerHTML = currentDraft.post_options.map((post, idx) => `
+        <article class="post-card" data-index="${idx}">
+          <div class="post-header">
+            <span class="post-angle">${escapeHtml(post.angle)}</span>
+            <div class="post-status">
+              <span class="status-badge staged" data-status="${idx}">Staged</span>
+            </div>
+          </div>
+          <p class="post-description">${escapeHtml(post.description)}</p>
+          <div class="post-content" id="content-${idx}" data-original="${escapeAttr(post.content)}">${escapeHtml(post.content)}</div>
+          <div class="character-count" id="count-${idx}">${post.content.length} / 280 chars</div>
+          <div class="post-actions">
+            <button class="btn btn-primary" onclick="copyToClipboard(${idx})" title="Copy to clipboard">${ICONS.copy} Copy</button>
+            <button class="btn btn-secondary" onclick="toggleEdit(${idx})" title="Edit post">${ICONS.edit} Edit</button>
+            <button class="btn btn-secondary" onclick="postToTwitter(${idx})" title="Open on Twitter">${ICONS.post} Post</button>
+            <button class="btn btn-danger" onclick="archivePost(${idx})" title="Archive">${ICONS.archive} Archive</button>
+          </div>
+        </article>
+      `).join('');
+
+      updateCharCounts();
+    }
+
+    function updateCharCounts() {
+      if (!currentDraft) return;
+      currentDraft.post_options.forEach((post, idx) => {
+        const contentEl = document.getElementById(`content-${idx}`);
+        const countEl = document.getElementById(`count-${idx}`);
+        if (!contentEl || !countEl) return;
+        const len = contentEl.textContent.length;
+        countEl.textContent = `${len} / 280 chars`;
+        countEl.classList.remove('warning', 'over');
+        if (len > 280) countEl.classList.add('over');
+        else if (len > 250) countEl.classList.add('warning');
+      });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function escapeAttr(text) {
+      return text.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function toggleEdit(idx) {
+      const contentEl = document.getElementById(`content-${idx}`);
+      const btn = contentEl.closest('.post-card').querySelector('.btn-secondary');
+      const isEditing = editStates[idx];
+
+      if (isEditing) {
+        // Save
+        const newContent = contentEl.textContent;
+        currentDraft.post_options[idx].content = newContent;
+        contentEl.contentEditable = false;
+        contentEl.classList.remove('edit-mode');
+        btn.innerHTML = `${ICONS.edit} Edit`;
+        editStates[idx] = false;
+        showToast('Post updated', 'success');
+      } else {
+        // Enter edit mode
+        contentEl.contentEditable = true;
+        contentEl.classList.add('edit-mode');
+        contentEl.focus();
+        btn.innerHTML = `${ICONS.check} Save`;
+        editStates[idx] = true;
+
+        // Update counts on input
+        contentEl.addEventListener('input', updateCharCounts, { once: false });
+      }
+    }
+
+    async function copyToClipboard(idx) {
+      const content = currentDraft.post_options[idx].content;
+      await navigator.clipboard.writeText(content);
+      showToast('Copied to clipboard!', 'success');
+    }
+
+    function postToTwitter(idx) {
+      const content = encodeURIComponent(currentDraft.post_options[idx].content);
+      window.open(`https://twitter.com/intent/tweet?text=${content}`, '_blank');
+      showToast('Opened Twitter composer', 'success');
+    }
+
+    function archivePost(idx) {
+      if (!confirm('Archive this post? It will be removed from the review list.')) return;
+      currentDraft.post_options.splice(idx, 1);
+      render();
+      showToast('Post archived', 'success');
+    }
+
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      toast.className = `toast ${type} show`;
+      toast.innerHTML = `<span>${ICONS[type === 'success' ? 'check' : 'warning']}</span><span>${message}</span>`;
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'r' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        loadDrafts();
+      }
+    });
+
+    // Initial load
+    loadDrafts();
+  </script>
+</body>
+</html>

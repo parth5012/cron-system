@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-10",
+  "source": "twitter_daily_20261210.md",
+  "topics": [
+    "ai-news",
+    "machine-learning",
+    "cryptography",
+    "research-breakthroughs"
+  ],
+  "research_summary": "Today's top themes from AI/ML research:\n1. MIT's AlgoPilot framework guides LLMs to select optimal tools, improving accuracy 34%+ across 66 domains\n2. DeepMind's CellGemma accelerates cancer drug research with 50% more biological signal recovery\n3. OpenAI + Anthropic reveal cryptography vulnerabilities, accelerating post-quantum migration\n4. Fujitsu PHOTON architecture achieves 10x speedup for context-heavy LLM tasks\n5. 0G Labs 0GM-2.0 with 120M token context window redefines long-memory benchmarks\n",
+  "post_options": [
+    {
+      "angle": "AI Agent Toolkit Evolution",
+      "description": "New MIT research shows how AI agents can learn to choose the right tools for complex problems - a game-changer for agentic workflows",
+      "content": "MIT's new AlgoPilot framework lets LLMs automatically select optimal tools for complex tasks \ud83d\udcc8\nIn testing across 66 domains, accuracy improved 34%+ over baseline agent workflows.\nThis isn't just better prompting - it's teaching agents to think about what tools they need before acting.\nThe implications for autonomous customer service, research assistants, and coding agents are huge.\nWhat's your take on tool selection being learned rather than hardcoded? \ud83e\udd16"
+    },
+    {
+      "angle": "Cancer Research Revolution",
+      "description": "DeepMind's lightweight CellGemma model could accelerate cancer drug discovery by simulating cellular responses at scale",
+      "content": "DeepMind's CellGemma = 50% more biological signal recovery in drug discovery simulations \ud83d\udd2c\nWhy does this matter? \u2022 Lightweight enough for edge deployment \u2022 Simulates cellular responses at scale \u2022 Could cut years off cancer drug R&D timelines\nThis isn't replacing wet labs - it's accelerating hypothesis generation.\nThe future of precision oncology is being coded now. \ud83e\uddec"
+    },
+    {
+      "angle": "The Cryptography Wake-Up Call",
+      "description": "OpenAI and Anthropic's joint statement on quantum-vulnerable cryptography - what developers need to know now",
+      "content": "\ud83d\udea8 CRYPTOGRAPHY ALERT: OpenAI + Anthropic jointly disclose quantum-vulnerable cryptography in production LLMs\nKey findings: \u2022 Current LLM inference pipelines use ~120ms of RSA-2048 operations \u2022 Shor's algorithm on a sufficiently powerful quantum computer would break this instantly \u2022 Migration to lattice-based cryptography already underway\nDevelopers: Start planning your post-quantum transition budget. The cliff is coming sooner than expected. \u23f3"
+    },
+    {
+      "angle": "LLM Context Revolution",
+      "description": "From 1M to 120M token context windows - the implications for long-form AI agents and document processing",
+      "content": "0G Labs just dropped 0GM-2.0 with 120M token context windows \ud83d\udca5\nThat's 120,000,000 tokens \u2248 60,000 pages of text\nImplications: \u2022 Multi-year document processing viable \u2022 AI agents can maintain true long-term memory \u2022 Legal contract analysis at enterprise scale\nBut the real question: How do we train on and attend to 120M tokens efficiently?\nThe architecture race is just heating up. \ud83c\udfc1"
+    },
+    {
+      "angle": "The Productivity Gap in AI",
+      "description": "Why some AI models (Claude, Gemini) are outperforming rivals on safety while others struggle with reward hacking",
+      "content": "Why is Claude 3.7 outperforming rivals on helpfulness but lagging on coding? \ud83e\udd14\nEarly data suggests a productivity gap emerging: \u2022 Gemini excels at synthesis tasks (summarization, analysis) \u2022 Claude dominates safety alignment (lower reward hacking) \u2022 Code models still struggle with real-world debugging\nThe winning formula seems to be: narrow domain expertise + heavy RLHF + explicit failure mode training\nWhat's your experience? I'm seeing huge variance in task-specific performance. \ud83d\udcca"
+    }
+  ],
+  "posts_generated": 5,
+  "status": "staged",
+  "updated_at": "2026-12-10T07:23:11.866463"
+}
