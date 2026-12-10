@@ -291,7 +291,7 @@
     async function loadDrafts() {
       try {
         // Try to load the latest draft file
-        const response = await fetch('/static/twitter-drafts/latest.json');
+        const response = await fetch('latest.json');
         if (!response.ok) throw new Error('No drafts found');
         currentDraft = await response.json();
         render();
