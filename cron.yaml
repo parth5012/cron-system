@@ -81,3 +81,20 @@ jobs:
     description: "Wiki weekly digest every Sunday 8:00 PM IST"
     env:
       TZ: "Asia/Kolkata"
+
+  # REFLECTION BOT - AUTOMATION HEALTH MONITORING
+  - name: daily-automation-health
+    schedule: "0 6 * * *"
+    secret: "${CRON_SECRET}"
+    timeout_sec: 60
+    description: "Daily automation health check at 6:00 AM IST"
+    env:
+      TZ: "Asia/Kolkata"
+
+  - name: weekly-health-report
+    schedule: "0 21 * * 0"
+    secret: "${CRON_SECRET}"
+    timeout_sec: 120
+    description: "Weekly comprehensive automation health report every Sunday 9:00 PM IST"
+    env:
+      TZ: "Asia/Kolkata"
