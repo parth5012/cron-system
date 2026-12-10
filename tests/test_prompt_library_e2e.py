@@ -52,6 +52,7 @@ SEED = [
 @pytest.fixture(autouse=True)
 def admin_secret(monkeypatch):
     monkeypatch.setenv("ADMIN_SECRET", "topsecret-value")
+    monkeypatch.setenv("PROMPT_CLIENT_TOKEN", "plugin-token-value")
 
 
 @pytest.fixture
@@ -370,3 +371,65 @@ class TestSecretGatedWrites:
         # Soft delete: the row and its version history are retained.
         assert db.prompts["standup"]["deleted_at"] is not None
         assert len(db.versions["standup"]) == 1
+
+
+class TestScopedClientToken:
+    def test_plugin_token_can_create_and_update(self, client, db):
+        auth = {"X-Prompt-Client-Token": "plugin-token-value"}
+        res = client.post(
+            "/prompts/api/prompts",
+            json={"title": "From plugin", "body": "Remember the milk"},
+            headers=auth,
+        )
+        assert res.status_code == 201
+        slug = res.json()["slug"]
+        assert client.get(f"/prompts/api/prompts/{slug}").status_code == 200
+
+        res = client.patch(
+            f"/prompts/api/prompts/{slug}",
+            json={"body": "Remember the eggs"},
+            headers=auth,
+        )
+        assert res.status_code == 200
+        assert res.json()["current_version"] == 2
+
+    def test_wrong_plugin_token_is_401(self, client):
+        res = client.post(
+            "/prompts/api/prompts",
+            json={"title": "Nope", "body": "No"},
+            headers={"X-Prompt-Client-Token": "wrong"},
+        )
+        assert res.status_code == 401
+        assert "plugin-token-value" not in res.text
+
+    def test_plugin_token_does_not_unlock_admin_routes(self, client):
+        res = client.post(
+            "/admin/upload",
+            headers={"X-Prompt-Client-Token": "plugin-token-value"},
+        )
+        assert res.status_code in (401, 422)
+
+    def test_plugin_token_is_header_only_never_url(self, client):
+        res = client.post(
+            "/prompts/api/prompts?x_prompt_client_token=plugin-token-value",
+            json={"title": "Nope", "body": "No"},
+        )
+        assert res.status_code == 401
+
+
+class TestPromptLibraryCors:
+    def test_preflight_allows_plugin_write_header(self, client):
+        res = client.options(
+            "/prompts/api/prompts",
+            headers={
+                "Origin": "https://debian.tail46d59a.ts.net:8520",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type,x-prompt-client-token",
+            },
+        )
+        assert res.status_code == 200
+        allow = res.headers.get("access-control-allow-origin", "")
+        assert allow == "*" or "tail46d59a" in allow
+        assert "x-prompt-client-token" in res.headers.get(
+            "access-control-allow-headers", ""
+        ).lower()

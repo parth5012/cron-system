@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, File, Header, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -71,6 +72,23 @@ def verify_admin(x_admin_secret: str = Header(None)):
     if not ADMIN_SECRET or x_admin_secret != ADMIN_SECRET:
         raise HTTPException(status_code=401, detail='Invalid admin secret')
 
+# The prompt library is public to read and token-gated to write, so a wildcard
+# origin is safe here: a cross-origin client still needs PROMPT_CLIENT_TOKEN or
+# ADMIN_SECRET to change anything. Override with a comma-separated list when a
+# tighter policy is wanted.
+PROMPT_LIBRARY_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("PROMPT_LIBRARY_ALLOWED_ORIGINS", "*").split(",")
+    if origin.strip()
+] or ["*"]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=PROMPT_LIBRARY_ALLOWED_ORIGINS,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "X-Admin-Secret", "X-Prompt-Client-Token"],
+)
 app.add_middleware(GZipMiddleware, minimum_size=500)
 app.add_middleware(CacheControlMiddleware)
 
