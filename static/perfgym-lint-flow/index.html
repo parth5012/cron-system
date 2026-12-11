@@ -147,16 +147,16 @@
 <div class="wrap">
 
   <header class="top">
-    <span class="badge">Design prototype · not wired to a real rules engine</span>
+    <span class="badge">Prototype for review · does not run real checks yet</span>
     <h1>PerfGym — Add a Lint Rule</h1>
-    <p class="promise">Paste the mistake. Prove it. Trial it. Promote it. Nothing is written until you say yes.</p>
-    <p class="proto-note">Interactive mock of the <code>perfgym rules add</code> flow for review &amp; approval. Worked example throughout: serial <code>await db.find(…)</code> inside a loop. All buttons below actually work — click through S0 → S8.</p>
+    <p class="promise">Paste the mistake. Check it catches the mistake. Try it safely first. Turn it on for real. Nothing is saved until you say yes.</p>
+    <p class="proto-note">This is a clickable mock of <code>perfgym rules add</code> [the command that adds a new check]. You review it here. The same example is used all the way: slow code that waits one by one — <code>await db.find(…)</code> inside a loop. All buttons below work. Click S0 to S8 in order.</p>
   </header>
 
   <!-- ============ 2. WIZARD SIMULATOR ============ -->
-  <section class="block" id="wizard" aria-label="Interactive wizard simulator">
-    <h2>Interactive wizard simulator</h2>
-    <p class="sub">Terminal-style walkthrough of <code>perfgym rules add</code>. Use Prev / Next, the step pills, or ← / → keys.</p>
+  <section class="block" id="wizard" aria-label="Try the steps yourself">
+    <h2>Try the steps yourself</h2>
+    <p class="sub">A walkthrough that looks like a terminal (the text-only screen where you type commands). It shows <code>perfgym rules add</code>. Use Prev / Next. Use the step buttons. Or press ← / →.</p>
 
     <div class="term">
       <div class="term-head">
@@ -165,196 +165,196 @@
       </div>
       <div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
 
-      <div class="stepbar" role="tablist" aria-label="Wizard steps" id="stepDots"></div>
+      <div class="stepbar" role="tablist" aria-label="Steps" id="stepDots"></div>
 
       <div class="screens" id="screens">
 
         <!-- S0 -->
         <div class="screen" data-step="0" role="tabpanel">
-          <h3><span class="sn">S0</span> · Discovery — does this rule already exist?</h3>
+          <h3><span class="sn">S0</span> · First check — does this rule already exist?</h3>
           <div class="cmd"><span class="p">$</span> perfgym rules search "serial await loop"</div>
           <div class="table-wrap"><table>
-            <thead><tr><th>Rule</th><th>Tier</th><th>What it catches</th><th>Close?</th></tr></thead>
+            <thead><tr><th>Rule</th><th>Kind of check</th><th>What it catches</th><th>A very similar rule already exists?</th></tr></thead>
             <tbody>
-              <tr><td><code>no-await-in-loops</code></td><td><span class="pill m">pattern</span></td><td>Any <code>await</code> directly inside a loop body</td><td><span class="pill a">near-duplicate?</span></td></tr>
-              <tr><td><code>no-floating-promises</code></td><td><span class="pill m">pattern</span></td><td>Promise created but never awaited / returned</td><td>No</td></tr>
-              <tr><td><code>no-await-db-find-in-loop</code></td><td><span class="pill c">candidate</span></td><td>Serial <code>await $COLL.find(…)</code> in a loop — yours, not yet saved</td><td><span class="pill g">new</span></td></tr>
+              <tr><td><code>no-await-in-loops</code></td><td><span class="pill m">simple shape check</span></td><td>Any <code>await</code> [wait for one thing to finish] directly inside a loop</td><td><span class="pill a">a very similar rule already exists?</span></td></tr>
+              <tr><td><code>no-floating-promises</code></td><td><span class="pill m">simple shape check</span></td><td>Code starts a promise [a placeholder for a result that comes later] but never waits for it or returns it</td><td>No</td></tr>
+              <tr><td><code>no-await-db-find-in-loop</code></td><td><span class="pill c">your new rule (not saved yet)</span></td><td><code>await $COLL.find(…)</code> in a loop, one by one — yours, not yet saved</td><td><span class="pill g">new</span></td></tr>
             </tbody>
           </table></div>
           <div class="verdict ok">
-            <b>Near-duplicate check:</b> already catches your snippet?
-            <b>No</b> — pattern differs (<code>no-await-in-loops</code> is generic; yours is <code>db.find</code>-specific with a <code>Promise.all</code> fix). Safe to continue as a new rule.
+            <b>A very similar rule already exists?</b> Does it already catch your small piece of code?
+            <b>No.</b> <code>no-await-in-loops</code> is broad. Yours only covers <code>db.find</code>. Yours also suggests <code>Promise.all</code> [run many waits at the same time] as the fix. Safe to continue as a new rule.
           </div>
           <div class="btnrow">
-            <button class="btn small" id="s0Toggle" type="button" aria-expanded="false">Show variant: rule already exists (RuleExists branch)</button>
+            <button class="btn small" id="s0Toggle" type="button" aria-expanded="false">Show the other case: the rule already exists</button>
           </div>
           <div class="verdict bad hidden" id="s0Exists">
-            <b>RuleExists branch (variant):</b> <code>no-await-in-loop</code> already matches your pasted snippet 1/1.
-            The wizard short-circuits: it offers <b>Open existing rule</b> or <b>Use it as-is</b> — no new pattern is scaffolded, nothing is written. This is the branch you would have hit if the generic rule had covered <code>db.find</code>.
+            <b>Other case: the rule already exists.</b> <code>no-await-in-loop</code> already matches your pasted small piece of code (1 of 1).
+            The wizard stops here. It offers <b>Open existing rule</b> or <b>Use it as-is</b>. It makes no new starter files. It saves nothing. You would see this if the broad rule already covered <code>db.find</code>.
           </div>
         </div>
 
         <!-- S1 -->
         <div class="screen" data-step="1" role="tabpanel">
           <h3><span class="sn">S1</span> · Paste the mistake</h3>
-          <p class="muted small">Paste a minimal bad example. PerfGym parses it and proves the candidate pattern matches before asking anything else.</p>
+          <p class="muted small">Paste one small bad example. PerfGym reads it (checks it is valid code). It checks your new pattern matches it. Only then does it ask the next question.</p>
           <label class="f" for="badCode">bad.ts — paste the mistake</label>
           <textarea id="badCode" rows="3" spellcheck="false">for (const u of users) { await db.find(u.id); }</textarea>
-          <div class="verdict ok" id="s1Proof">✓ parses as <b>typescript</b> · candidate pattern matches (<b>1 match</b>)</div>
+          <div class="verdict ok" id="s1Proof">✓ Reads as <b>typescript</b> [a programming language] · your new pattern matches (<b>1 match</b>)</div>
           <div class="verdict bad hidden" id="s1Hint">
-            <b>✗ bad-not-caught</b> — 0 matches. <b>Named fix hint:</b> <code>hint: bad-not-caught</code> — pattern needs <code>await $COLL.find(…)</code>; check the receiver name (<code>db.find</code> vs <code>db.query</code>), generalize the receiver to <code>$COLL</code>, or re-paste a snippet that reproduces. Nothing proceeds until the bad example is caught.
+            <b>✗ Your bad example was not caught</b> — 0 matches. The tool suggests this fix: <code>hint: bad-not-caught</code>. Your pattern needs <code>await $COLL.find(…)</code>. Check the object name: <code>db.find</code> or <code>db.query</code>? Swap names for placeholders: change the object name to <code>$COLL</code>. Or paste a small piece of code that shows the mistake again. We stop here until your bad example is caught.
           </div>
           <div class="btnrow">
-            <button class="btn small danger" id="s1Toggle" type="button" aria-expanded="false">Simulate failure: bad not caught</button>
+            <button class="btn small danger" id="s1Toggle" type="button" aria-expanded="false">Show failure: bad example not caught</button>
           </div>
         </div>
 
         <!-- S2 -->
         <div class="screen" data-step="2" role="tabpanel">
-          <h3><span class="sn">S2</span> · Message + fix</h3>
-          <p class="muted small">One line each. The message is what the linter prints; the fix is the suggested rewrite.</p>
-          <label class="f" for="msgInput">Message (one line, shown on every hit)</label>
-          <input type="text" id="msgInput" value="Avoid serial await on db.find inside loops; use Promise.all(users.map(...))">
-          <label class="f" for="fixInput">Fix / suggested rewrite (blank = use your paste position — here we default to the Promise.all rewrite)</label>
+          <h3><span class="sn">S2</span> · Write the warning and the fix</h3>
+          <p class="muted small">One line each. The message is what the checker shows (a linter is a program that flags bad shapes in code). The fix is the suggested better code.</p>
+          <label class="f" for="msgInput">Message (one line. Shown every time the checker flags code)</label>
+          <input type="text" id="msgInput" value="Do not wait one by one for db.find in loops. Use Promise.all(users.map(...))">
+          <label class="f" for="fixInput">Fix — suggested better code (leave blank to use where you pasted. Here we suggest the <code>Promise.all</code> rewrite)</label>
           <input type="text" id="fixInput" placeholder="e.g. await Promise.all(users.map(u =&gt; db.find(u.id)))">
-          <div class="result-line">will print: <b id="s2Preview">Avoid serial await on db.find inside loops; use Promise.all(users.map(...))</b></div>
+          <div class="result-line">Checker will show: <b id="s2Preview">Do not wait one by one for db.find in loops. Use Promise.all(users.map(...))</b></div>
         </div>
 
         <!-- S3 -->
         <div class="screen" data-step="3" role="tabpanel">
-          <h3><span class="sn">S3</span> · Three classification questions</h3>
-          <p class="muted small">Three questions pick the tier and severity. Defaults are shown; pressing Enter accepts them.</p>
+          <h3><span class="sn">S3</span> · Three questions</h3>
+          <p class="muted small">Three questions pick the kind of check and how strict it is. You see the default answers. Press Enter to accept them.</p>
 
           <div class="qrow">
-            <p class="q">1. Is this one structural pattern with a bad → good pair? <span class="default">[Y]</span></p>
-            <p class="why">Why it matters: the pattern tier needs exactly one matchable bad shape and one good shape to anchor the autofix.</p>
+            <p class="q">1. Is this one shape in code, with a bad example and a good example? <span class="default">[Y]</span></p>
+            <p class="why">Why it matters: a simple shape check needs one bad shape and one good shape. The good shape shows what the auto-fix should change it to.</p>
           </div>
           <div class="qrow">
-            <p class="q">2. Does it need types or cross-file dataflow to detect? <span class="default">[N]</span></p>
-            <p class="why">Why it matters: if yes, this leaves the fast pattern tier and becomes a type-aware rule (slower, up to 180s budget).</p>
+            <p class="q">2. Does it need type information [which kind of value each name holds] or tracking across files to find the mistake? <span class="default">[N]</span></p>
+            <p class="why">Why it matters: if yes, this is no longer a simple shape check. It becomes a check that needs type information. That check is slower. It can take up to 180 seconds.</p>
           </div>
           <div class="qrow">
-            <p class="q">3. Severity? <span class="default">1 — warn-only</span></p>
-            <p class="why">Why it matters: warn-only adds to the warning count and penalty score without failing CI on day one.</p>
-            <p class="mono small muted" style="margin:6px 0 0">menu: <span class="default">1</span> warn-only · 2 error · 3 penalize-only</p>
+            <p class="q">3. How strict? <span class="default">1 — warn only</span></p>
+            <p class="why">Why it matters: warn only adds to the warning count. It adds points lost if you pick that choice. It does not fail CI [the automatic checks that run on every change] on day one.</p>
+            <p class="mono small muted" style="margin:6px 0 0">Choices: <span class="default">1</span> warn only · 2 error (stop the build) · 3 lose points only</p>
           </div>
-          <div class="result-line">→ <b>tier=pattern</b> · severity=<b>warning</b> · penalize=<b>30</b> · budget=<b>fast (pattern)</b></div>
+          <div class="result-line">→ <b>simple shape check</b> · strictness: <b>warning</b> · points lost: <b>30</b> · time: <b>fast (simple shape check)</b></div>
         </div>
 
         <!-- S4 -->
         <div class="screen" data-step="4" role="tabpanel">
-          <h3><span class="sn">S4</span> · Pattern preview</h3>
-          <p class="muted small">Generated from your bad example. Identifiers are generalized; the receiver call shape is kept.</p>
+          <h3><span class="sn">S4</span> · See the pattern</h3>
+          <p class="muted small">Made from your bad example. Names are swapped for placeholders. The shape of the call is kept.</p>
           <pre><code style="background:none;border:none;padding:0;white-space:pre" id="patternMain">for (const $VAR of $ARR) { await $COLL.find($$$ARGS); }</code></pre>
-          <div class="tok" aria-label="Token map">
-            <span class="t keep">kept: <b>db.find</b> shape → <code>$COLL.find</code></span>
-            <span class="t gen">generalized: <b>u</b> → <code>$VAR</code></span>
-            <span class="t gen">generalized: <b>users</b> → <code>$ARR</code></span>
-            <span class="t gen">generalized: <b>db</b> → <code>$COLL</code></span>
+          <div class="tok" aria-label="Which names become placeholders">
+            <span class="t keep">kept: the <code>db.find</code> shape → <code>$COLL.find</code></span>
+            <span class="t gen">names swapped for placeholders: <b>u</b> → <code>$VAR</code></span>
+            <span class="t gen">names swapped for placeholders: <b>users</b> → <code>$ARR</code></span>
+            <span class="t gen">names swapped for placeholders: <b>db</b> → <code>$COLL</code></span>
             <span class="t gen">… → <code>$$$ARGS</code></span>
           </div>
           <div class="hidden" id="s4EditWrap">
-            <label class="f" for="patternEdit">Edit pattern (ast-grep syntax)</label>
+            <label class="f" for="patternEdit">Edit pattern (ast-grep syntax [ast-grep is the tool that searches code shapes])</label>
             <textarea id="patternEdit" rows="2" spellcheck="false">for (const $VAR of $ARR) { await $COLL.find($$$ARGS); }</textarea>
-            <p class="muted small">Note: max <b>2 loops</b> per pattern in v0 — deeper nesting needs the deep-pattern route (Semgrep).</p>
+            <p class="muted small">Note: at most <b>2 loops</b> in one pattern in this first version (v0). Deeper nesting needs a wider search. That uses Semgrep [a tool that searches code shapes] (see the tool list below).</p>
           </div>
-          <div class="verdict ok hidden" id="s4Gen">Generalized one notch further: receiver is now <code>$COLL</code> (any collection client), arguments are <code>$$$ARGS</code> (any arity). The loop variable and iterable stay generalized as <code>$VAR</code> / <code>$ARR</code>.</div>
+          <div class="verdict ok hidden" id="s4Gen">Names swapped for placeholders one step more: the object is now <code>$COLL</code> (any collection client). The arguments are <code>$$$ARGS</code> (any number of arguments). The loop name and the list stay as placeholders: <code>$VAR</code> / <code>$ARR</code>.</div>
           <div class="btnrow">
             <button class="btn primary small" id="s4Accept" type="button">Accept pattern</button>
             <button class="btn small" id="s4EditBtn" type="button" aria-expanded="false">Edit pattern</button>
-            <button class="btn small" id="s4GenBtn" type="button" aria-expanded="false">Generalize more</button>
+            <button class="btn small" id="s4GenBtn" type="button" aria-expanded="false">Swap more names for placeholders</button>
           </div>
-          <p class="small muted mono" id="s4Status">status: awaiting decision</p>
+          <p class="small muted mono" id="s4Status">Not decided yet.</p>
         </div>
 
         <!-- S5 -->
         <div class="screen" data-step="5" role="tabpanel">
-          <h3><span class="sn">S5</span> · Good example</h3>
-          <p class="muted small">The fixed shape. PerfGym will assert this file produces <b>zero</b> hits. Pressing Enter on empty saves a stub instead.</p>
+          <h3><span class="sn">S5</span> · Add a good example</h3>
+          <p class="muted small">Paste the fixed code. PerfGym checks this file gives <b>zero</b> flags. Press Enter with nothing here and we save an empty placeholder instead.</p>
           <label class="f" for="goodCode">good.ts — the fixed version</label>
           <textarea id="goodCode" rows="3" spellcheck="false">await Promise.all(users.map(u =&gt; db.find(u.id)))</textarea>
           <div class="verdict">
-            <b>Enter on empty = stub:</b> <code>good.ts</code> is written as a placeholder marked <code>// TODO: add good example</code> and the corpus test reports <code>good: stub (skipped)</code> instead of a pass — you can fill it in later with <code>perfgym rules show</code>.
+            <b>Press Enter with nothing here:</b> we save <code>good.ts</code> as a placeholder marked <code>// TODO: add good example</code>. The test examples then report <code>good: stub (skipped)</code> [skipped, not passed]. You can fill it in later with <code>perfgym rules show</code>.
           </div>
         </div>
 
         <!-- S6 -->
         <div class="screen" data-step="6" role="tabpanel">
-          <h3><span class="sn">S6</span> · Preview + corpus test</h3>
-          <p class="muted small">Everything that <i>would</i> be written — nothing touches disk yet.</p>
+          <h3><span class="sn">S6</span> · Preview and test examples</h3>
+          <p class="muted small">Everything that <i>would</i> be saved is listed here. Nothing is saved yet. The test examples live in <code>.perfgym-rules/</code> [the folder that holds your bad and good examples].</p>
           <ul class="diff">
-            <li><span class="add">+ append</span> &nbsp;.perfgym.yaml <span class="cm" style="color:var(--faint)">(rule entry: no-await-db-find-in-loop, tier pattern, warning)</span></li>
+            <li><span class="add">+ append</span> &nbsp;.perfgym.yaml <span class="cm" style="color:var(--faint)">(rule: no-await-db-find-in-loop, simple shape check, warning)</span></li>
             <li><span class="add">+ new</span> &nbsp;.perfgym-rules/no-await-db-find-in-loop/bad.ts</li>
             <li><span class="add">+ new</span> &nbsp;.perfgym-rules/no-await-db-find-in-loop/good.ts</li>
-            <li><span class="mod">+ stub</span> &nbsp;.perfgym-rules/no-await-db-find-in-loop/edge-flag.ts <span style="color:var(--faint)">(empty = stub)</span></li>
+            <li><span class="mod">+ stub</span> &nbsp;.perfgym-rules/no-await-db-find-in-loop/edge-flag.ts <span style="color:var(--faint)">(empty = placeholder)</span></li>
           </ul>
           <div class="btnrow">
-            <button class="btn small" id="s6Run" type="button">Run corpus test</button>
+            <button class="btn small" id="s6Run" type="button">Run the test on the test examples</button>
           </div>
-          <pre class="hidden" id="s6Running"><span class="cy">Running corpus test…</span></pre>
+          <pre class="hidden" id="s6Running"><span class="cy">Running the test on the test examples…</span></pre>
           <pre class="hidden" id="s6Results"><span class="gr">bad.ts</span>    1/1 caught ✓
 <span class="gr">good.ts</span>   0/1 flagged ✓
-<span class="am">edge-flag.ts</span> stub (skipped — add a case to enable)</pre>
+<span class="am">edge-flag.ts</span> placeholder (skipped — add an example to turn it on)</pre>
           <div class="verdict bad hidden" id="s6Flagged">
-            <b>If good.ts were flagged</b> the wizard loops back here with three options: <b>edit the pattern</b>, <b>move the snippet to edge-flag.ts</b>, or <b>abort</b> — see the flow diagram below.
+            <b>If your good example got flagged</b> (shown as a problem when it is good), the wizard goes back to this step. You get three choices: <b>edit the pattern</b>, <b>move that small piece of code to edge-flag.ts</b>, or <b>stop</b>. See the flow diagram below.
           </div>
           <div id="s6WriteZone" class="hidden">
-            <p class="mono" style="margin:14px 0 4px">Write these files? <span class="default">[Y/n]</span></p>
+            <p class="mono" style="margin:14px 0 4px">Save these files? <span class="default">[Y/n]</span></p>
             <div class="btnrow">
-              <button class="btn primary small" id="s6Yes" type="button">Write? Y</button>
-              <button class="btn small danger" id="s6No" type="button">Write? n</button>
+              <button class="btn primary small" id="s6Yes" type="button">Yes, save them</button>
+              <button class="btn small danger" id="s6No" type="button">No, do not save</button>
             </div>
-            <div class="verdict ok hidden" id="s6Written">✓ Written: <code>.perfgym.yaml</code> updated, <code>.perfgym-rules/no-await-db-find-in-loop/</code> created (bad.ts, good.ts, edge-flag.ts stub).</div>
-            <div class="verdict hidden" id="s6Declined">Declined — nothing was written. Re-run <code>perfgym rules add</code> any time; the preview above is discarded.</div>
+            <div class="verdict ok hidden" id="s6Written">✓ Saved: <code>.perfgym.yaml</code> updated. Folder <code>.perfgym-rules/no-await-db-find-in-loop/</code> created (bad.ts, good.ts, edge-flag.ts placeholder).</div>
+            <div class="verdict hidden" id="s6Declined">You said no. Nothing was saved. Run <code>perfgym rules add</code> again any time. The preview above is thrown away.</div>
             <pre class="hidden" id="s6Undo"><span class="cm"># undo:</span>
 perfgym rules remove no-await-db-find-in-loop</pre>
           </div>
-          <label class="f"><input type="checkbox" id="s6ShowFlag"> also show the “good flagged → loop back” branch</label>
+          <label class="f"><input type="checkbox" id="s6ShowFlag"> also show: “your good example got flagged → go back and fix it”</label>
         </div>
 
         <!-- S7 -->
         <div class="screen" data-step="7" role="tabpanel">
-          <h3><span class="sn">S7</span> · Trial — what changes on your target?</h3>
-          <p class="muted small">The rule is written but only trialled: it runs against your target files and reports the delta against baseline.</p>
+          <h3><span class="sn">S7</span> · Try it safely first — what changes in your project?</h3>
+          <p class="muted small">The rule is saved, but not turned on for real yet. We run it on your target files [the files you point it at]. We show how many new warnings it adds (count without the new rule vs count with it).</p>
           <div class="cmd"><span class="p">$</span> perfgym rules trial no-await-db-find-in-loop --target backend/src</div>
-          <pre>corpus: bad 1/1 caught · good 0/1 flagged · edge stub
+          <pre>test examples: bad 1/1 caught · good 0/1 flagged · edge placeholder
 target files: 7 new warnings in 3 files
-baseline: 5 warnings → with rule: 12 warnings
+without the new rule: 5 warnings → with the new rule: 12 warnings
 cost: 84ms
 Next: perfgym rules promote no-await-db-find-in-loop
 Undo: perfgym rules remove no-await-db-find-in-loop</pre>
-          <div class="verdict">Read: 7 real serial-await sites worth fixing, +84ms on a full target scan, no corpus regressions. Promote only if that trade is worth it — trial changes nothing about CI yet.</div>
+          <div class="verdict">Read it like this: 7 real places wait one by one and are worth fixing. The full scan takes 84ms longer. No test examples broke (your good example was not flagged and your bad example was caught). Turn it on for real only if that trade is worth it. Trying it safely first changes nothing in CI yet.</div>
         </div>
 
         <!-- S8 -->
         <div class="screen" data-step="8" role="tabpanel">
-          <h3><span class="sn">S8</span> · Promote</h3>
-          <p class="muted small">Promotion is the first step that changes enforcement. Pick where the rule lives:</p>
+          <h3><span class="sn">S8</span> · Turn it on for real</h3>
+          <p class="muted small">Turning it on for real is the first step that makes it blocking. Pick where the rule lives:</p>
 
-          <label class="f">Tier variant (toggle to preview the type-aware branch)</label>
-          <div class="seg" role="group" aria-label="Tier variant">
-            <button type="button" id="tierPattern" class="active" aria-pressed="true">pattern tier</button>
-            <button type="button" id="tierType" aria-pressed="false">type-aware variant</button>
+          <label class="f">Kind of check (switch to see the check that needs type information)</label>
+          <div class="seg" role="group" aria-label="Kind of check">
+            <button type="button" id="tierPattern" class="active" aria-pressed="true">simple shape check</button>
+            <button type="button" id="tierType" aria-pressed="false">check that needs type information</button>
           </div>
-          <div class="banner hidden" id="s8TypeBanner">⚠ type-aware: budget up to <b>180s</b> tier-2 tsc, provisional pattern — pack promotion refused (see below).</div>
-          <div class="banner cyan" id="s8PatternBanner">pattern tier: fast ast-grep scan (~84ms), pack-eligible.</div>
+          <div class="banner hidden" id="s8TypeBanner">⚠ Needs type information: up to <b>180 seconds</b> (tsc [TypeScript checker], second pass). Starter version, not final. Not allowed in a built-in pack (see below).</div>
+          <div class="banner cyan" id="s8PatternBanner">Simple shape check: fast scan with ast-grep [tool that searches code shapes] (~84ms). You can put it in a built-in pack.</div>
 
           <div class="cards">
             <div class="card" id="cardProject">
               <h4>--to error <span class="pill m">project</span></h4>
-              <p>Rule joins this repo’s <code>.perfgym.yaml</code> as severity <b>error</b>. CI fails on new hits. Consequence: the 7 trial warnings become blocking until fixed or baselined.</p>
-              <div class="btnrow"><button class="btn small primary promote-btn" type="button">Promote --to error (project)</button></div>
+              <p>The rule goes into this repo’s <code>.perfgym.yaml</code> [this project’s settings file] as an <b>error</b>. CI [automatic checks] fails on new flags. The 7 warnings from the safe try now block you. Fix them, or record them as accepted (known warnings you allow for now).</p>
+              <div class="btnrow"><button class="btn small primary promote-btn" type="button">Turn on for real: --to error (this project)</button></div>
             </div>
             <div class="card" id="cardPack">
-              <h4>--to pack <span class="pill m">preset</span></h4>
-              <p>Rule published into the shared preset pack so other repos opt in. Consequence: pack consumers inherit it at the pack’s default severity; versioned with the pack.</p>
-              <div class="btnrow"><button class="btn small primary promote-btn" type="button">Promote --to pack (preset)</button></div>
+              <h4>--to pack <span class="pill m">built-in pack</span></h4>
+              <p>The rule goes into the shared built-in pack [a ready-made set of checks]. Other projects can choose to use it. The pack’s default strictness applies. The pack version covers it.</p>
+              <div class="btnrow"><button class="btn small primary promote-btn" type="button">Turn on for real: --to pack (built-in pack)</button></div>
             </div>
           </div>
           <div class="verdict bad hidden" id="s8PackRefused">
-            <b>Pack branch refusal (type-aware variant):</b> <code>--to pack</code> is refused for type-aware rules — “budget up to 180s tier-2 tsc, provisional pattern” cannot ship in a shared preset other repos must absorb. Use <code>--to error</code> (project) or drop back to the pattern tier.
+            <b>Built-in pack refused for this kind of check:</b> <code>--to pack</code> is not allowed when the check needs type information. It can take up to 180 seconds. It is a starter version, not final. Other projects should not have to take that cost. Use <code>--to error</code> (this project), or go back to the simple shape check.
           </div>
-          <p class="mono small" id="s8Status">status: pattern tier selected, awaiting promotion choice</p>
+          <p class="mono small" id="s8Status">Simple shape check chosen. Pick how to turn it on for real.</p>
         </div>
 
       </div>
@@ -364,33 +364,33 @@ Undo: perfgym rules remove no-await-db-find-in-loop</pre>
         <span class="step-label" aria-live="polite" id="stepLabel"></span>
         <button class="btn primary" id="nextBtn" type="button">Next →</button>
       </div>
-      <p class="small muted" style="padding:0 14px 12px;margin:0">Keyboard: <code>←</code> / <code>→</code> move between steps (when not typing). Every control is a real button/input and focus-visible.</p>
+      <p class="small muted" style="padding:0 14px 12px;margin:0">Keyboard: press <code>←</code> / <code>→</code> to move between steps (when you are not typing). Every control is a real button or box. You can see which one has focus (the highlighted border shows where you are).</p>
     </div>
   </section>
 
   <!-- ============ 3. FLOW DIAGRAM ============ -->
-  <section class="block" aria-label="Flow diagram">
-    <h2>Flow diagram</h2>
-    <p class="sub">The happy path, plus the two branches that short-circuit or loop back.</p>
+  <section class="block" aria-label="Flow: step by step">
+    <h2>The flow, step by step</h2>
+    <p class="sub">The normal path. Plus two detours: one stops early. One goes back to fix a problem.</p>
     <div class="flow">
-      <div class="fnode"><span class="fn">list / search</span><span class="fd">discover existing rules</span></div><div class="farrow">→</div>
-      <div class="fnode"><span class="fn">paste mistake + proof</span><span class="fd">parses · pattern matches</span></div><div class="farrow">→</div>
-      <div class="fnode"><span class="fn">3 questions</span><span class="fd">tier · severity · penalty</span></div><div class="farrow">→</div>
-      <div class="fnode"><span class="fn">pattern preview</span><span class="fd">accept / edit / generalize</span></div><div class="farrow">→</div>
-      <div class="fnode"><span class="fn">scaffold preview</span><span class="fd">files listed, nothing written</span></div><div class="farrow">→</div>
-      <div class="fnode"><span class="fn">rules test</span><span class="fd">corpus: bad / good / edge</span></div><div class="farrow">→</div>
-      <div class="fnode"><span class="fn">rules trial</span><span class="fd">target delta vs baseline</span></div><div class="farrow">→</div>
-      <div class="fnode"><span class="fn">rules promote</span><span class="fd">--to error · --to pack</span></div><div class="farrow">→</div>
-      <div class="fnode"><span class="fn">perfgym lint / step / ci</span><span class="fd">enforced in CI</span></div>
+      <div class="fnode"><span class="fn">list / search</span><span class="fd">find rules that already exist</span></div><div class="farrow">→</div>
+      <div class="fnode"><span class="fn">paste mistake + proof</span><span class="fd">code reads OK · pattern matches</span></div><div class="farrow">→</div>
+      <div class="fnode"><span class="fn">3 questions</span><span class="fd">kind of check · strictness · points lost</span></div><div class="farrow">→</div>
+      <div class="fnode"><span class="fn">pattern preview</span><span class="fd">accept · edit · swap names for placeholders</span></div><div class="farrow">→</div>
+      <div class="fnode"><span class="fn">preview of starter files</span><span class="fd">files listed, nothing saved</span></div><div class="farrow">→</div>
+      <div class="fnode"><span class="fn">rules test</span><span class="fd">test examples: bad · good · edge case [an odd extra case]</span></div><div class="farrow">→</div>
+      <div class="fnode"><span class="fn">rules trial</span><span class="fd">new warnings vs count without the new rule</span></div><div class="farrow">→</div>
+      <div class="fnode"><span class="fn">rules promote</span><span class="fd">--to error (this project) · --to pack (built-in pack)</span></div><div class="farrow">→</div>
+      <div class="fnode"><span class="fn">perfgym lint / step / ci</span><span class="fd">blocks bad code in CI [automatic checks]</span></div>
     </div>
     <div class="branches">
       <div class="branch short">
-        <span class="bt" style="color:var(--cyan)">↳ already-exists short-circuit</span>
-        At <b>list/search</b>, if an existing rule already catches the snippet (RuleExists), the wizard stops: offer <b>open existing</b> / <b>use as-is</b>. No pattern is generated, nothing is scaffolded.
+        <span class="bt" style="color:var(--cyan)">↳ Detour 1: rule already exists — stop early</span>
+        At <b>list/search</b>: if a rule already exists and catches your small piece of code, the wizard stops. It offers <b>open existing</b> or <b>use as-is</b>. It makes no pattern. It creates no starter files.
       </div>
       <div class="branch loop">
-        <span class="bt" style="color:var(--amber)">↺ good-flagged loop-back</span>
-        At <b>rules test</b>, if <code>good.ts</code> is flagged, loop back with three options: <b>edit the pattern</b>, <b>move the snippet to edge-flag.ts</b>, or <b>abort</b>. Re-test before write is allowed.
+        <span class="bt" style="color:var(--amber)">↺ Detour 2: your good example got flagged — go back</span>
+        At the test step: if your good example got flagged, go back. Three choices: <b>edit the pattern</b>, <b>move that small piece of code to edge-flag.ts</b>, or <b>stop</b>. Run the test again before you can save.
       </div>
     </div>
   </section>
@@ -398,82 +398,82 @@ Undo: perfgym rules remove no-await-db-find-in-loop</pre>
   <!-- ============ 4. COMMAND TABLE ============ -->
   <section class="block" aria-label="Command table">
     <h2>Command table</h2>
-    <p class="sub">All eight <code>perfgym rules</code> subcommands. Only <code>add</code> (on yes), <code>promote</code>, and <code>remove</code> write.</p>
+    <p class="sub">All eight <code>perfgym rules</code> commands. Only <code>add</code> (when you say yes), <code>promote</code> [turn on for real], and <code>remove</code> [delete] save changes.</p>
     <div class="table-wrap"><table>
-      <thead><tr><th>Command</th><th>Purpose</th><th>Key flags</th><th>Writes?</th></tr></thead>
+      <thead><tr><th>Command</th><th>What it does</th><th>Key flags</th><th>Saves anything?</th></tr></thead>
       <tbody>
-        <tr><td><code>perfgym rules list</code></td><td>List installed rules with tier + severity</td><td><code>--format json|table</code></td><td><span class="pill m">no</span></td></tr>
-        <tr><td><code>perfgym rules search &lt;query&gt;</code></td><td>Find rules by intent; near-duplicate check for add</td><td><code>--format json|table</code></td><td><span class="pill m">no</span></td></tr>
-        <tr><td><code>perfgym rules show &lt;id&gt;</code></td><td>Show one rule: pattern, message, fix, corpus</td><td><code>--format json|table</code></td><td><span class="pill m">no</span></td></tr>
-        <tr><td><code>perfgym rules add</code></td><td>Wizard: paste → prove → classify → scaffold</td><td><code>--yes</code> skip prompts, <code>--format json</code></td><td><span class="pill a">only on Y</span></td></tr>
-        <tr><td><code>perfgym rules test &lt;id&gt;</code></td><td>Run corpus (bad / good / edge) for one rule</td><td><code>--format json|table</code></td><td><span class="pill m">no</span></td></tr>
-        <tr><td><code>perfgym rules trial &lt;id&gt;</code></td><td>Run rule against target files, report delta + cost</td><td><code>--target &lt;path&gt;</code></td><td><span class="pill m">no</span></td></tr>
-        <tr><td><code>perfgym rules promote &lt;id&gt;</code></td><td>Enforce: project error or shared pack preset</td><td><code>--to error|pack</code></td><td><span class="pill r">yes</span></td></tr>
-        <tr><td><code>perfgym rules remove &lt;id&gt;</code></td><td>Delete rule + its corpus directory (undo)</td><td><code>--yes</code></td><td><span class="pill r">yes</span></td></tr>
+        <tr><td><code>perfgym rules list</code></td><td>List rules you have, with kind of check + strictness</td><td><code>--format json|table</code></td><td><span class="pill m">no</span></td></tr>
+        <tr><td><code>perfgym rules search &lt;query&gt;</code></td><td>Find rules by what you want to catch. Also checks: a very similar rule already exists?</td><td><code>--format json|table</code></td><td><span class="pill m">no</span></td></tr>
+        <tr><td><code>perfgym rules show &lt;id&gt;</code></td><td>Show one rule: pattern, message, fix, test examples</td><td><code>--format json|table</code></td><td><span class="pill m">no</span></td></tr>
+        <tr><td><code>perfgym rules add</code></td><td>Step by step: paste → check it catches it → answer 3 questions → create starter files</td><td><code>--yes</code> skip prompts, <code>--format json</code></td><td><span class="pill a">only on Y</span></td></tr>
+        <tr><td><code>perfgym rules test &lt;id&gt;</code></td><td>Run the test examples (bad / good / edge case) for one rule</td><td><code>--format json|table</code></td><td><span class="pill m">no</span></td></tr>
+        <tr><td><code>perfgym rules trial &lt;id&gt;</code></td><td>Try it safely first: run on target files. Show new warnings + time taken</td><td><code>--target &lt;path&gt;</code></td><td><span class="pill m">no</span></td></tr>
+        <tr><td><code>perfgym rules promote &lt;id&gt;</code></td><td>Turn on for real: error in this project, or in the shared built-in pack</td><td><code>--to error|pack</code></td><td><span class="pill r">yes</span></td></tr>
+        <tr><td><code>perfgym rules remove &lt;id&gt;</code></td><td>Delete the rule + its test-example folder (undo)</td><td><code>--yes</code></td><td><span class="pill r">yes</span></td></tr>
       </tbody>
     </table></div>
 
-    <h3>Agent contract notes</h3>
+    <h3>Notes for agents</h3>
     <ul>
-      <li><b><code>--format json</code> = pure stdout:</b> one JSON document on stdout, nothing else — safe for agents to parse.</li>
-      <li><b>Preview-by-default:</b> without <code>--yes</code>, every writing command prints a preview and writes nothing.</li>
-      <li><b>Exit codes:</b> <code>0</code> ok · <code>1</code> checks failed · <code>2</code> usage/config error · <code>5</code> rule error (e.g. bad-not-caught) · <code>130</code> interrupted (Ctrl-C).</li>
-      <li><b>Errors carry <code>details.hint</code>:</b> machine-readable JSON errors include a <code>details.hint</code> string naming the fix — never prose-only failures.</li>
-      <li><b>MCP surface:</b> <code>perfgym_rules_*</code> tools mirror these commands with <code>dryRun</code> defaulting to <code>true</code> — agents preview first, write only on explicit <code>dryRun:false</code>.</li>
+      <li><b><code>--format json</code> [print results as JSON, a standard data format]:</b> only JSON goes to stdout [the normal text output]. Nothing else. Agents can read it safely.</li>
+      <li><b>Preview first:</b> without <code>--yes</code> [the flag that says “yes, do it”], a command that saves things first shows a preview. It saves nothing.</li>
+      <li><b>Exit codes</b> [numbers that say how the command ended]: <code>0</code> ok · <code>1</code> a check failed · <code>2</code> you typed the command wrong or settings are wrong · <code>5</code> the rule itself failed (for example, your bad example was not caught) · <code>130</code> stopped (Ctrl-C).</li>
+      <li><b>Errors tell you the fix:</b> JSON errors (readable by programs) include <code>details.hint</code> [a short note that names the fix]. Errors never only give vague prose.</li>
+      <li><b>MCP tools</b> [MCP is a way for AI agents to call tools]: <code>perfgym_rules_*</code> tools do the same as these commands. <code>dryRun</code> [show a preview, save nothing] is on by default (<code>true</code>). Agents preview first. They save only when they set <code>dryRun:false</code> on purpose.</li>
     </ul>
   </section>
 
   <!-- ============ 5. VARIETY ROUTER ============ -->
-  <section class="block" aria-label="Variety router">
-    <h2>Variety router — which tool catches your mistake?</h2>
-    <p class="sub">Not every rule belongs in ast-grep. Route by what detection actually needs; each row carries one example from the 59-programme sweep.</p>
+  <section class="block" aria-label="Which tool catches your mistake">
+    <h2>Which tool catches your mistake?</h2>
+    <p class="sub">Not every mistake fits ast-grep [the tool this wizard uses]. Pick the tool by what the check needs to look at. Each row shows one example from a sweep of 59 programmes [59 test programmes that were checked].</p>
     <ol class="router">
-      <li><span class="cond">Runtime-only behaviour →</span> <span class="tool">invariant test</span>
-        <span class="ex"><b>Auth route-walk invariant:</b> every registered route must sit behind auth — only a running app can prove the walk reaches all handlers.</span></li>
-      <li><span class="cond">Import-graph shape →</span> <span class="tool">depcruiser / import-linter</span>
-        <span class="ex"><b>Client ↛ server-only modules:</b> the client bundle must never import server secrets — a graph edge, not a text pattern.</span></li>
-      <li><span class="cond">Dataflow (source → sink) →</span> <span class="tool">Semgrep taint</span>
-        <span class="ex"><b>Sensitive logs:</b> user input flowing into a log sink without redaction — tracked taint, not a single node.</span></li>
-      <li><span class="cond">Needs types →</span> <span class="tool">type-aware ESLint</span>
-        <span class="ex"><b>Branded IDs:</b> a raw <code>string</code> passed where a branded <code>UserId</code> is required — invisible without the type checker.</span></li>
-      <li><span class="cond">Python, Ruff-coverable →</span> <span class="tool">config-only (Ruff)</span>
-        <span class="ex"><b>Empty catch:</b> bare <code>except: pass</code> in Python — enable the existing Ruff rule, no new code.</span></li>
-      <li><span class="cond">Python custom walk →</span> <span class="tool">AST guard</span>
-        <span class="ex"><b>Auth route-walk (Python):</b> every view function must carry the auth decorator — a small AST walk over the views module.</span></li>
-      <li><span class="cond">One selector →</span> <span class="tool">ESLint config</span>
-        <span class="ex"><b>Floating promises:</b> flip on <code>@typescript-eslint/no-floating-promises</code> — a single existing selector, zero new pattern.</span></li>
-      <li><span class="cond">Visitor state →</span> <span class="tool">ESLint syntactic rule</span>
-        <span class="ex"><b>Empty catch blocks:</b> an ESLint visitor tracks try/catch nesting to flag empty handlers across files.</span></li>
-      <li><span class="cond">One structural pattern + fix →</span> <span class="tool">ast-grep</span> <span class="pill g">this wizard</span>
-        <span class="ex"><b>Serial await in loop:</b> <code>for (…) { await db.find(…) }</code> → <code>await Promise.all(users.map(…))</code> — the worked example above.</span></li>
-      <li><span class="cond">Lexical / copy →</span> <span class="tool">design-scanner</span>
-        <span class="ex"><b>Banned UI copy:</b> “click here” link text and off-brand phrases — text-level, caught while scanning copy, not code structure.</span></li>
-      <li><span class="cond">Deep pattern →</span> <span class="tool">Semgrep</span>
-        <span class="ex"><b>Mutate-then-return:</b> a multi-statement shape spanning assignments and a return — past the pattern tier’s 2-loop / single-shape limit.</span></li>
+      <li><span class="cond">Only visible while the app runs →</span> <span class="tool">test that checks a rule always holds (invariant test)</span>
+        <span class="ex"><b>Every route needs login:</b> every route must sit behind auth [login check]. Only a running app can prove the check reaches every handler.</span></li>
+      <li><span class="cond">Which files import which →</span> <span class="tool">depcruiser / import-linter [tools that check import connections]</span>
+        <span class="ex"><b>Client must not import server-only code:</b> the client bundle [files sent to the browser] must never import server secrets [private server data]. This is a connection between files, not a text pattern.</span></li>
+      <li><span class="cond">Data moving from source to sink [from where data starts to where it ends up] →</span> <span class="tool">Semgrep taint tracking [follows data as it moves]</span>
+        <span class="ex"><b>Sensitive data in logs:</b> user input reaches a log [a record the program writes] without hiding secrets. Semgrep follows the data. It is not one single place in code.</span></li>
+      <li><span class="cond">Needs type information →</span> <span class="tool">ESLint that uses type information [ESLint is a checker for JavaScript/TypeScript]</span>
+        <span class="ex"><b>Branded IDs</b> [IDs with a special type tag]: a plain <code>string</code> is passed where a branded <code>UserId</code> is required. You cannot see this without type information.</span></li>
+      <li><span class="cond">Python — Ruff already covers it →</span> <span class="tool">just turn on Ruff settings (config-only)</span>
+        <span class="ex"><b>Empty catch:</b> bare <code>except: pass</code> [catch an error and do nothing] in Python. Turn on the existing Ruff rule. Write no new code.</span></li>
+      <li><span class="cond">Python needs a custom walk through the code →</span> <span class="tool">AST guard [a check that walks the code tree. AST means the code tree structure]</span>
+        <span class="ex"><b>Every Python view needs login:</b> every view function must carry the auth decorator [a marker that adds a login check]. A small walk over the views module [the file or folder with the views] checks this.</span></li>
+      <li><span class="cond">One existing ESLint rule to turn on →</span> <span class="tool">ESLint settings</span>
+        <span class="ex"><b>Floating promises</b> [promises started but never waited for]: turn on <code>@typescript-eslint/no-floating-promises</code>. This is one existing rule. You write no new pattern.</span></li>
+      <li><span class="cond">Needs to remember what it saw earlier →</span> <span class="tool">ESLint rule that follows the code as it goes</span>
+        <span class="ex"><b>Empty catch blocks:</b> an ESLint rule watches try/catch nesting [which try blocks are inside which] and flags empty handlers across files.</span></li>
+      <li><span class="cond">One shape in code + a fix →</span> <span class="tool">ast-grep</span> <span class="pill g">this wizard</span>
+        <span class="ex"><b>Waiting one by one in a loop:</b> <code>for (…) { await db.find(…) }</code> → <code>await Promise.all(users.map(…))</code> — the worked example above.</span></li>
+      <li><span class="cond">Words / copy →</span> <span class="tool">design-scanner [a tool that scans text and design]</span>
+        <span class="ex"><b>Banned words in the UI</b> [what users see on screen]: “click here” link text and off-brand phrases. This checks text, not code structure.</span></li>
+      <li><span class="cond">Bigger shape across several lines →</span> <span class="tool">Semgrep</span>
+        <span class="ex"><b>Change then return:</b> a shape across several lines — assignments [setting values] and a return. This is bigger than the simple shape check allows (at most 2 loops, one shape).</span></li>
     </ol>
   </section>
 
   <!-- ============ 6. FOOTER NOTES ============ -->
-  <section class="block" aria-label="Scope and prerequisites">
-    <h2>Scope, prerequisites &amp; maps</h2>
+  <section class="block" aria-label="Scope, what you need first, and issue numbers">
+    <h2>Scope, what you need first, and issue numbers</h2>
     <footer class="notes">
       <ul>
-        <li><b>v0 scope:</b> pattern tier only (ast-grep). Prompts use plain <b>readline</b> — not <code>@clack</code> yet. <b>No LLM generation:</b> the pattern is derived mechanically from your pasted bad example + token generalization.</li>
-        <li><b>Prerequisite:</b> preset <b>merge-by-id fix</b> must land before <code>--to pack</code> promotion can merge rule entries by id instead of duplicating them.</li>
-        <li><b>Perfgym maps (placeholders):</b> issues <b>#106</b> · <b>#107</b> · <b>#108</b> · <b>#109</b> · <b>#110</b> — plain-text references for this prototype; wire to the tracker when linking for real.</li>
+        <li><b>First version (v0):</b> simple shape checks only, with ast-grep. Questions use plain <b>readline</b> [simple text prompts in the terminal] — not <code>@clack</code> [a fancier prompt tool] yet. <b>No AI writing the pattern:</b> the pattern is made by rules from your pasted bad example. Names are swapped for placeholders.</li>
+        <li><b>Needed first:</b> a fix to merge built-in pack rules by id [rule name] must land first. Then <code>--to pack</code> [put in a built-in pack] can merge rule entries by id instead of making duplicates.</li>
+        <li><b>Issue numbers (placeholders):</b> <b>#106</b> · <b>#107</b> · <b>#108</b> · <b>#109</b> · <b>#110</b>. These are plain text in this prototype. Link them to the issue tracker [where issues are tracked] when you use this for real.</li>
         <li><b>Worked example:</b> bad <code>for (const u of users) { await db.find(u.id); }</code> → good <code>await Promise.all(users.map(u =&gt; db.find(u.id)))</code> → pattern <code>for (const $VAR of $ARR) { await $COLL.find($$$ARGS); }</code> → id <code>no-await-db-find-in-loop</code>.</li>
       </ul>
     </footer>
   </section>
 
-  <p class="foot">perfgym-flow-prototype · single-file HTML · vanilla JS · no external assets — approve the flow before anything is built.</p>
+  <p class="foot">perfgym-flow-prototype [this prototype file] · one HTML file · plain JavaScript (no framework) · no outside files. Approve the flow before anything is built.</p>
 </div>
 
 <script>
 (function(){
   "use strict";
-  var TITLES = ["S0 Discovery","S1 Paste the mistake","S2 Message + fix","S3 Three questions",
-    "S4 Pattern preview","S5 Good example","S6 Preview + corpus test","S7 Trial","S8 Promote"];
+  var TITLES = ["S0 Does it already exist?","S1 Paste the mistake","S2 Message and fix","S3 Three questions",
+    "S4 See the pattern","S5 Add a good example","S6 Preview and test examples","S7 Try it safely first","S8 Turn it on for real"];
   var screens = Array.prototype.slice.call(document.querySelectorAll(".screen"));
   var dotsBox = document.getElementById("stepDots");
   var label = document.getElementById("stepLabel");
@@ -522,25 +522,25 @@ Undo: perfgym rules remove no-await-db-find-in-loop</pre>
       btn.textContent = anyHidden ? offText : onText;
     });
   }
-  wireToggle("s0Toggle", ["s0Exists"], "Show variant: rule already exists (RuleExists branch)", "Hide RuleExists variant");
+  wireToggle("s0Toggle", ["s0Exists"], "Show the other case: the rule already exists", "Hide that case");
 
   var s1Btn = document.getElementById("s1Toggle");
   s1Btn.addEventListener("click", function(){
     var failing = document.getElementById("s1Hint").classList.toggle("hidden") === false;
     document.getElementById("s1Proof").classList.toggle("hidden", failing);
     s1Btn.setAttribute("aria-expanded", failing ? "true" : "false");
-    s1Btn.textContent = failing ? "Back to passing state" : "Simulate failure: bad not caught";
+    s1Btn.textContent = failing ? "Back to the passing state" : "Show failure: bad example not caught";
   });
 
   var msg = document.getElementById("msgInput"), preview = document.getElementById("s2Preview");
-  msg.addEventListener("input", function(){ preview.textContent = msg.value || "(empty message)"; });
+  msg.addEventListener("input", function(){ preview.textContent = msg.value || "(no message yet)"; });
 
   var s4Status = document.getElementById("s4Status");
   document.getElementById("s4Accept").addEventListener("click", function(){
-    s4Status.textContent = "status: pattern accepted ✓ — " + document.getElementById("patternEdit").value.trim();
+    s4Status.textContent = "Accepted ✓ — " + document.getElementById("patternEdit").value.trim();
   });
-  wireToggle("s4EditBtn", ["s4EditWrap"], "Edit pattern", "Hide pattern editor");
-  wireToggle("s4GenBtn", ["s4Gen"], "Generalize more", "Hide generalization note");
+  wireToggle("s4EditBtn", ["s4EditWrap"], "Edit pattern", "Hide the pattern editor");
+  wireToggle("s4GenBtn", ["s4Gen"], "Swap more names for placeholders", "Hide that note");
 
   document.getElementById("s6Run").addEventListener("click", function(){
     var run = document.getElementById("s6Running"), res = document.getElementById("s6Results");
@@ -577,8 +577,8 @@ Undo: perfgym rules remove no-await-db-find-in-loop</pre>
     document.getElementById("s8PackRefused").classList.toggle("hidden", !typeAware);
     document.getElementById("cardPack").classList.toggle("refused", typeAware);
     s8Status.textContent = typeAware
-      ? "status: type-aware selected — budget up to 180s tier-2 tsc, provisional pattern; pack refused"
-      : "status: pattern tier selected, awaiting promotion choice";
+      ? "Needs type information chosen — up to 180 seconds, starter version not final; built-in pack refused"
+      : "Simple shape check chosen. Pick how to turn it on for real.";
   }
   tp.addEventListener("click", function(){ setTier(false); });
   tt.addEventListener("click", function(){ setTier(true); });
@@ -586,8 +586,8 @@ Undo: perfgym rules remove no-await-db-find-in-loop</pre>
     btn.addEventListener("click", function(){
       var toPack = btn.closest(".card").id === "cardPack";
       s8Status.textContent = (toPack && isType)
-        ? "✗ refused: --to pack with a type-aware rule (budget up to 180s tier-2 tsc, provisional pattern)"
-        : "✓ promoted " + (toPack ? "--to pack (preset)" : "--to error (project)") + " — perfgym lint/step/ci will now enforce no-await-db-find-in-loop";
+        ? "✗ refused: --to pack with a check that needs type information (up to 180 seconds, starter version not final)"
+        : "✓ turned on: " + (toPack ? "--to pack (built-in pack)" : "--to error (this project)") + " — the normal checks (perfgym lint/step/ci) will now block no-await-db-find-in-loop";
     });
   });
 
