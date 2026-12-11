@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PerfGym — Add a Lint Rule (prototype)</title>
+<style>
+  :root{
+    --bg:#0b0f17; --panel:#111827; --panel2:#0d1420; --line:#24314a; --line2:#1c2942;
+    --text:#e5e9f0; --muted:#9aa7bd; --faint:#6b7a94;
+    --green:#3fb96f; --amber:#e0a832; --red:#e5534b; --cyan:#4cc2d6; --violet:#9a7ee0;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.55;font-size:16px}
+  a{color:var(--cyan)}
+  .wrap{max-width:1040px;margin:0 auto;padding:20px 16px 56px}
+  code,kbd,.mono{font-family:var(--mono)}
+  code{background:#182236;border:1px solid var(--line2);border-radius:5px;padding:.08em .38em;font-size:.86em;color:#cfe3ff;white-space:nowrap}
+  pre{font-family:var(--mono);font-size:13.5px;line-height:1.6;background:#080c13;border:1px solid var(--line2);border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:pre}
+  pre .cm{color:var(--faint)} pre .gr{color:var(--green)} pre .am{color:var(--amber)} pre .rd{color:var(--red)} pre .cy{color:var(--cyan)}
+  h2{font-size:1.28rem;margin:0 0 6px}
+  h3{font-size:1.02rem;margin:18px 0 6px}
+  p{margin:6px 0}
+  .muted{color:var(--muted)} .small{font-size:.88rem}
+  /* header */
+  header.top{border-bottom:1px solid var(--line);padding:26px 0 18px;margin-bottom:22px}
+  .badge{display:inline-block;font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);border:1px solid #4a3a17;background:#1c1607;border-radius:999px;padding:3px 10px;margin-bottom:10px}
+  header.top h1{font-family:var(--mono);font-size:clamp(1.5rem,4.5vw,2.1rem);margin:0 0 8px;font-weight:700}
+  .promise{font-size:1.08rem;color:#d7e0ee;margin:0 0 8px}
+  .proto-note{font-family:var(--mono);font-size:.82rem;color:var(--faint)}
+  /* sections */
+  section.block{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 18px;margin:22px 0}
+  section.block > .sub{color:var(--muted);margin-top:0}
+  /* wizard */
+  .term{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:14px}
+  .term-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#0a0f1a;border-bottom:1px solid var(--line2);padding:10px 14px;font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+  .dots{width:11px;height:11px;border-radius:50%;background:#39465e;display:inline-block}
+  .dots.r{background:#5a2b28}.dots.y{background:#5a4a22}.dots.g{background:#26502f}
+  .term-title{color:#c7d2e4}
+  .progress{height:6px;background:#141d2e}
+  .progress > div{height:100%;background:var(--green);width:11%;transition:width .25s ease}
+  .stepbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:12px 14px 0}
+  .stepdot{font-family:var(--mono);font-size:.78rem;min-height:36px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:#121b2c;color:var(--muted);cursor:pointer}
+  .stepdot:hover{border-color:#3a4c6e;color:var(--text)}
+  .stepdot.active{background:var(--green);border-color:var(--green);color:#06130a;font-weight:700}
+  .stepdot.done{color:var(--green);border-color:#26502f}
+  .stepdot:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  .screens{padding:6px 14px 4px}
+  .screen{display:none;padding:14px 2px 8px}
+  .screen.active{display:block}
+  .screen h3{margin-top:2px;font-family:var(--mono);font-size:1rem}
+  .screen h3 .sn{color:var(--green)}
+  .cmd{font-family:var(--mono);background:#080c13;border:1px solid var(--line2);border-radius:8px;padding:10px 14px;font-size:13.5px;overflow-x:auto;white-space:nowrap}
+  .cmd .p{color:var(--green)}
+  .table-wrap{overflow-x:auto;margin:10px 0;border:1px solid var(--line2);border-radius:8px}
+  table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:560px}
+  th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line2)}
+  th{background:#0e1626;font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td code{white-space:normal}
+  .pill{display:inline-block;font-family:var(--mono);font-size:.74rem;border-radius:999px;padding:2px 9px;border:1px solid var(--line);white-space:nowrap}
+  .pill.g{color:var(--green);border-color:#26502f}.pill.a{color:var(--amber);border-color:#4a3a17}
+  .pill.c{color:var(--cyan);border-color:#1e4a54}.pill.r{color:var(--red);border-color:#5a2b28}
+  .pill.v{color:var(--violet);border-color:#3d2f66}.pill.m{color:var(--muted)}
+  .verdict{border:1px solid var(--line2);border-left:3px solid var(--amber);background:#131a29;border-radius:6px;padding:10px 14px;margin:10px 0;font-size:.93rem}
+  .verdict.ok{border-left-color:var(--green)} .verdict.bad{border-left-color:var(--red)}
+  .hidden{display:none !important}
+  label.f{display:block;font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:12px 0 5px}
+  input[type="text"],textarea{width:100%;background:#080c13;border:1px solid var(--line);border-radius:8px;color:var(--text);font-family:var(--mono);font-size:.92rem;padding:11px 12px;min-height:44px}
+  textarea{min-height:76px;resize:vertical;line-height:1.55}
+  .qrow{border:1px solid var(--line2);border-radius:8px;padding:12px 14px;margin:10px 0;background:#0e1626}
+  .qrow .q{font-family:var(--mono);font-size:.95rem;margin:0 0 4px}
+  .qrow .why{color:var(--muted);font-size:.88rem;margin:4px 0 0}
+  .default{font-family:var(--mono);color:var(--amber);font-weight:700}
+  .result-line{font-family:var(--mono);font-size:.9rem;background:#0a0f1a;border:1px dashed #2c425f;border-radius:8px;padding:10px 14px;margin:12px 0;overflow-x:auto;white-space:nowrap}
+  .result-line b{color:var(--cyan)}
+  .tok{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .tok .t{font-family:var(--mono);font-size:.84rem;border:1px solid var(--line2);background:#0e1626;border-radius:6px;padding:6px 10px}
+  .tok .keep{border-color:#26502f;color:#9fd8b4}.tok .gen{border-color:#4a3a17;color:#ecd29a}
+  .btnrow{display:flex;gap:9px;flex-wrap:wrap;margin:13px 0 4px}
+  button{font-family:inherit;cursor:pointer}
+  .btn{min-height:44px;padding:9px 18px;border-radius:8px;border:1px solid var(--line);background:#182236;color:var(--text);font-size:.95rem;font-weight:600}
+  .btn:hover{border-color:#3a4c6e;background:#1d2a44}
+  .btn.primary{background:var(--green);border-color:var(--green);color:#06130a}
+  .btn.primary:hover{background:#4cc97e}
+  .btn.danger{border-color:#5a2b28;color:#f0a49e}
+  .btn.small{min-height:38px;padding:7px 13px;font-size:.86rem}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .navrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line2);padding:13px 14px;background:#0a0f1a}
+  .step-label{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+  .step-label b{color:var(--text)}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+  .card{border:1px solid var(--line);border-radius:8px;padding:14px;background:#0e1626}
+  .card h4{margin:0 0 6px;font-family:var(--mono);font-size:.95rem}
+  .card p{font-size:.9rem;color:var(--muted)}
+  .card.refused{border-color:#5a2b28;background:#1a1014}
+  .card.refused p{color:#e5b1ad}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+  .seg button{min-height:42px;padding:8px 15px;background:#121b2c;color:var(--muted);border:none;font-family:var(--mono);font-size:.86rem;font-weight:600}
+  .seg button.active{background:var(--cyan);color:#04222a}
+  .banner{border:1px solid #4a3a17;background:#1c1607;color:#ecd29a;border-radius:8px;padding:11px 14px;font-family:var(--mono);font-size:.88rem;margin:12px 0}
+  .banner.cyan{border-color:#1e4a54;background:#0a1a20;color:#a8e0ec}
+  ul.diff{list-style:none;margin:10px 0;padding:0;font-family:var(--mono);font-size:.9rem}
+  ul.diff li{padding:7px 12px;border:1px solid var(--line2);border-bottom:none;background:#0a0f1a;overflow-x:auto;white-space:nowrap}
+  ul.diff li:first-child{border-radius:8px 8px 0 0} ul.diff li:last-child{border-bottom:1px solid var(--line2);border-radius:0 0 8px 8px}
+  .add{color:var(--green)} .mod{color:var(--amber)}
+  /* flow diagram */
+  .flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin:14px 0 6px}
+  .fnode{flex:1 1 150px;border:1px solid var(--line);background:#0e1626;border-radius:8px;padding:11px 12px;text-align:center}
+  .fnode .fn{font-family:var(--mono);font-weight:700;font-size:.92rem;display:block}
+  .fnode .fd{font-size:.8rem;color:var(--muted);display:block;margin-top:2px}
+  .farrow{display:flex;align-items:center;justify-content:center;color:var(--green);font-family:var(--mono);font-weight:700;padding:0 5px;min-width:26px}
+  .branches{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .branch{border-radius:8px;padding:12px 14px;font-size:.9rem;border:1px dashed var(--line)}
+  .branch.short{border-color:#1e4a54;background:#0a1a20}
+  .branch.loop{border-color:#4a3a17;background:#1c1607}
+  .branch .bt{font-family:var(--mono);font-weight:700;display:block;margin-bottom:4px}
+  /* variety router */
+  ol.router{list-style:none;counter-reset:r;margin:12px 0 0;padding:0}
+  ol.router li{counter-increment:r;border:1px solid var(--line2);border-radius:8px;background:#0e1626;padding:12px 14px 12px 52px;position:relative;margin:9px 0}
+  ol.router li::before{content:counter(r);position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:50%;background:#182236;border:1px solid var(--line);color:var(--cyan);font-family:var(--mono);font-size:.82rem;display:flex;align-items:center;justify-content:center}
+  ol.router .cond{font-family:var(--mono);font-weight:700}
+  ol.router .tool{color:var(--green);font-family:var(--mono)}
+  ol.router .ex{display:block;color:var(--muted);font-size:.88rem;margin-top:3px}
+  ol.router .ex b{color:#c7d2e4;font-weight:600}
+  footer.notes{font-size:.9rem;color:var(--muted)}
+  footer.notes li{margin:5px 0}
+  .foot{border-top:1px solid var(--line);padding-top:16px;font-family:var(--mono);font-size:.8rem;color:var(--faint)}
+  @media (max-width:640px){
+    .wrap{padding:14px 10px 40px}
+    section.block{padding:16px 12px}
+    .cards,.branches{grid-template-columns:1fr}
+    .fnode{flex-basis:100%}
+    .farrow{transform:rotate(90deg);width:100%;padding:3px 0;min-height:24px}
+    .btn{flex:1 1 auto}
+    .btnrow .btn{flex:1 1 100%}
+    pre{font-size:12.5px}
+    table{min-width:520px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="badge">Design prototype · not wired to a real rules engine</span>
+    <h1>PerfGym — Add a Lint Rule</h1>
+    <p class="promise">Paste the mistake. Prove it. Trial it. Promote it. Nothing is written until you say yes.</p>
+    <p class="proto-note">Interactive mock of the <code>perfgym rules add</code> flow for review &amp; approval. Worked example throughout: serial <code>await db.find(…)</code> inside a loop. All buttons below actually work — click through S0 → S8.</p>
+  </header>
+
+  <!-- ============ 2. WIZARD SIMULATOR ============ -->
+  <section class="block" id="wizard" aria-label="Interactive wizard simulator">
+    <h2>Interactive wizard simulator</h2>
+    <p class="sub">Terminal-style walkthrough of <code>perfgym rules add</code>. Use Prev / Next, the step pills, or ← / → keys.</p>
+
+    <div class="term">
+      <div class="term-head">
+        <span class="dots r"></span><span class="dots y"></span><span class="dots g"></span>
+        <span class="term-title">perfgym — rules add · id <code style="background:none;border:none;padding:0">no-await-db-find-in-loop</code></span>
+      </div>
+      <div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
+
+      <div class="stepbar" role="tablist" aria-label="Wizard steps" id="stepDots"></div>
+
+      <div class="screens" id="screens">
+
+        <!-- S0 -->
+        <div class="screen" data-step="0" role="tabpanel">
+          <h3><span class="sn">S0</span> · Discovery — does this rule already exist?</h3>
+          <div class="cmd"><span class="p">$</span> perfgym rules search "serial await loop"</div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Rule</th><th>Tier</th><th>What it catches</th><th>Close?</th></tr></thead>
+            <tbody>
+              <tr><td><code>no-await-in-loops</code></td><td><span class="pill m">pattern</span></td><td>Any <code>await</code> directly inside a loop body</td><td><span class="pill a">near-duplicate?</span></td></tr>
+              <tr><td><code>no-floating-promises</code></td><td><span class="pill m">pattern</span></td><td>Promise created but never awaited / returned</td><td>No</td></tr>
+              <tr><td><code>no-await-db-find-in-loop</code></td><td><span class="pill c">candidate</span></td><td>Serial <code>await $COLL.find(…)</code> in a loop — yours, not yet saved</td><td><span class="pill g">new</span></td></tr>
+            </tbody>
+          </table></div>
+          <div class="verdict ok">
+            <b>Near-duplicate check:</b> already catches your snippet?
+            <b>No</b> — pattern differs (<code>no-await-in-loops</code> is generic; yours is <code>db.find</code>-specific with a <code>Promise.all</code> fix). Safe to continue as a new rule.
+          </div>
+          <div class="btnrow">
+            <button class="btn small" id="s0Toggle" type="button" aria-expanded="false">Show variant: rule already exists (RuleExists branch)</button>
+          </div>
+          <div class="verdict bad hidden" id="s0Exists">
+            <b>RuleExists branch (variant):</b> <code>no-await-in-loop</code> already matches your pasted snippet 1/1.
+            The wizard short-circuits: it offers <b>Open existing rule</b> or <b>Use it as-is</b> — no new pattern is scaffolded, nothing is written. This is the branch you would have hit if the generic rule had covered <code>db.find</code>.
+          </div>
+        </div>
+
+        <!-- S1 -->
+        <div class="screen" data-step="1" role="tabpanel">
+          <h3><span class="sn">S1</span> · Paste the mistake</h3>
+          <p class="muted small">Paste a minimal bad example. PerfGym parses it and proves the candidate pattern matches before asking anything else.</p>
+          <label class="f" for="badCode">bad.ts — paste the mistake</label>
+          <textarea id="badCode" rows="3" spellcheck="false">for (const u of users) { await db.find(u.id); }</textarea>
+          <div class="verdict ok" id="s1Proof">✓ parses as <b>typescript</b> · candidate pattern matches (<b>1 match</b>)</div>
+          <div class="verdict bad hidden" id="s1Hint">
+            <b>✗ bad-not-caught</b> — 0 matches. <b>Named fix hint:</b> <code>hint: bad-not-caught</code> — pattern needs <code>await $COLL.find(…)</code>; check the receiver name (<code>db.find</code> vs <code>db.query</code>), generalize the receiver to <code>$COLL</code>, or re-paste a snippet that reproduces. Nothing proceeds until the bad example is caught.
+          </div>
+          <div class="btnrow">
+            <button class="btn small danger" id="s1Toggle" type="button" aria-expanded="false">Simulate failure: bad not caught</button>
+          </div>
+        </div>
+
+        <!-- S2 -->
+        <div class="screen" data-step="2" role="tabpanel">
+          <h3><span class="sn">S2</span> · Message + fix</h3>
+          <p class="muted small">One line each. The message is what the linter prints; the fix is the suggested rewrite.</p>
+          <label class="f" for="msgInput">Message (one line, shown on every hit)</label>
+          <input type="text" id="msgInput" value="Avoid serial await on db.find inside loops; use Promise.all(users.map(...))">
+          <label class="f" for="fixInput">Fix / suggested rewrite (blank = use your paste position — here we default to the Promise.all rewrite)</label>
+          <input type="text" id="fixInput" placeholder="e.g. await Promise.all(users.map(u =&gt; db.find(u.id)))">
+          <div class="result-line">will print: <b id="s2Preview">Avoid serial await on db.find inside loops; use Promise.all(users.map(...))</b></div>
+        </div>
+
+        <!-- S3 -->
+        <div class="screen" data-step="3" role="tabpanel">
+          <h3><span class="sn">S3</span> · Three classification questions</h3>
+          <p class="muted small">Three questions pick the tier and severity. Defaults are shown; pressing Enter accepts them.</p>
+
+          <div class="qrow">
+            <p class="q">1. Is this one structural pattern with a bad → good pair? <span class="default">[Y]</span></p>
+            <p class="why">Why it matters: the pattern tier needs exactly one matchable bad shape and one good shape to anchor the autofix.</p>
+          </div>
+          <div class="qrow">
+            <p class="q">2. Does it need types or cross-file dataflow to detect? <span class="default">[N]</span></p>
+            <p class="why">Why it matters: if yes, this leaves the fast pattern tier and becomes a type-aware rule (slower, up to 180s budget).</p>
+          </div>
+          <div class="qrow">
+            <p class="q">3. Severity? <span class="default">1 — warn-only</span></p>
+            <p class="why">Why it matters: warn-only adds to the warning count and penalty score without failing CI on day one.</p>
+            <p class="mono small muted" style="margin:6px 0 0">menu: <span class="default">1</span> warn-only · 2 error · 3 penalize-only</p>
+          </div>
+          <div class="result-line">→ <b>tier=pattern</b> · severity=<b>warning</b> · penalize=<b>30</b> · budget=<b>fast (pattern)</b></div>
+        </div>
+
+        <!-- S4 -->
+        <div class="screen" data-step="4" role="tabpanel">
+          <h3><span class="sn">S4</span> · Pattern preview</h3>
+          <p class="muted small">Generated from your bad example. Identifiers are generalized; the receiver call shape is kept.</p>
+          <pre><code style="background:none;border:none;padding:0;white-space:pre" id="patternMain">for (const $VAR of $ARR) { await $COLL.find($$$ARGS); }</code></pre>
+          <div class="tok" aria-label="Token map">
+            <span class="t keep">kept: <b>db.find</b> shape → <code>$COLL.find</code></span>
+            <span class="t gen">generalized: <b>u</b> → <code>$VAR</code></span>
+            <span class="t gen">generalized: <b>users</b> → <code>$ARR</code></span>
+            <span class="t gen">generalized: <b>db</b> → <code>$COLL</code></span>
+            <span class="t gen">… → <code>$$$ARGS</code></span>
+          </div>
+          <div class="hidden" id="s4EditWrap">
+            <label class="f" for="patternEdit">Edit pattern (ast-grep syntax)</label>
+            <textarea id="patternEdit" rows="2" spellcheck="false">for (const $VAR of $ARR) { await $COLL.find($$$ARGS); }</textarea>
+            <p class="muted small">Note: max <b>2 loops</b> per pattern in v0 — deeper nesting needs the deep-pattern route (Semgrep).</p>
+          </div>
+          <div class="verdict ok hidden" id="s4Gen">Generalized one notch further: receiver is now <code>$COLL</code> (any collection client), arguments are <code>$$$ARGS</code> (any arity). The loop variable and iterable stay generalized as <code>$VAR</code> / <code>$ARR</code>.</div>
+          <div class="btnrow">
+            <button class="btn primary small" id="s4Accept" type="button">Accept pattern</button>
+            <button class="btn small" id="s4EditBtn" type="button" aria-expanded="false">Edit pattern</button>
+            <button class="btn small" id="s4GenBtn" type="button" aria-expanded="false">Generalize more</button>
+          </div>
+          <p class="small muted mono" id="s4Status">status: awaiting decision</p>
+        </div>
+
+        <!-- S5 -->
+        <div class="screen" data-step="5" role="tabpanel">
+          <h3><span class="sn">S5</span> · Good example</h3>
+          <p class="muted small">The fixed shape. PerfGym will assert this file produces <b>zero</b> hits. Pressing Enter on empty saves a stub instead.</p>
+          <label class="f" for="goodCode">good.ts — the fixed version</label>
+          <textarea id="goodCode" rows="3" spellcheck="false">await Promise.all(users.map(u =&gt; db.find(u.id)))</textarea>
+          <div class="verdict">
+            <b>Enter on empty = stub:</b> <code>good.ts</code> is written as a placeholder marked <code>// TODO: add good example</code> and the corpus test reports <code>good: stub (skipped)</code> instead of a pass — you can fill it in later with <code>perfgym rules show</code>.
+          </div>
+        </div>
+
+        <!-- S6 -->
+        <div class="screen" data-step="6" role="tabpanel">
+          <h3><span class="sn">S6</span> · Preview + corpus test</h3>
+          <p class="muted small">Everything that <i>would</i> be written — nothing touches disk yet.</p>
+          <ul class="diff">
+            <li><span class="add">+ append</span> &nbsp;.perfgym.yaml <span class="cm" style="color:var(--faint)">(rule entry: no-await-db-find-in-loop, tier pattern, warning)</span></li>
+            <li><span class="add">+ new</span> &nbsp;.perfgym-rules/no-await-db-find-in-loop/bad.ts</li>
+            <li><span class="add">+ new</span> &nbsp;.perfgym-rules/no-await-db-find-in-loop/good.ts</li>
+            <li><span class="mod">+ stub</span> &nbsp;.perfgym-rules/no-await-db-find-in-loop/edge-flag.ts <span style="color:var(--faint)">(empty = stub)</span></li>
+          </ul>
+          <div class="btnrow">
+            <button class="btn small" id="s6Run" type="button">Run corpus test</button>
+          </div>
+          <pre class="hidden" id="s6Running"><span class="cy">Running corpus test…</span></pre>
+          <pre class="hidden" id="s6Results"><span class="gr">bad.ts</span>    1/1 caught ✓
+<span class="gr">good.ts</span>   0/1 flagged ✓
+<span class="am">edge-flag.ts</span> stub (skipped — add a case to enable)</pre>
+          <div class="verdict bad hidden" id="s6Flagged">
+            <b>If good.ts were flagged</b> the wizard loops back here with three options: <b>edit the pattern</b>, <b>move the snippet to edge-flag.ts</b>, or <b>abort</b> — see the flow diagram below.
+          </div>
+          <div id="s6WriteZone" class="hidden">
+            <p class="mono" style="margin:14px 0 4px">Write these files? <span class="default">[Y/n]</span></p>
+            <div class="btnrow">
+              <button class="btn primary small" id="s6Yes" type="button">Write? Y</button>
+              <button class="btn small danger" id="s6No" type="button">Write? n</button>
+            </div>
+            <div class="verdict ok hidden" id="s6Written">✓ Written: <code>.perfgym.yaml</code> updated, <code>.perfgym-rules/no-await-db-find-in-loop/</code> created (bad.ts, good.ts, edge-flag.ts stub).</div>
+            <div class="verdict hidden" id="s6Declined">Declined — nothing was written. Re-run <code>perfgym rules add</code> any time; the preview above is discarded.</div>
+            <pre class="hidden" id="s6Undo"><span class="cm"># undo:</span>
+perfgym rules remove no-await-db-find-in-loop</pre>
+          </div>
+          <label class="f"><input type="checkbox" id="s6ShowFlag"> also show the “good flagged → loop back” branch</label>
+        </div>
+
+        <!-- S7 -->
+        <div class="screen" data-step="7" role="tabpanel">
+          <h3><span class="sn">S7</span> · Trial — what changes on your target?</h3>
+          <p class="muted small">The rule is written but only trialled: it runs against your target files and reports the delta against baseline.</p>
+          <div class="cmd"><span class="p">$</span> perfgym rules trial no-await-db-find-in-loop --target backend/src</div>
+          <pre>corpus: bad 1/1 caught · good 0/1 flagged · edge stub
+target files: 7 new warnings in 3 files
+baseline: 5 warnings → with rule: 12 warnings
+cost: 84ms
+Next: perfgym rules promote no-await-db-find-in-loop
+Undo: perfgym rules remove no-await-db-find-in-loop</pre>
+          <div class="verdict">Read: 7 real serial-await sites worth fixing, +84ms on a full target scan, no corpus regressions. Promote only if that trade is worth it — trial changes nothing about CI yet.</div>
+        </div>
+
+        <!-- S8 -->
+        <div class="screen" data-step="8" role="tabpanel">
+          <h3><span class="sn">S8</span> · Promote</h3>
+          <p class="muted small">Promotion is the first step that changes enforcement. Pick where the rule lives:</p>
+
+          <label class="f">Tier variant (toggle to preview the type-aware branch)</label>
+          <div class="seg" role="group" aria-label="Tier variant">
+            <button type="button" id="tierPattern" class="active" aria-pressed="true">pattern tier</button>
+            <button type="button" id="tierType" aria-pressed="false">type-aware variant</button>
+          </div>
+          <div class="banner hidden" id="s8TypeBanner">⚠ type-aware: budget up to <b>180s</b> tier-2 tsc, provisional pattern — pack promotion refused (see below).</div>
+          <div class="banner cyan" id="s8PatternBanner">pattern tier: fast ast-grep scan (~84ms), pack-eligible.</div>
+
+          <div class="cards">
+            <div class="card" id="cardProject">
+              <h4>--to error <span class="pill m">project</span></h4>
+              <p>Rule joins this repo’s <code>.perfgym.yaml</code> as severity <b>error</b>. CI fails on new hits. Consequence: the 7 trial warnings become blocking until fixed or baselined.</p>
+              <div class="btnrow"><button class="btn small primary promote-btn" type="button">Promote --to error (project)</button></div>
+            </div>
+            <div class="card" id="cardPack">
+              <h4>--to pack <span class="pill m">preset</span></h4>
+              <p>Rule published into the shared preset pack so other repos opt in. Consequence: pack consumers inherit it at the pack’s default severity; versioned with the pack.</p>
+              <div class="btnrow"><button class="btn small primary promote-btn" type="button">Promote --to pack (preset)</button></div>
+            </div>
+          </div>
+          <div class="verdict bad hidden" id="s8PackRefused">
+            <b>Pack branch refusal (type-aware variant):</b> <code>--to pack</code> is refused for type-aware rules — “budget up to 180s tier-2 tsc, provisional pattern” cannot ship in a shared preset other repos must absorb. Use <code>--to error</code> (project) or drop back to the pattern tier.
+          </div>
+          <p class="mono small" id="s8Status">status: pattern tier selected, awaiting promotion choice</p>
+        </div>
+
+      </div>
+
+      <div class="navrow">
+        <button class="btn" id="prevBtn" type="button">← Prev</button>
+        <span class="step-label" aria-live="polite" id="stepLabel"></span>
+        <button class="btn primary" id="nextBtn" type="button">Next →</button>
+      </div>
+      <p class="small muted" style="padding:0 14px 12px;margin:0">Keyboard: <code>←</code> / <code>→</code> move between steps (when not typing). Every control is a real button/input and focus-visible.</p>
+    </div>
+  </section>
+
+  <!-- ============ 3. FLOW DIAGRAM ============ -->
+  <section class="block" aria-label="Flow diagram">
+    <h2>Flow diagram</h2>
+    <p class="sub">The happy path, plus the two branches that short-circuit or loop back.</p>
+    <div class="flow">
+      <div class="fnode"><span class="fn">list / search</span><span class="fd">discover existing rules</span></div><div class="farrow">→</div>
+      <div class="fnode"><span class="fn">paste mistake + proof</span><span class="fd">parses · pattern matches</span></div><div class="farrow">→</div>
+      <div class="fnode"><span class="fn">3 questions</span><span class="fd">tier · severity · penalty</span></div><div class="farrow">→</div>
+      <div class="fnode"><span class="fn">pattern preview</span><span class="fd">accept / edit / generalize</span></div><div class="farrow">→</div>
+      <div class="fnode"><span class="fn">scaffold preview</span><span class="fd">files listed, nothing written</span></div><div class="farrow">→</div>
+      <div class="fnode"><span class="fn">rules test</span><span class="fd">corpus: bad / good / edge</span></div><div class="farrow">→</div>
+      <div class="fnode"><span class="fn">rules trial</span><span class="fd">target delta vs baseline</span></div><div class="farrow">→</div>
+      <div class="fnode"><span class="fn">rules promote</span><span class="fd">--to error · --to pack</span></div><div class="farrow">→</div>
+      <div class="fnode"><span class="fn">perfgym lint / step / ci</span><span class="fd">enforced in CI</span></div>
+    </div>
+    <div class="branches">
+      <div class="branch short">
+        <span class="bt" style="color:var(--cyan)">↳ already-exists short-circuit</span>
+        At <b>list/search</b>, if an existing rule already catches the snippet (RuleExists), the wizard stops: offer <b>open existing</b> / <b>use as-is</b>. No pattern is generated, nothing is scaffolded.
+      </div>
+      <div class="branch loop">
+        <span class="bt" style="color:var(--amber)">↺ good-flagged loop-back</span>
+        At <b>rules test</b>, if <code>good.ts</code> is flagged, loop back with three options: <b>edit the pattern</b>, <b>move the snippet to edge-flag.ts</b>, or <b>abort</b>. Re-test before write is allowed.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. COMMAND TABLE ============ -->
+  <section class="block" aria-label="Command table">
+    <h2>Command table</h2>
+    <p class="sub">All eight <code>perfgym rules</code> subcommands. Only <code>add</code> (on yes), <code>promote</code>, and <code>remove</code> write.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Command</th><th>Purpose</th><th>Key flags</th><th>Writes?</th></tr></thead>
+      <tbody>
+        <tr><td><code>perfgym rules list</code></td><td>List installed rules with tier + severity</td><td><code>--format json|table</code></td><td><span class="pill m">no</span></td></tr>
+        <tr><td><code>perfgym rules search &lt;query&gt;</code></td><td>Find rules by intent; near-duplicate check for add</td><td><code>--format json|table</code></td><td><span class="pill m">no</span></td></tr>
+        <tr><td><code>perfgym rules show &lt;id&gt;</code></td><td>Show one rule: pattern, message, fix, corpus</td><td><code>--format json|table</code></td><td><span class="pill m">no</span></td></tr>
+        <tr><td><code>perfgym rules add</code></td><td>Wizard: paste → prove → classify → scaffold</td><td><code>--yes</code> skip prompts, <code>--format json</code></td><td><span class="pill a">only on Y</span></td></tr>
+        <tr><td><code>perfgym rules test &lt;id&gt;</code></td><td>Run corpus (bad / good / edge) for one rule</td><td><code>--format json|table</code></td><td><span class="pill m">no</span></td></tr>
+        <tr><td><code>perfgym rules trial &lt;id&gt;</code></td><td>Run rule against target files, report delta + cost</td><td><code>--target &lt;path&gt;</code></td><td><span class="pill m">no</span></td></tr>
+        <tr><td><code>perfgym rules promote &lt;id&gt;</code></td><td>Enforce: project error or shared pack preset</td><td><code>--to error|pack</code></td><td><span class="pill r">yes</span></td></tr>
+        <tr><td><code>perfgym rules remove &lt;id&gt;</code></td><td>Delete rule + its corpus directory (undo)</td><td><code>--yes</code></td><td><span class="pill r">yes</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Agent contract notes</h3>
+    <ul>
+      <li><b><code>--format json</code> = pure stdout:</b> one JSON document on stdout, nothing else — safe for agents to parse.</li>
+      <li><b>Preview-by-default:</b> without <code>--yes</code>, every writing command prints a preview and writes nothing.</li>
+      <li><b>Exit codes:</b> <code>0</code> ok · <code>1</code> checks failed · <code>2</code> usage/config error · <code>5</code> rule error (e.g. bad-not-caught) · <code>130</code> interrupted (Ctrl-C).</li>
+      <li><b>Errors carry <code>details.hint</code>:</b> machine-readable JSON errors include a <code>details.hint</code> string naming the fix — never prose-only failures.</li>
+      <li><b>MCP surface:</b> <code>perfgym_rules_*</code> tools mirror these commands with <code>dryRun</code> defaulting to <code>true</code> — agents preview first, write only on explicit <code>dryRun:false</code>.</li>
+    </ul>
+  </section>
+
+  <!-- ============ 5. VARIETY ROUTER ============ -->
+  <section class="block" aria-label="Variety router">
+    <h2>Variety router — which tool catches your mistake?</h2>
+    <p class="sub">Not every rule belongs in ast-grep. Route by what detection actually needs; each row carries one example from the 59-programme sweep.</p>
+    <ol class="router">
+      <li><span class="cond">Runtime-only behaviour →</span> <span class="tool">invariant test</span>
+        <span class="ex"><b>Auth route-walk invariant:</b> every registered route must sit behind auth — only a running app can prove the walk reaches all handlers.</span></li>
+      <li><span class="cond">Import-graph shape →</span> <span class="tool">depcruiser / import-linter</span>
+        <span class="ex"><b>Client ↛ server-only modules:</b> the client bundle must never import server secrets — a graph edge, not a text pattern.</span></li>
+      <li><span class="cond">Dataflow (source → sink) →</span> <span class="tool">Semgrep taint</span>
+        <span class="ex"><b>Sensitive logs:</b> user input flowing into a log sink without redaction — tracked taint, not a single node.</span></li>
+      <li><span class="cond">Needs types →</span> <span class="tool">type-aware ESLint</span>
+        <span class="ex"><b>Branded IDs:</b> a raw <code>string</code> passed where a branded <code>UserId</code> is required — invisible without the type checker.</span></li>
+      <li><span class="cond">Python, Ruff-coverable →</span> <span class="tool">config-only (Ruff)</span>
+        <span class="ex"><b>Empty catch:</b> bare <code>except: pass</code> in Python — enable the existing Ruff rule, no new code.</span></li>
+      <li><span class="cond">Python custom walk →</span> <span class="tool">AST guard</span>
+        <span class="ex"><b>Auth route-walk (Python):</b> every view function must carry the auth decorator — a small AST walk over the views module.</span></li>
+      <li><span class="cond">One selector →</span> <span class="tool">ESLint config</span>
+        <span class="ex"><b>Floating promises:</b> flip on <code>@typescript-eslint/no-floating-promises</code> — a single existing selector, zero new pattern.</span></li>
+      <li><span class="cond">Visitor state →</span> <span class="tool">ESLint syntactic rule</span>
+        <span class="ex"><b>Empty catch blocks:</b> an ESLint visitor tracks try/catch nesting to flag empty handlers across files.</span></li>
+      <li><span class="cond">One structural pattern + fix →</span> <span class="tool">ast-grep</span> <span class="pill g">this wizard</span>
+        <span class="ex"><b>Serial await in loop:</b> <code>for (…) { await db.find(…) }</code> → <code>await Promise.all(users.map(…))</code> — the worked example above.</span></li>
+      <li><span class="cond">Lexical / copy →</span> <span class="tool">design-scanner</span>
+        <span class="ex"><b>Banned UI copy:</b> “click here” link text and off-brand phrases — text-level, caught while scanning copy, not code structure.</span></li>
+      <li><span class="cond">Deep pattern →</span> <span class="tool">Semgrep</span>
+        <span class="ex"><b>Mutate-then-return:</b> a multi-statement shape spanning assignments and a return — past the pattern tier’s 2-loop / single-shape limit.</span></li>
+    </ol>
+  </section>
+
+  <!-- ============ 6. FOOTER NOTES ============ -->
+  <section class="block" aria-label="Scope and prerequisites">
+    <h2>Scope, prerequisites &amp; maps</h2>
+    <footer class="notes">
+      <ul>
+        <li><b>v0 scope:</b> pattern tier only (ast-grep). Prompts use plain <b>readline</b> — not <code>@clack</code> yet. <b>No LLM generation:</b> the pattern is derived mechanically from your pasted bad example + token generalization.</li>
+        <li><b>Prerequisite:</b> preset <b>merge-by-id fix</b> must land before <code>--to pack</code> promotion can merge rule entries by id instead of duplicating them.</li>
+        <li><b>Perfgym maps (placeholders):</b> issues <b>#106</b> · <b>#107</b> · <b>#108</b> · <b>#109</b> · <b>#110</b> — plain-text references for this prototype; wire to the tracker when linking for real.</li>
+        <li><b>Worked example:</b> bad <code>for (const u of users) { await db.find(u.id); }</code> → good <code>await Promise.all(users.map(u =&gt; db.find(u.id)))</code> → pattern <code>for (const $VAR of $ARR) { await $COLL.find($$$ARGS); }</code> → id <code>no-await-db-find-in-loop</code>.</li>
+      </ul>
+    </footer>
+  </section>
+
+  <p class="foot">perfgym-flow-prototype · single-file HTML · vanilla JS · no external assets — approve the flow before anything is built.</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TITLES = ["S0 Discovery","S1 Paste the mistake","S2 Message + fix","S3 Three questions",
+    "S4 Pattern preview","S5 Good example","S6 Preview + corpus test","S7 Trial","S8 Promote"];
+  var screens = Array.prototype.slice.call(document.querySelectorAll(".screen"));
+  var dotsBox = document.getElementById("stepDots");
+  var label = document.getElementById("stepLabel");
+  var bar = document.getElementById("progressBar");
+  var prevBtn = document.getElementById("prevBtn"), nextBtn = document.getElementById("nextBtn");
+  var current = 0, dots = [];
+
+  TITLES.forEach(function(t, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "stepdot"; b.textContent = t;
+    b.setAttribute("role", "tab"); b.setAttribute("aria-label", "Go to " + t);
+    b.addEventListener("click", function(){ go(i); });
+    dotsBox.appendChild(b); dots.push(b);
+  });
+
+  function go(n){
+    current = Math.max(0, Math.min(TITLES.length - 1, n));
+    screens.forEach(function(s, i){ s.classList.toggle("active", i === current); });
+    dots.forEach(function(d, i){
+      d.classList.toggle("active", i === current);
+      d.classList.toggle("done", i < current);
+      d.setAttribute("aria-selected", i === current ? "true" : "false");
+    });
+    label.innerHTML = "<b>" + TITLES[current] + "</b> · step " + (current + 1) + " of " + TITLES.length;
+    bar.style.width = ((current + 1) / TITLES.length * 100) + "%";
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === TITLES.length - 1;
+    nextBtn.textContent = current === TITLES.length - 1 ? "Done ✓" : "Next →";
+  }
+  prevBtn.addEventListener("click", function(){ go(current - 1); });
+  nextBtn.addEventListener("click", function(){ go(current + 1); });
+  document.addEventListener("keydown", function(e){
+    var tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea") return;
+    if (e.key === "ArrowRight") go(current + 1);
+    if (e.key === "ArrowLeft") go(current - 1);
+  });
+
+  function wireToggle(btnId, targetIds, onText, offText){
+    var btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener("click", function(){
+      var anyHidden = targetIds.some(function(id){ return document.getElementById(id).classList.contains("hidden"); });
+      targetIds.forEach(function(id){ document.getElementById(id).classList.toggle("hidden", !anyHidden); });
+      btn.setAttribute("aria-expanded", anyHidden ? "true" : "false");
+      btn.textContent = anyHidden ? offText : onText;
+    });
+  }
+  wireToggle("s0Toggle", ["s0Exists"], "Show variant: rule already exists (RuleExists branch)", "Hide RuleExists variant");
+
+  var s1Btn = document.getElementById("s1Toggle");
+  s1Btn.addEventListener("click", function(){
+    var failing = document.getElementById("s1Hint").classList.toggle("hidden") === false;
+    document.getElementById("s1Proof").classList.toggle("hidden", failing);
+    s1Btn.setAttribute("aria-expanded", failing ? "true" : "false");
+    s1Btn.textContent = failing ? "Back to passing state" : "Simulate failure: bad not caught";
+  });
+
+  var msg = document.getElementById("msgInput"), preview = document.getElementById("s2Preview");
+  msg.addEventListener("input", function(){ preview.textContent = msg.value || "(empty message)"; });
+
+  var s4Status = document.getElementById("s4Status");
+  document.getElementById("s4Accept").addEventListener("click", function(){
+    s4Status.textContent = "status: pattern accepted ✓ — " + document.getElementById("patternEdit").value.trim();
+  });
+  wireToggle("s4EditBtn", ["s4EditWrap"], "Edit pattern", "Hide pattern editor");
+  wireToggle("s4GenBtn", ["s4Gen"], "Generalize more", "Hide generalization note");
+
+  document.getElementById("s6Run").addEventListener("click", function(){
+    var run = document.getElementById("s6Running"), res = document.getElementById("s6Results");
+    run.classList.remove("hidden"); res.classList.add("hidden");
+    setTimeout(function(){
+      run.classList.add("hidden"); res.classList.remove("hidden");
+      document.getElementById("s6WriteZone").classList.remove("hidden");
+    }, 650);
+  });
+  document.getElementById("s6Yes").addEventListener("click", function(){
+    document.getElementById("s6Written").classList.remove("hidden");
+    document.getElementById("s6Declined").classList.add("hidden");
+    document.getElementById("s6Undo").classList.remove("hidden");
+  });
+  document.getElementById("s6No").addEventListener("click", function(){
+    document.getElementById("s6Declined").classList.remove("hidden");
+    document.getElementById("s6Written").classList.add("hidden");
+    document.getElementById("s6Undo").classList.add("hidden");
+  });
+  document.getElementById("s6ShowFlag").addEventListener("change", function(e){
+    document.getElementById("s6Flagged").classList.toggle("hidden", !e.target.checked);
+  });
+
+  var s8Status = document.getElementById("s8Status");
+  var tp = document.getElementById("tierPattern"), tt = document.getElementById("tierType");
+  var isType = false;
+  function setTier(typeAware){
+    isType = typeAware;
+    tp.classList.toggle("active", !typeAware); tt.classList.toggle("active", typeAware);
+    tp.setAttribute("aria-pressed", !typeAware ? "true" : "false");
+    tt.setAttribute("aria-pressed", typeAware ? "true" : "false");
+    document.getElementById("s8TypeBanner").classList.toggle("hidden", !typeAware);
+    document.getElementById("s8PatternBanner").classList.toggle("hidden", typeAware);
+    document.getElementById("s8PackRefused").classList.toggle("hidden", !typeAware);
+    document.getElementById("cardPack").classList.toggle("refused", typeAware);
+    s8Status.textContent = typeAware
+      ? "status: type-aware selected — budget up to 180s tier-2 tsc, provisional pattern; pack refused"
+      : "status: pattern tier selected, awaiting promotion choice";
+  }
+  tp.addEventListener("click", function(){ setTier(false); });
+  tt.addEventListener("click", function(){ setTier(true); });
+  Array.prototype.forEach.call(document.querySelectorAll(".promote-btn"), function(btn){
+    btn.addEventListener("click", function(){
+      var toPack = btn.closest(".card").id === "cardPack";
+      s8Status.textContent = (toPack && isType)
+        ? "✗ refused: --to pack with a type-aware rule (budget up to 180s tier-2 tsc, provisional pattern)"
+        : "✓ promoted " + (toPack ? "--to pack (preset)" : "--to error (project)") + " — perfgym lint/step/ci will now enforce no-await-db-find-in-loop";
+    });
+  });
+
+  go(0);
+})();
+</script>
+</body>
+</html>
