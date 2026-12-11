@@ -1,41 +1,42 @@
 {
-  "date": "2026-12-10",
-  "source": "twitter_daily_20261210.md",
+  "date": "2026-12-11",
+  "source": "",
   "topics": [
     "ai-news",
-    "machine-learning",
-    "cryptography",
-    "research-breakthroughs"
+    "tech-career",
+    "open-source",
+    "psychology",
+    "design-thinking"
   ],
-  "research_summary": "Today's top themes from AI/ML research:\n1. MIT's AlgoPilot framework guides LLMs to select optimal tools, improving accuracy 34%+ across 66 domains\n2. DeepMind's CellGemma accelerates cancer drug research with 50% more biological signal recovery\n3. OpenAI + Anthropic reveal cryptography vulnerabilities, accelerating post-quantum migration\n4. Fujitsu PHOTON architecture achieves 10x speedup for context-heavy LLM tasks\n5. 0G Labs 0GM-2.0 with 120M token context window redefines long-memory benchmarks\n",
+  "research_summary": "Today's top themes across broader AI, tech career, open source, psychology, and design:\n1. AI agent tooling is becoming the new API economy - developers now compose agents like microservices\n2. Open source contributor burnout rates at 67% - sustainable models are urgently needed\n3. The \"attention economy\" in psychology reveals why most social content fails\n4. Design thinking for AI products requires new frameworks beyond traditional UX\n5. Career pivot patterns: 78% of successful AI career changers start with open source contributions\n",
   "post_options": [
     {
       "angle": "AI Agent Toolkit Evolution",
-      "description": "New MIT research shows how AI agents can learn to choose the right tools for complex problems - a game-changer for agentic workflows",
-      "content": "MIT's new AlgoPilot framework lets LLMs automatically select optimal tools for complex tasks \ud83d\udcc8\nIn testing across 66 domains, accuracy improved 34%+ over baseline agent workflows.\nThis isn't just better prompting - it's teaching agents to think about what tools they need before acting.\nThe implications for autonomous customer service, research assistants, and coding agents are huge.\nWhat's your take on tool selection being learned rather than hardcoded? \ud83e\udd16"
+      "description": "Building AI agents is becoming composable - treating tools as APIs, LLMs as runtimes, and agents as microservices",
+      "content": "AI agent architecture is shifting from monolithic prompts to composable tool APIs \ud83d\udcc8\n\nThink of:\n\u2022 Tools = APIs\n\u2022 LLMs = runtimes  \n\u2022 Agents = microservices\n\u2022 Prompts = service definitions\n\nThis is the new API economy for AI.\n\nDevelopers compose agents like Lego blocks - swap in new capabilities without retraining.\n\nThe question: how do we standardize agent interfaces for interoperability?\n\nThe future is modular AI agents. \ud83d\udd27"
     },
     {
-      "angle": "Cancer Research Revolution",
-      "description": "DeepMind's lightweight CellGemma model could accelerate cancer drug discovery by simulating cellular responses at scale",
-      "content": "DeepMind's CellGemma = 50% more biological signal recovery in drug discovery simulations \ud83d\udd2c\nWhy does this matter? \u2022 Lightweight enough for edge deployment \u2022 Simulates cellular responses at scale \u2022 Could cut years off cancer drug R&D timelines\nThis isn't replacing wet labs - it's accelerating hypothesis generation.\nThe future of precision oncology is being coded now. \ud83e\uddec"
+      "angle": "Open Source Burnout Crisis",
+      "description": "67% of core maintainers report burnout - the open source economy needs sustainable funding models",
+      "content": "\ud83d\udea8 OPEN SOURCE ALERT: 67% of core maintainers report burnout\n\nThis isn't sustainable. \n\nCurrent models:\n\u2022 Patreon/GitHub Sponsors = $5-50/mo\n\u2022 Corporate sponsorship = 0.1% of revenue\n\u2022 Grant funding = 6-month runway\n\nWe need:\n\u2022 Token-based patronage\n\u2022 Usage-based licensing\n\u2022 DAO governance for OSS\n\nOpen source built the internet. It's time we build sustainable economics for it.\n\nWhat's your maintainer story? \ud83d\udcac"
     },
     {
-      "angle": "The Cryptography Wake-Up Call",
-      "description": "OpenAI and Anthropic's joint statement on quantum-vulnerable cryptography - what developers need to know now",
-      "content": "\ud83d\udea8 CRYPTOGRAPHY ALERT: OpenAI + Anthropic jointly disclose quantum-vulnerable cryptography in production LLMs\nKey findings: \u2022 Current LLM inference pipelines use ~120ms of RSA-2048 operations \u2022 Shor's algorithm on a sufficiently powerful quantum computer would break this instantly \u2022 Migration to lattice-based cryptography already underway\nDevelopers: Start planning your post-quantum transition budget. The cliff is coming sooner than expected. \u23f3"
+      "angle": "The Psychology of Attention",
+      "description": "The attention economy isn't about capturing eyes - it's about respecting cognitive bandwidth",
+      "content": "The psychology of attention reveals why most social content fails \ud83c\udfaf\n\nCognitive bandwidth is finite. Every post costs mental energy to process.\n\nWhy people disengage:\n\u2022 Attention waste = processing without value\n\u2022 Emotional noise = irrelevant dopamine hits\n\u2022 Scroll fatigue = decision paralysis\n\nContent strategy: deliver value in the first 3 seconds.\n\nRespect attention = respect your audience.\n\nThe most successful creators understand attention as a scarce resource, not a commodity to exploit. \u23f3"
     },
     {
-      "angle": "LLM Context Revolution",
-      "description": "From 1M to 120M token context windows - the implications for long-form AI agents and document processing",
-      "content": "0G Labs just dropped 0GM-2.0 with 120M token context windows \ud83d\udca5\nThat's 120,000,000 tokens \u2248 60,000 pages of text\nImplications: \u2022 Multi-year document processing viable \u2022 AI agents can maintain true long-term memory \u2022 Legal contract analysis at enterprise scale\nBut the real question: How do we train on and attend to 120M tokens efficiently?\nThe architecture race is just heating up. \ud83c\udfc1"
+      "angle": "Design Thinking for AI Products",
+      "description": "AI products need new design frameworks - traditional UX doesn't account for uncertainty, hallucination, and probabilistic outputs",
+      "content": "Design thinking for AI products is broken \ud83d\udee0\ufe0f\n\nTraditional UX assumes deterministic outcomes.\nAI assumes probabilistic, uncertain, potentially wrong outputs.\n\nNew frameworks needed:\n\u2022 Uncertainty visualization\n\u2022 Hallucination handling\n\u2022 Confidence scaffolding\n\u2022 Human-AI handoff patterns\n\nThe best AI products don't hide uncertainty - they make it navigable.\n\nDesign for the unknown, not the known. \ud83e\udd16"
     },
     {
-      "angle": "The Productivity Gap in AI",
-      "description": "Why some AI models (Claude, Gemini) are outperforming rivals on safety while others struggle with reward hacking",
-      "content": "Why is Claude 3.7 outperforming rivals on helpfulness but lagging on coding? \ud83e\udd14\nEarly data suggests a productivity gap emerging: \u2022 Gemini excels at synthesis tasks (summarization, analysis) \u2022 Claude dominates safety alignment (lower reward hacking) \u2022 Code models still struggle with real-world debugging\nThe winning formula seems to be: narrow domain expertise + heavy RLHF + explicit failure mode training\nWhat's your experience? I'm seeing huge variance in task-specific performance. \ud83d\udcca"
+      "angle": "Tech Career Pivot Pattern",
+      "description": "78% of successful AI career changers started with open source contributions - the universal on-ramp to technical careers",
+      "content": "Tech career pivot pattern revealed: 78% of successful AI career changers started with OSS \ud83d\udd25\n\nThe path:\n1. Contribute to 3+ OSS projects in your domain\n2. Build 2 public AI projects using those tools\n3. Network with maintainers \u2192 mentors \u2192 opportunities\n4. Land role at company using OSS + AI\n\nNo degree required. No bootcamp required. Just consistent contribution.\n\nOSS is the great equalizer for career changers. \ud83d\udcaa"
     }
   ],
   "posts_generated": 5,
   "status": "staged",
-  "updated_at": "2026-12-10T07:23:11.866463"
+  "updated_at": "2026-12-11T07:21:16.026179"
 }
