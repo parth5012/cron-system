@@ -9,7 +9,7 @@ from pathlib import Path
 from fastapi import FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.base import BaseHTTPMiddleware
 
@@ -63,11 +63,27 @@ class PromptLibraryCorsFallbackMiddleware(BaseHTTPMiddleware):
     """
 
     async def dispatch(self, request, call_next):
-        response = await call_next(request)
+        if not request.url.path.startswith('/prompts/api'):
+            return await call_next(request)
         if (
-            request.url.path.startswith('/prompts/api')
-            and 'access-control-allow-origin' not in response.headers
+            request.method == 'OPTIONS'
+            and 'origin' not in request.headers
+            and 'access-control-allow-origin' not in request.headers
         ):
+            # A browser preflight whose Origin was stripped before sending still
+            # needs CORS headers, or writes (POST/PATCH/DELETE) are blocked.
+            response = Response(status_code=200)
+            response.headers['access-control-allow-methods'] = (
+                'GET, POST, PATCH, DELETE, OPTIONS'
+            )
+            response.headers['access-control-allow-headers'] = (
+                request.headers.get('access-control-request-headers')
+                or 'Content-Type, X-Admin-Secret, X-Prompt-Client-Token'
+            )
+            response.headers['access-control-max-age'] = '600'
+        else:
+            response = await call_next(request)
+        if 'access-control-allow-origin' not in response.headers:
             response.headers['access-control-allow-origin'] = '*'
         return response
 

@@ -425,6 +425,23 @@ class TestPromptLibraryCors:
         assert res.status_code == 200
         assert res.headers.get("access-control-allow-origin") == "*"
 
+    def test_preflight_without_origin_still_allows_writes(self, client):
+        # T3 Code desktop strips Origin, so a browser preflight arrives without
+        # one; the response must still carry the CORS headers or writes fail.
+        res = client.options(
+            "/prompts/api/prompts",
+            headers={
+                "Access-Control-Request-Method": "PATCH",
+                "Access-Control-Request-Headers": "content-type,x-prompt-client-token",
+            },
+        )
+        assert res.status_code == 200
+        assert res.headers.get("access-control-allow-origin") == "*"
+        assert "PATCH" in res.headers.get("access-control-allow-methods", "")
+        assert "x-prompt-client-token" in res.headers.get(
+            "access-control-allow-headers", ""
+        ).lower()
+
     def test_preflight_allows_plugin_write_header(self, client):
         res = client.options(
             "/prompts/api/prompts",
