@@ -418,6 +418,13 @@ class TestScopedClientToken:
 
 
 class TestPromptLibraryCors:
+    def test_simple_request_without_origin_still_gets_wildcard(self, client):
+        # T3 Code desktop strips the renderer's Origin header, so the response
+        # must still carry a wildcard for the browser's CORS check to pass.
+        res = client.get("/prompts/api/prompts")
+        assert res.status_code == 200
+        assert res.headers.get("access-control-allow-origin") == "*"
+
     def test_preflight_allows_plugin_write_header(self, client):
         res = client.options(
             "/prompts/api/prompts",

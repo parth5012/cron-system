@@ -52,6 +52,25 @@ class CacheControlMiddleware(BaseHTTPMiddleware):
             response.headers['Cache-Control'] = 'public, max-age=86400'
         return response
 
+
+class PromptLibraryCorsFallbackMiddleware(BaseHTTPMiddleware):
+    """Adds a wildcard CORS header when the client sent no Origin.
+
+    T3 Code desktop strips the renderer's Origin header before sending, so
+    FastAPI's CORSMiddleware has nothing to echo back and the browser rejects
+    the response. The prompt library is public to read and token-gated to write,
+    so a wildcard origin is safe here.
+    """
+
+    async def dispatch(self, request, call_next):
+        response = await call_next(request)
+        if (
+            request.url.path.startswith('/prompts/api')
+            and 'access-control-allow-origin' not in response.headers
+        ):
+            response.headers['access-control-allow-origin'] = '*'
+        return response
+
 app = FastAPI(title="Cron System", version="1.0.0")
 
 
@@ -91,6 +110,7 @@ app.add_middleware(
 )
 app.add_middleware(GZipMiddleware, minimum_size=500)
 app.add_middleware(CacheControlMiddleware)
+app.add_middleware(PromptLibraryCorsFallbackMiddleware)
 
 
 
