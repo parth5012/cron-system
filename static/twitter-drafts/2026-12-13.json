@@ -2,93 +2,108 @@
   "date": "2026-12-13",
   "source": "daily-content-pipeline",
   "topics": [
-    "ai-news",
-    "psychology",
+    "open-source",
+    "design-thinking",
     "productivity",
     "tech-career",
     "systems-engineering",
-    "design-thinking",
-    "open-source"
+    "ai-news",
+    "psychology"
   ],
-  "research_summary": "",
+  "research_summary": "Daily content generated from 7 topic categories. 15 draft posts ready for review.",
   "status": "ready",
   "post_options": [
     {
       "angle": "Decision fatigue kills productivity more than distraction",
       "description": "Reduce trivial choices to preserve mental energy for deep work",
-      "content": "Reduce trivial choices to preserve mental energy for deep work"
+      "content": "Decision fatigue > distraction. Each trivial choice (what to eat, which tab to open, how to format this) drains the same pool as architectural decisions. Automate the trivial. #Productivity #DecisionFatigue",
+      "category": "psychology"
     },
     {
       "angle": "Design thinking for AI products is broken - traditional UX assumes deterministic outcomes",
       "description": "AI assumes probabilistic, uncertain, potentially wrong outputs",
-      "content": "AI assumes probabilistic, uncertain, potentially wrong outputs"
+      "content": "Design thinking for AI products is broken \ud83d\udee0\ufe0f\n\nTraditional UX assumes deterministic outcomes.\nAI assumes probabilistic, uncertain, potentially wrong outputs.\n\nNew frameworks needed:\n\u2022 Uncertainty visualization\n\u2022 Hallucination handling\n\u2022 Confidence scaffolding\n\u2022 Human-AI handoff patterns\n\nThe best AI products don't hide uncertainty - they make it navigable.\n\nDesign for the unknown, not the known. \ud83e\udd16",
+      "category": "design-thinking"
     },
     {
       "angle": "The CI/CD pipeline for RAG applications needs vector store testing",
       "description": "Test embedder quality, retrieval gates, prompt versioning, hallucination checks",
-      "content": "Test embedder quality, retrieval gates, prompt versioning, hallucination checks"
+      "content": "RAG CI/CD needs: embedder tests, retrieval quality gates, prompt versioning, hallucination checks. Test the vector store, not just the LLM endpoint. #RAG #CI_CD",
+      "category": "systems-engineering"
     },
     {
       "angle": "Imposter syndrome in AI is actually competence awareness",
       "description": "The field moves fast - feeling behind means you're tracking it",
-      "content": "The field moves fast - feeling behind means you're tracking it"
+      "content": "Feeling like an imposter in AI? Good. The field moves weekly. That discomfort is competence awareness - you know enough to see the gap. The dangerous ones think they've arrived. #AI #CareerGrowth",
+      "category": "psychology"
     },
     {
       "angle": "Context window thrashing is the silent performance killer",
       "description": "Repeated context loading/unloading creates massive latency overhead",
-      "content": "Repeated context loading/unloading creates massive latency overhead"
+      "content": "LLM costs aren't just about per-token pricing. Context window thrashing (repeated context loading/unloading) creates massive latency overhead in production. Build smarter chunking strategies. #LLMOps #AIEngineering",
+      "category": "ai-news"
     },
     {
       "angle": "Open source burnout crisis - 67% of maintainers affected",
       "description": "The open source economy needs sustainable funding models",
-      "content": "The open source economy needs sustainable funding models"
+      "content": "\ud83d\udea8 OPEN SOURCE ALERT: 67% of core maintainers report burnout\n\nThis isn't sustainable. \n\nCurrent models:\n\u2022 Patreon/GitHub Sponsors = $5-50/mo\n\u2022 Corporate sponsorship = 0.1% of revenue\n\u2022 Grant funding = 6-month runway\n\nWe need:\n\u2022 Token-based patronage\n\u2022 Usage-based licensing\n\u2022 DAO governance for OSS\n\nOpen source built the internet. It's time we build sustainable economics for it.\n\nWhat's your maintainer story? \ud83d\udcac",
+      "category": "open-source"
     },
     {
       "angle": "The 4-hour rule for technical learning compounds",
       "description": "Small daily sessions beat binge-learning",
-      "content": "Small daily sessions beat binge-learning"
+      "content": "4 hours/week = 16 hours/month = 200+ hours/year. Consistency beats binge-learning. Spend 45 min daily on one technical skill, rotate monthly. #Learning #Productivity",
+      "category": "psychology"
     },
     {
       "angle": "Production AI agents still feel like research previews",
       "description": "No production guardrails, no error recovery, just hoping the prompt works",
-      "content": "No production guardrails, no error recovery, just hoping the prompt works"
+      "content": "AI agents built today feel like they're stuck in research preview mode. No production guardrails, no error recovery, just hoping the prompt works. We need agent QA frameworks, not just prompt engineering. #AIAgents #PromptEngineering",
+      "category": "ai-news"
     },
     {
       "angle": "Documentation beats features for OSS adoption",
       "description": "Projects with excellent docs get 10x more adoption",
-      "content": "Projects with excellent docs get 10x more adoption"
+      "content": "Open-source projects with excellent docs and examples get 10x more adoption than those with fancy features but sparse docs. Write the examples first; they become your docs. #OSS #DeveloperAdvocacy",
+      "category": "open-source"
     },
     {
       "angle": "Portfolio projects vs shipped products - what employers value",
       "description": "Ship one real product that solves an actual problem",
-      "content": "Ship one real product that solves an actual problem"
+      "content": "Portfolios filled with LLM demo apps get skipped. Ship one real product that solves an actual problem. Better yet: open-source something others actually use. #TechCareer #DeveloperPortfolios",
+      "category": "tech-career"
     },
     {
       "angle": "Local LLMs beat cloud for development iteration",
       "description": "Ollama + LangGraph + local vector DB = deterministic, fast, free",
-      "content": "Ollama + LangGraph + local vector DB = deterministic, fast, free"
+      "content": "My daily AI agent stack: Ollama + LangGraph + local vector DB. Cloud inference has latency and cost risks. Local gives deterministic behavior and faster iteration. Try it before you pay for API credits. #LocalAI #Productivity",
+      "category": "productivity"
     },
     {
       "angle": "The hidden value of small, focused OSS packages",
       "description": "Micro-packages that do one thing well compose better",
-      "content": "Micro-packages that do one thing well compose better"
+      "content": "The npm/left-pad lesson: small focused packages > monolithic frameworks. Composable, auditable, replaceable. AI tooling should follow the same pattern. #OpenSource #Composability",
+      "category": "open-source"
     },
     {
       "angle": "LangGraph is becoming the Rails of agent development",
       "description": "Opinionated structure that scales vs ad-hoc agent spaghetti",
-      "content": "Opinionated structure that scales vs ad-hoc agent spaghetti"
+      "content": "LangGraph feels like Rails for LLM apps - opinionated structure that scales. The alternative? Ad-hoc agent spaghetti that's impossible to debug when things go wrong in production. #LangGraph #AgentDevelopment",
+      "category": "ai-news"
     },
     {
       "angle": "Why open-sourcing AI agents is fundamentally hard",
       "description": "Stateful, prompt-dependent, tied to specific infra",
-      "content": "Stateful, prompt-dependent, tied to specific infra"
+      "content": "Open-sourcing AI agents is hard because they're stateful, prompt-dependent, and tied to specific infra. Compare to traditional OSS: pure logic, clear interfaces, easy to fork and run. #OpenSource #AIAgents",
+      "category": "open-source"
     },
     {
       "angle": "The 2026 ML engineer's daily toolkit",
       "description": "LangGraph, ChromaDB, FastAPI, Docker, GitHub Actions - no PhD required",
-      "content": "LangGraph, ChromaDB, FastAPI, Docker, GitHub Actions - no PhD required"
+      "content": "2026 ML engineer daily toolkit: LangGraph for agents, ChromaDB/pgvector for RAG, FastAPI for endpoints, Docker for reproducibility, GitHub Actions for CI. No PhD required, just shipped code. #MLEngineering #TechCareer",
+      "category": "tech-career"
     }
   ],
   "posts_generated": 15,
-  "updated_at": "2026-12-13T01:59:02.363980"
+  "updated_at": "2026-12-13T02:04:10.766163"
 }
