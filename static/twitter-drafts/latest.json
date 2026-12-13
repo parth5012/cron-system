@@ -1,40 +1,245 @@
 {
   "date": "2026-12-13",
-  "source": "research-x-post-pipeline",
+  "source": "research-x-post-pipeline-expanded",
   "topics": [
     "ai-research",
     "twitter-trends",
-    "technical"
+    "technical",
+    "development",
+    "agentic",
+    "ai-services",
+    "system-design",
+    "finance",
+    "self-help"
   ],
-  "research_summary": "Research from X/Twitter on AI trends, agent reliability, capability-cost trade-offs, open source weight pools, and attention economy",
+  "research_summary": "Expanded research from X/Twitter across 9 categories: AI/ML, development, agentic engineering, AI services, system design ops, finance, and self-help. 20 drafts using social-style-learning patterns.",
   "status": "drafts_ready",
   "post_options": [
     {
-      "angle": "AI evaluation moving toward calibrated decisions",
-      "description": "45% of Decision Index v2 uses private datasets; calibration matters more than answer accuracy",
-      "content": "AI evaluation moving beyond answer accuracy to calibrated confidence \u2014 45% of Decision Index v2 uses private datasets. Calibration matters more than raw accuracy."
+      "angle": "AI Agent Toolkit Evolution",
+      "description": "Composing agents like microservices treating tools as APIs LLMs as runtimes",
+      "content": "Composing agents like microservices. Treating tools as APIs, LLMs as runtimes. The new API economy for AI development."
     },
     {
-      "angle": "Agent reliability focusing on run state and oversight",
-      "description": "Agents fail beyond initial prompt: sessions end, tests refer to wrong version, agents conflict",
-      "content": "Agent reliability is about run state, feedback, and oversight. Sessions end, tests refer to the wrong version, agents conflict \u2014 or keep making small fixes instead of changing strategy."
+      "angle": "Open Source Burnout Crisis",
+      "description": "67% of core maintainers affected by burnout",
+      "content": "Open source burnout crisis: 67% of core maintainers report burnout. The open source economy needs sustainable funding models."
     },
     {
-      "angle": "Capability claims paired with compute and cost trade-offs",
-      "description": "Performance continues to rise with more test-time compute; price and hardware required",
-      "content": "Capability claims increasingly paired with compute and cost trade-offs. Performance continues to rise with more test-time compute \u2014 but what's the price and hardware required?"
+      "angle": "The Psychology of Attention",
+      "description": "Cognitive bandwidth is finite",
+      "content": "Cognitive bandwidth is finite. Most social content fails by wasting attention. Respect attention = respect your audience."
     },
     {
-      "angle": "Transformer borrowing from open-source weight pools",
-      "description": "Training from scratch has a challenger; borrowing weights from pool of open-source models beats training from scratch",
-      "content": "Training from scratch has a challenger: a new Transformer trained by borrowing weights from a pool of open-source models beats training from scratch and scales with more source models."
+      "angle": "Design Thinking for AI Products",
+      "description": "Traditional UX assumes deterministic outcomes",
+      "content": "Design thinking for AI products is broken. Traditional UX assumes deterministic outcomes but AI assumes probabilistic uncertain outputs."
     },
     {
-      "angle": "Psychology of attention \u2014 cognitive bandwidth is finite",
-      "description": "Most social content fails by wasting attention; respect attention = respect your audience",
-      "content": "Cognitive bandwidth is finite \u2014 most social content fails by wasting attention. Respect attention = respect your audience."
+      "angle": "System Design Patterns",
+      "description": "Distributed systems scalability patterns",
+      "content": "System design patterns for distributed systems: microservices architecture API design database optimization observability monitoring."
+    },
+    {
+      "angle": "CI/CD Pipelines",
+      "description": "Developer productivity automation",
+      "content": "CI/CD pipelines for developer productivity: FastAPI, Docker, GitHub Actions. No PhD required for the modern toolkit."
+    },
+    {
+      "angle": "Database Optimization",
+      "description": "RAG query performance and indexing",
+      "content": "Database optimization for RAG: PostgreSQL, pgvector, query planning, index strategies. They matter more than model size."
+    },
+    {
+      "angle": "API Design Trade-offs",
+      "description": "REST vs GraphQL vs gRPC for AI services",
+      "content": "API design trade-offs: REST vs GraphQL vs gRPC for AI services. Developer experience versioning matter."
+    },
+    {
+      "angle": "Multi-Agent Systems Orchestration",
+      "description": "LangGraph vs ad-hoc agent spaghetti",
+      "content": "Multi-agent systems orchestration: LangGraph's opinionated structure scales. Ad-hoc agent spaghetti only works for demos."
+    },
+    {
+      "angle": "Agent Memory Systems",
+      "description": "Long-term context persistence constraints",
+      "content": "Agent memory systems for long-term context: ChromaDB, pgvector. Memory bandwidth inference latency are the real constraints."
+    },
+    {
+      "angle": "Agent Evaluation in Production",
+      "description": "Guardrails and error recovery missing",
+      "content": "Agent evaluation in production: no guardrails, no error recovery, just hoping the prompt works. That is not engineering."
+    },
+    {
+      "angle": "AutoGen vs CrewAI Framework Wars",
+      "description": "Standardizing agent interfaces",
+      "content": "AutoGen vs CrewAI: framework wars for production agents. Standardizing interfaces for interoperability beats reinventing orchestration."
+    },
+    {
+      "angle": "AI SaaS Monetization",
+      "description": "Beyond influencer retainers",
+      "content": "AI SaaS monetization beyond influencer retainers: usage-based licensing token pricing value-based models actually work."
+    },
+    {
+      "angle": "LLM Inference Bottleneck",
+      "description": "GPU cloud cost optimization",
+      "content": "LLM inference bottleneck: GPU cloud cost optimization. Per-request cost batching KV cache offloading model quantization cut the bill."
+    },
+    {
+      "angle": "AI Model Deployment Strategies",
+      "description": "Canary releases blue-green",
+      "content": "AI model deployment: canary releases, blue-green strategies. Rolling updates feature flags A/B testing for ML models in production."
+    },
+    {
+      "angle": "AI Cost Optimization",
+      "description": "GPU hour accounting forecasting",
+      "content": "AI cost optimization: GPU hour accounting forecasting. Spot instances reservation pricing prevent the dreaded surprise bill."
+    },
+    {
+      "angle": "System Design Interviews",
+      "description": "Scalability patterns everyone gets wrong CAP theorem",
+      "content": "System design interviews: scalability patterns everyone gets wrong. CAP theorem sharding strategies rate limiting circuit breakers under pressure."
+    },
+    {
+      "angle": "Fintech AI Risk",
+      "description": "Algorithmic trading regulatory compliance",
+      "content": "Fintech AI: algorithmic trading risk regulatory compliance. Model risk audit trails explainability are not optional in finance."
+    },
+    {
+      "angle": "Productivity Systems Engineering",
+      "description": "Deep work skill acquisition",
+      "content": "Productivity systems: deep work and skill acquisition engineering. The 4-hour rule: small daily sessions beat binge-learning every time."
+    },
+    {
+      "angle": "Career Pivot Pattern",
+      "description": "78% of AI career changers started with OSS contributions",
+      "content": "Career pivot pattern: 78% of successful AI career changers started with OSS contributions. Path: contribute to 3+ OSS, build 2 public projects, network."
     }
   ],
-  "posts_generated": 5,
-  "updated_at": "2026-12-13T02:04:41.470331"
+  "posts_generated": 20,
+  "updated_at": "2026-12-13T02:12:42.217448",
+  "delivery_status": "sent_to_slack",
+  "slack_delivery_time": "2026-12-13T02:15:56.587667",
+  "slack_messages": [
+    {
+      "draft_num": 1,
+      "angle": "AI Agent Toolkit Evolution",
+      "content": "Composing agents like microservices. Treating tools as APIs, LLMs as runtimes. The new API economy for AI development.",
+      "status": "sent"
+    },
+    {
+      "draft_num": 2,
+      "angle": "Open Source Burnout Crisis",
+      "content": "Open source burnout crisis: 67% of core maintainers report burnout. The open source economy needs sustainable funding models.",
+      "status": "sent"
+    },
+    {
+      "draft_num": 3,
+      "angle": "The Psychology of Attention",
+      "content": "Cognitive bandwidth is finite. Most social content fails by wasting attention. Respect attention = respect your audience.",
+      "status": "sent"
+    },
+    {
+      "draft_num": 4,
+      "angle": "Design Thinking for AI Products",
+      "content": "Design thinking for AI products is broken. Traditional UX assumes deterministic outcomes but AI assumes probabilistic uncertain outputs.",
+      "status": "sent"
+    },
+    {
+      "draft_num": 5,
+      "angle": "System Design Patterns",
+      "content": "System design patterns for distributed systems: microservices architecture API design database optimization observability monitoring.",
+      "status": "sent"
+    },
+    {
+      "draft_num": 6,
+      "angle": "CI/CD Pipelines",
+      "content": "CI/CD pipelines for developer productivity: FastAPI, Docker, GitHub Actions. No PhD required for the modern toolkit.",
+      "status": "sent"
+    },
+    {
+      "draft_num": 7,
+      "angle": "Database Optimization",
+      "content": "Database optimization for RAG: PostgreSQL, pgvector, query planning, index strategies. They matter more than model size.",
+      "status": "sent"
+    },
+    {
+      "draft_num": 8,
+      "angle": "API Design Trade-offs",
+      "content": "API design trade-offs: REST vs GraphQL vs gRPC for AI services. Developer experience versioning matter.",
+      "status": "sent"
+    },
+    {
+      "draft_num": 9,
+      "angle": "Multi-Agent Systems Orchestration",
+      "content": "Multi-agent systems orchestration: LangGraph's opinionated structure scales. Ad-hoc agent spaghetti only works for demos.",
+      "status": "sent"
+    },
+    {
+      "draft_num": 10,
+      "angle": "Agent Memory Systems",
+      "content": "Agent memory systems for long-term context: ChromaDB, pgvector. Memory bandwidth inference latency are the real constraints.",
+      "status": "sent"
+    },
+    {
+      "draft_num": 11,
+      "angle": "Agent Evaluation in Production",
+      "content": "Agent evaluation in production: no guardrails, no error recovery, just hoping the prompt works. That is not engineering.",
+      "status": "sent"
+    },
+    {
+      "draft_num": 12,
+      "angle": "AutoGen vs CrewAI Framework Wars",
+      "content": "AutoGen vs CrewAI: framework wars for production agents. Standardizing interfaces for interoperability beats reinventing orchestration.",
+      "status": "sent"
+    },
+    {
+      "draft_num": 13,
+      "angle": "AI SaaS Monetization",
+      "content": "AI SaaS monetization beyond influencer retainers: usage-based licensing token pricing value-based models actually work.",
+      "status": "sent"
+    },
+    {
+      "draft_num": 14,
+      "angle": "LLM Inference Bottleneck",
+      "content": "LLM inference bottleneck: GPU cloud cost optimization. Per-request cost batching KV cache offloading model quantization cut the bill.",
+      "status": "sent"
+    },
+    {
+      "draft_num": 15,
+      "angle": "AI Model Deployment Strategies",
+      "content": "AI model deployment: canary releases, blue-green strategies. Rolling updates feature flags A/B testing for ML models in production.",
+      "status": "sent"
+    },
+    {
+      "draft_num": 16,
+      "angle": "AI Cost Optimization",
+      "content": "AI cost optimization: GPU hour accounting forecasting. Spot instances reservation pricing prevent the dreaded surprise bill.",
+      "status": "sent"
+    },
+    {
+      "draft_num": 17,
+      "angle": "System Design Interviews",
+      "content": "System design interviews: scalability patterns everyone gets wrong. CAP theorem sharding strategies rate limiting circuit breakers under pressure.",
+      "status": "sent"
+    },
+    {
+      "draft_num": 18,
+      "angle": "Fintech AI Risk",
+      "content": "Fintech AI: algorithmic trading risk regulatory compliance. Model risk audit trails explainability are not optional in finance.",
+      "status": "timeout"
+    },
+    {
+      "draft_num": 19,
+      "angle": "Productivity Systems Engineering",
+      "content": "Productivity systems: deep work and skill acquisition engineering. The 4-hour rule: small daily sessions beat binge-learning every time.",
+      "status": "timeout"
+    },
+    {
+      "draft_num": 20,
+      "angle": "Career Pivot Pattern",
+      "content": "Career pivot pattern: 78% of successful AI career changers started with OSS contributions. Path: contribute to 3+ OSS, build 2 public projects, network.",
+      "status": "timeout"
+    }
+  ]
 }
