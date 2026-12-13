@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-13",
+  "source": "daily-content-pipeline",
+  "topics": [
+    "ai-news",
+    "psychology",
+    "productivity",
+    "tech-career",
+    "systems-engineering",
+    "design-thinking",
+    "open-source"
+  ],
+  "research_summary": "",
+  "status": "ready",
+  "post_options": [
+    {
+      "angle": "Decision fatigue kills productivity more than distraction",
+      "description": "Reduce trivial choices to preserve mental energy for deep work",
+      "content": "Reduce trivial choices to preserve mental energy for deep work"
+    },
+    {
+      "angle": "Design thinking for AI products is broken - traditional UX assumes deterministic outcomes",
+      "description": "AI assumes probabilistic, uncertain, potentially wrong outputs",
+      "content": "AI assumes probabilistic, uncertain, potentially wrong outputs"
+    },
+    {
+      "angle": "The CI/CD pipeline for RAG applications needs vector store testing",
+      "description": "Test embedder quality, retrieval gates, prompt versioning, hallucination checks",
+      "content": "Test embedder quality, retrieval gates, prompt versioning, hallucination checks"
+    },
+    {
+      "angle": "Imposter syndrome in AI is actually competence awareness",
+      "description": "The field moves fast - feeling behind means you're tracking it",
+      "content": "The field moves fast - feeling behind means you're tracking it"
+    },
+    {
+      "angle": "Context window thrashing is the silent performance killer",
+      "description": "Repeated context loading/unloading creates massive latency overhead",
+      "content": "Repeated context loading/unloading creates massive latency overhead"
+    },
+    {
+      "angle": "Open source burnout crisis - 67% of maintainers affected",
+      "description": "The open source economy needs sustainable funding models",
+      "content": "The open source economy needs sustainable funding models"
+    },
+    {
+      "angle": "The 4-hour rule for technical learning compounds",
+      "description": "Small daily sessions beat binge-learning",
+      "content": "Small daily sessions beat binge-learning"
+    },
+    {
+      "angle": "Production AI agents still feel like research previews",
+      "description": "No production guardrails, no error recovery, just hoping the prompt works",
+      "content": "No production guardrails, no error recovery, just hoping the prompt works"
+    },
+    {
+      "angle": "Documentation beats features for OSS adoption",
+      "description": "Projects with excellent docs get 10x more adoption",
+      "content": "Projects with excellent docs get 10x more adoption"
+    },
+    {
+      "angle": "Portfolio projects vs shipped products - what employers value",
+      "description": "Ship one real product that solves an actual problem",
+      "content": "Ship one real product that solves an actual problem"
+    },
+    {
+      "angle": "Local LLMs beat cloud for development iteration",
+      "description": "Ollama + LangGraph + local vector DB = deterministic, fast, free",
+      "content": "Ollama + LangGraph + local vector DB = deterministic, fast, free"
+    },
+    {
+      "angle": "The hidden value of small, focused OSS packages",
+      "description": "Micro-packages that do one thing well compose better",
+      "content": "Micro-packages that do one thing well compose better"
+    },
+    {
+      "angle": "LangGraph is becoming the Rails of agent development",
+      "description": "Opinionated structure that scales vs ad-hoc agent spaghetti",
+      "content": "Opinionated structure that scales vs ad-hoc agent spaghetti"
+    },
+    {
+      "angle": "Why open-sourcing AI agents is fundamentally hard",
+      "description": "Stateful, prompt-dependent, tied to specific infra",
+      "content": "Stateful, prompt-dependent, tied to specific infra"
+    },
+    {
+      "angle": "The 2026 ML engineer's daily toolkit",
+      "description": "LangGraph, ChromaDB, FastAPI, Docker, GitHub Actions - no PhD required",
+      "content": "LangGraph, ChromaDB, FastAPI, Docker, GitHub Actions - no PhD required"
+    }
+  ],
+  "posts_generated": 15,
+  "updated_at": "2026-12-13T01:59:02.363980"
+}
