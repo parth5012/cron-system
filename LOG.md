@@ -192,3 +192,43 @@ values instead of keeping the first hit. Regression tests:
 
 ## 2026-11-11 02:49 UTC
 - Updated static/wayfinder/index.html: added Projects view (lowest-numbered map per project) + drill-down to project maps list.
+
+## 2026-12-15 UI redesign variants (cron-system hub)
+- Pulled latest main (already at d3662c0; pre-existing local edit in static/bid-review/index.html left untouched).
+- Delegated 6 free-model design prototypes to .tmp/ui-variants/ (01 Linear precision — Muse Ember 1.1 Free; 02 Swiss editorial — Flint 1.1 Free; 03 Command center — Hy4 hit free limit after writing complete file; 04 Bento glass — MiMo/DeepSeek hit free limit, file complete on disk; 05 Warm notebook — Iceman Free; 06 Neo-brutalist — Nemotron 3.5 Lightning Free). Ciglass Alpha / Muse Amber 1.1 Free are not in the model catalog.
+- All variants: pinned Prompt Library (/prompts) + Twitter Posts (/twitter-drafts) first; no Ad Grab / Cobalt pins; working search/tabs/copy; responsive verified via headless Chromium screenshots at 1280 and 390. Fixed post-hoc: 03 mobile pinned-card overlap, 06 JS syntax errors + missing #dropzone id + tab 'all' case + box-sizing/header overflow.
+- Variant 06 delegate overwrote LOG.md/LEARNINGS.md wholesale; restored via git checkout. Delegates must write only their assigned file.
+- Status: Review — awaiting user pick of 01-06 before implementing into homepage.py.
+
+## 2026-12-15 Homepage redesign implemented (variant 01 + all themes)
+- User picked variant 01 (Linear precision) layout, asked for colour work, then: "add em all with theme choosing option".
+- homepage.py rewritten: PINNED_PAGES (Prompt Library /prompts, Twitter Posts /twitter-drafts) rendered first; Main Pages cards, static rows with real counts, category pills, search ('/' + Esc), view tabs + mobile bottom nav, real upload (/admin/upload) + recent uploads — all in variant-01 layout.
+- Five themes via CSS tokens + <html data-theme>: mono, sky (default dark), emerald, amber, light; boot script applies saved localStorage 'cronTheme' before paint, else prefers-color-scheme. Theme <select> in page head.
+- Verified: py_compile OK; TestClient render checks (pins order, themes, search, recent, PPT hint); JS node --check OK; headless Chromium screenshots at 1280 + 390 for sky (forced) and light — clean, no overflow; pytest tests/test_homepage_share.py 25 passed; full suite excl. test_e2e_wayfinder.py 167 passed.
+- Not committed (awaiting user review). static/bid-review/index.html local edit untouched throughout.
+
+## 2026-12-15 Hosted cleanup (tiers 1-3, user-approved all)
+- Inventory: 83 dirs / 29.2 MB in static/ (.tmp/hosted-inventory.md). Deleted via git rm (staged, recoverable from history):
+  - Tier 1 exact duplicates: se-course-notes.bak (byte-identical), 2 md5-identical UUID copies in agent-harness/.
+  - Tier 2 superseded variants: tree-pricing, tree-pricing-lowbudget, freelance-projects, job-applications, content-langgraph-checkpointing-2026-11-25, polybar-workspaces/-v2/-emoji.
+  - Tier 3: sih-prompter, findings, orca, sih-arch, sih26176-report, sih-deck, interior-design-judgment, video-demo, monica-demo, se-course-notes-zip; demo.mp4 from texure-pr424/465 demos (pages+posters kept, dead <source> removed); ml-paradigms PDFs/pptx/gen script (all 3 HTML theme variants kept, ~5.2 MB of PDFs removed).
+- Result: 64 dirs (59 on homepage grid + 5 router-owned), static/ 29.2 MB -> 6.5 MB. Homepage verified (counts + kept slugs present, deleted slugs absent); test_homepage_share.py 25 passed. Empty leftover dirs pruned (incl. empty se-course-notes/reports).
+- Not committed yet, same as homepage redesign.
+
+## 2026-12-15 Prompt Library + Twitter Posts moved into Main Pages
+- User: no separate pinned section; both belong in the applications grid like the others.
+- Removed PINNED_PAGES + pinned section markup/CSS from homepage.py; added Prompt Library (/prompts) and Twitter Posts (/twitter-drafts) as first two MAIN_PAGES cards (badge "Pinned"). Main Pages count 6 -> 8. Verified via TestClient (order/no pinned markup) + screenshots; homepage tests still pass.
+
+## 2026-12-15 Removed PR / Antigravity / PWA cards from homepage Main Pages
+- User request: remove Pull Requests + Antigravity Limits from the homepage, PWA needs no dedicated listing.
+- Removed the three entries from MAIN_PAGES in homepage.py (Main Pages 8 -> 5: Prompt Library, Twitter Posts, Wayfinder, Email Triage, Engine & Cron Jobs). The /pull-requests, /antigravity, /pwa/ routes themselves still exist, just unlisted. Verified via TestClient + homepage tests (25 passed).
+
+## 2026-12-15 Deleted Pull Requests / Antigravity / PWA pages (user-confirmed "delete")
+- git rm: static/pull-requests, static/antigravity, static/pwa, pull_requests.py, antigravity.py, tests/test_pull_requests.py, tests/test_antigravity.py, tests/test_pwa_api.py.
+- main.py: removed router imports/includes, /pwa/manifest.webmanifest + /pwa/sw.js routes, router_owned entries. homepage.py ROUTER_OWNED_SLUGS cleaned.
+- Verified: TestClient /pull-requests /antigravity /pwa/ /pwa/sw.js -> 404; /, /wayfinder, /email-triage, /prompts -> 200. Kept tests have no references to deleted modules.
+
+## 2026-12-15 Static page deletion round 2 (user-marked keep-list)
+- User marked items from the 50-page keep-list. Deleted 39 dirs via git rm -rf: content posts #1-20, Marine x3, orca-rea-report, oss-research, freelance-projects-v2, job-applications-v2, mcp-probe, ml-paradigms, scratch-courses, sql-subqueries-presentation (+ its /download route in main.py), texure-pr424-demo, texure-pr465-demo, texure-state-machines, tree-pricing-interactive, video-ideas, jetbrains-glyphs, polybar-ghost-pacman, polybar-workspaces-v4.
+- Kept pages: content-youtube2x, pi-durable-research, bid-review, chat-design-patterns, comics-guide, comics-library, lint-masterclass, perfgym-lint-flow, prod-agents, system-design-plan, twitter-drafts. Non-page folders untouched (icons, uploads, JSON feeds, se-course-notes, agent-harness, vela-709-demo, fleet-new-profiles-setup) plus router apps.
+- Result: 22 dirs in static/ (19 on homepage grid), 3.1 MB. Verified: TestClient home 200, kept slugs present/deleted absent, sql download 404; pytest excl. e2e-wayfinder 98 passed.
