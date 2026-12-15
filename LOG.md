@@ -237,3 +237,17 @@ values instead of keeping the first hit. Regression tests:
 - Deleted via git rm -rf: vela-709-demo, wiki-digest, se-course-notes, content-youtube2x, daily-digest, chat-design-patterns, comics-library, agent-harness.
 - twitter-drafts removed from the Static Files grid listing (added to ROUTER_OWNED_SLUGS in homepage.py); the page itself stays live behind the Twitter Posts Main Pages card.
 - Result: 14 dirs in static/ (1.1 MB), homepage grid 10 rows. Verified TestClient: deleted URLs 404, kept URLs redirect/200, homepage tests 25 passed. Not yet committed.
+
+## 2026-12-15 Mobile app-shell overhaul (homepage, <=760px)
+- Replaced squeezed-desktop mobile CSS with an app shell: fixed-height compact header (Engine only), compact page head (stats line hidden, theme select kept), search-only sticky pill bar under header, top tab row hidden on mobile (floating dock nav replaces it), Main Pages rendered as one grouped list (44px icon tile left, title / one-line-clamped desc / Copy+Open, hairline dividers, press states), static rows tightened to the same grouped language, category pills become a horizontal chip scroller, dropzone padding reduced, floating rounded dock bottom nav with accent-selected tab + safe-area insets, tap-highlight transparent, theme-color/apple-mobile-web-app meta.
+- Desktop layout untouched. Verified headless Chromium screenshots at 390/360 (sky + light) and 1280 desktop: no horizontal overflow, no JS errors; tests/test_homepage_share.py 25 passed. Not yet committed.
+
+## 2026-12-15 Mobile app rows compacted
+- User: Main Pages cards take too much vertical space on mobile. Correct — title+desc+button-row made each app ~110px tall.
+- Mobile cards are now single 64px rows: 44px icon, title, one-line truncated description, chevron; Copy/Open foot hidden on mobile. Card titles are now links with a stretched-link overlay (whole row tappable); desktop keeps visible Copy/Open (card-foot z-index above overlay).
+- Verified headless screenshots at 390px (all 5 apps + Static header in first viewport) and 1280px desktop unchanged; homepage tests 25 passed. Uncommitted with the mobile shell.
+
+## 2026-12-15 Static files sort (date-first default)
+- extract_dir_meta now returns newest_mtime; homepage renders static rows newest-first and adds data-mtime/data-size/data-title.
+- New Sort select in the Static Files header: Newest first (default), Oldest first, Name A-Z, Largest first, Smallest first. Choice persisted in localStorage (cronSort) and applied on load; sorting reorders DOM rows in place (composes with search + category filters).
+- Verified: HTML row order newest-first (bid-review, perfgym-lint-flow, lint-masterclass, ...), JS node --check OK, screenshots 390/1280 show control, homepage tests 25 passed. Uncommitted with mobile shell.
