@@ -142,6 +142,7 @@ def extract_dir_meta(sub_path: Path) -> Dict[str, Any]:
 
     exts = sorted(list(set(f.suffix.lower().lstrip(".") for f in files if f.suffix)))[:3]
     exts_str = " • ".join(e.upper() for e in exts) if exts else "FILES"
+    newest_mtime = max((f.stat().st_mtime for f in files), default=0)
 
     return {
         "slug": slug,
@@ -154,6 +155,7 @@ def extract_dir_meta(sub_path: Path) -> Dict[str, Any]:
         "total_size": formatted_size,
         "exts": exts_str,
         "url": f"/{slug}",
+        "newest_mtime": newest_mtime,
     }
 
 
@@ -260,6 +262,11 @@ kbd{font:11px var(--mono);color:var(--muted);background:var(--surface-2);border:
 .theme-pick select{min-height:32px;padding:0 10px;border-radius:var(--r-md);border:1px solid var(--border-strong);
   background:var(--surface-2);color:var(--text);font:500 13px var(--font);cursor:pointer}
 .theme-pick select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sec-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sort-pick{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.sort-pick select{min-height:32px;padding:0 10px;border-radius:var(--r-md);border:1px solid var(--border-strong);
+  background:var(--surface-2);color:var(--text);font:500 13px var(--font);cursor:pointer}
+.sort-pick select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 14px;
   border-radius:var(--r-md);font-size:13px;font-weight:500;border:1px solid transparent;
@@ -307,7 +314,9 @@ section{margin-bottom:32px}
 .dot{width:6px;height:6px;border-radius:50%;flex:none}
 .card h3{font-size:14px;font-weight:600;margin:0;letter-spacing:-.005em}
 .card p{margin:0;color:var(--muted);font-size:13px}
-.card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px;position:relative;z-index:1}
+.card h3 a::after{content:"";position:absolute;inset:0}
+.card{position:relative}
 .card-foot .url{font:12px var(--mono);color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .icon-btn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:var(--r-sm);
   border:1px solid var(--border-strong);background:var(--surface-2);color:var(--muted);font-size:12px;font-weight:500;flex:none;
@@ -360,29 +369,73 @@ section{margin-bottom:32px}
 .bottom-nav{display:none}
 
 @media (max-width:1020px){ .grid{grid-template-columns:repeat(2,1fr)} }
+/* ---- Mobile app shell (<=760px): compact sticky header, search-only
+   sticky bar, grouped-list rows, floating dock nav. Desktop unchanged. ---- */
 @media (max-width:760px){
-  .wrap{padding:18px 16px 40px}
-  .toolbar{margin:0 -16px;padding:0 16px;top:0}
-  .toolbar-in{flex-wrap:wrap;padding:8px 0;row-gap:8px}
-  .tabs{order:2;width:100%}
-  .search{order:1;width:100%;margin-left:0}
-  .search input{height:44px;font-size:16px}
-  .pinned{grid-template-columns:1fr}
-  .grid{grid-template-columns:1fr}
-  .btn,.icon-btn,.pill,.tab{min-height:44px}
-  .theme-pick select{min-height:44px}
-  .icon-btn{min-width:44px}
-  .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;
-    background:var(--nav-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    border-top:1px solid var(--border-strong);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
-  .bottom-nav button{flex:1;min-height:44px;border-radius:var(--r-md);color:var(--muted);font-size:12px;font-weight:500;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-  .bottom-nav button svg{width:17px;height:17px}
-  .bottom-nav button[aria-selected="true"]{color:var(--text);background:var(--surface-3)}
-  body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  body{-webkit-tap-highlight-color:transparent}
+  header{flex-wrap:nowrap;height:var(--header-h);padding:0 14px}
+  .status-dot{display:none}
   .hint{display:none}
-  .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-  .row{gap:8px;padding:12px}
+  .wrap{padding:14px 14px 24px}
+  .page-head{flex-wrap:nowrap;align-items:center;margin-bottom:12px}
+  .page-head p{display:none}
+  .page-head h1{font-size:19px}
+  .page-head-right{flex:none}
+  .theme-pick{font-size:0}
+  .theme-pick select{min-height:36px;font-size:13px}
+  #resultCount{display:none}
+  .toolbar{top:var(--header-h);margin:0 -14px;padding:8px 14px}
+  .toolbar-in{min-height:0;flex-wrap:nowrap}
+  .tabs{display:none}
+  .search{width:100%;margin-left:0}
+  .search input{height:44px;font-size:16px;border-radius:999px;background:var(--surface-3)}
+  main{padding-top:16px}
+  section{margin-bottom:24px}
+  .sec-head h2{font-size:15px}
+  .sec-head p{display:none}
+  .sort-pick select{min-height:38px;font-size:13px}
+  /* Main Pages as one grouped app list (icon left, title/desc/foot right). */
+  .grid{display:block;background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:none}
+  .card{display:grid;grid-template-columns:44px minmax(0,1fr) 18px;
+    grid-template-areas:"icon title chev" "icon desc chev";
+    column-gap:12px;align-items:center;padding:10px 14px;min-height:64px;
+    border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent}
+  .card::after{content:"›";grid-area:chev;font-size:22px;line-height:1;color:var(--faint);justify-self:end}
+  .card-foot{display:none}
+  .card:last-child{border-bottom:0}
+  .card:hover{background:var(--surface-2)}
+  .card:active{background:var(--surface-3)}
+  .card-top{grid-area:icon;display:block}
+  .card .badge{display:none}
+  .mini-icon{width:44px;height:44px;border-radius:12px;font-size:19px}
+  .card h3{grid-area:title;font-size:15px;margin:0}
+  .card p{grid-area:desc;font-size:13px;line-height:1.35;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .card-foot{grid-area:foot;margin-top:6px;padding-top:0;justify-content:flex-start}
+  .card-foot .url{display:none}
+  /* Static rows: same grouped-list language, tighter rhythm. */
+  .rows{border-radius:16px}
+  .row{gap:10px;padding:12px 14px;min-height:56px}
+  .row:active{background:var(--surface-3)}
+  .row-title{font-size:14px}
+  .pills{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .pills::-webkit-scrollbar{display:none}
+  .pill{flex:none;min-height:38px}
+  .btn,.icon-btn,.open-link{min-height:40px}
+  .dropzone{padding:24px 16px;border-radius:16px}
+  /* Floating dock replaces the top tab row on mobile. */
+  .bottom-nav{display:flex;position:fixed;z-index:40;
+    left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+    background:var(--nav-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border:1px solid var(--border-strong);border-radius:22px;padding:6px;box-shadow:var(--shadow)}
+  .bottom-nav button{flex:1;min-height:48px;border-radius:16px;color:var(--muted);font-size:11px;font-weight:600;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    transition:background-color .15s ease,color .15s ease}
+  .bottom-nav button:active{background:var(--surface-3)}
+  .bottom-nav button svg{width:19px;height:19px}
+  .bottom-nav button[aria-selected="true"]{color:var(--accent-text);background:var(--accent)}
+  body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:400px){
   .pin-actions .btn{flex:1}
@@ -488,6 +541,33 @@ JS = r"""
     if(e.key==="/"&&!typing&&search){ e.preventDefault(); search.focus(); search.select(); }
     if(e.key==="Escape"&&document.activeElement===search){ search.value=""; apply(); search.blur(); }
   });
+
+  /* ---------- Static files sort (newest default, persisted) ---------- */
+  var sortSelect=document.getElementById("sortSelect");
+  var staticRows=document.getElementById("staticRows");
+  function sortRows(mode){
+    if(!staticRows) return;
+    var rows=Array.prototype.slice.call(staticRows.querySelectorAll(".row"));
+    rows.sort(function(a,b){
+      if(mode==="oldest") return (+a.getAttribute("data-mtime"))-(+b.getAttribute("data-mtime"));
+      if(mode==="name") return (a.getAttribute("data-title")||"").localeCompare(b.getAttribute("data-title")||"");
+      if(mode==="largest") return (+b.getAttribute("data-size"))-(+a.getAttribute("data-size"));
+      if(mode==="smallest") return (+a.getAttribute("data-size"))-(+b.getAttribute("data-size"));
+      return (+b.getAttribute("data-mtime"))-(+a.getAttribute("data-mtime")); /* newest */
+    });
+    rows.forEach(function(r){ staticRows.appendChild(r); });
+  }
+  if(sortSelect){
+    var savedSort=null;
+    try{ savedSort=localStorage.getItem("cronSort"); }catch(e){}
+    if(savedSort && ["newest","oldest","name","largest","smallest"].indexOf(savedSort)>-1){
+      sortSelect.value=savedSort; sortRows(savedSort);
+    }
+    sortSelect.addEventListener("change",function(){
+      sortRows(sortSelect.value);
+      try{ localStorage.setItem("cronSort",sortSelect.value); }catch(e){}
+    });
+  }
 
   /* ---------- Copy link ---------- */
   function copyText(text){
@@ -621,7 +701,7 @@ def render_homepage(static_dir: Path) -> str:
             <span class="mini-icon" aria-hidden="true">{app['icon']}</span>
             <span class="badge"><span class="dot" style="background:{BADGE_DOT_VAR.get(app['badge_color'], 'var(--muted)')}"></span>{html.escape(app['badge'])}</span>
           </div>
-          <h3>{html.escape(app['title'])}</h3>
+          <h3><a href="{html.escape(app['url'])}">{html.escape(app['title'])}</a></h3>
           <p>{html.escape(app['description'])}</p>
           <div class="card-foot">
             <span class="url">{html.escape(app['url'])}</span>
@@ -634,10 +714,11 @@ def render_homepage(static_dir: Path) -> str:
         for app in MAIN_PAGES
     ])
 
-    # Static directory rows (real data).
+    # Static directory rows (real data), newest-first by default.
+    dirs_sorted = sorted(directories, key=lambda d: d["newest_mtime"], reverse=True)
     dirs_html = "".join([
         f"""
-        <div class="row searchable" data-category="{html.escape(d['category_id'])}" data-search="{html.escape(d['title'])} {html.escape(d['slug'])} {html.escape(d['category_name'])}">
+        <div class="row searchable" data-category="{html.escape(d['category_id'])}" data-mtime="{d['newest_mtime']}" data-size="{d['total_bytes']}" data-title="{html.escape(d['slug'].lower())}" data-search="{html.escape(d['title'])} {html.escape(d['slug'])} {html.escape(d['category_name'])}">
           <div class="row-main">
             <div class="row-title">{d['category_icon']} {html.escape(d['title'])}</div>
             <div class="row-meta">{html.escape(d['category_name'])} · <span class="mono">/{html.escape(d['slug'])}</span> · {d['file_count']} files · {html.escape(d['total_size'])} · {html.escape(d['exts'])}</div>
@@ -645,7 +726,7 @@ def render_homepage(static_dir: Path) -> str:
           <button class="icon-btn copy-btn" type="button" data-copy="{html.escape(d['url'])}">Copy</button><a class="open-link" href="{html.escape(d['url'])}" aria-label="Open {html.escape(d['title'])}">Open →</a>
         </div>
         """
-        for d in directories
+        for d in dirs_sorted
     ]) or '<p style="padding:16px;color:var(--muted)">No hosted directories yet — upload assets below.</p>'
 
     # Category filter pills.
@@ -679,6 +760,9 @@ def render_homepage(static_dir: Path) -> str:
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a1120">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f4f2">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Cron System — Home</title>
 <link rel="icon" type="image/svg+xml" href="/icons/ghost.svg">
 {THEME_BOOT_SCRIPT}
@@ -739,7 +823,15 @@ def render_homepage(static_dir: Path) -> str:
     </section>
 
     <section data-section="static" aria-labelledby="staticH">
-      <div class="sec-head"><h2 id="staticH">Static Files</h2><p>Hosted folders — decks, articles, research, and assets.</p></div>
+      <div class="sec-head"><h2 id="staticH">Static Files</h2><div class="sec-tools"><p>Hosted folders — decks, articles, research, and assets.</p><label class="sort-pick">Sort
+        <select id="sortSelect" aria-label="Sort static files">
+          <option value="newest" selected>Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="name">Name A–Z</option>
+          <option value="largest">Largest first</option>
+          <option value="smallest">Smallest first</option>
+        </select>
+      </label></div></div>
       <div class="pills" role="group" aria-label="Filter static files by category">
         {categories_html}
       </div>
