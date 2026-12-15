@@ -14,8 +14,6 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from cron_engine import get_engine
-from antigravity import router as antigravity_router
-from pull_requests import router as pull_requests_router
 from wayfinder import router as wayfinder_router
 from email_triage import router as email_triage_router
 from homepage import render_homepage
@@ -232,36 +230,13 @@ async def index():
     return render_homepage(STATIC_DIR)
 
 
-# Include Wayfinder & Pull Requests routers
+# Include Wayfinder, Email Triage & Prompt Library routers
 app.include_router(wayfinder_router)
-app.include_router(pull_requests_router)
-app.include_router(antigravity_router)
 app.include_router(email_triage_router)
 app.include_router(prompt_library_router)
 app.include_router(prompt_library_page_router)
 
 
-# ---------------------------------------------------------------------------
-# PWA Routes (Manifest & Service Worker)
-# ---------------------------------------------------------------------------
-@app.get('/pwa/manifest.webmanifest')
-async def pwa_manifest():
-    manifest_path = STATIC_DIR / 'pwa' / 'manifest.webmanifest'
-    if not manifest_path.exists():
-        raise HTTPException(status_code=404, detail='Manifest not found')
-    return FileResponse(manifest_path, media_type='application/manifest+json')
-
-
-@app.get('/pwa/sw.js')
-async def pwa_sw():
-    sw_path = STATIC_DIR / 'pwa' / 'sw.js'
-    if not sw_path.exists():
-        raise HTTPException(status_code=404, detail='Service worker not found')
-    return FileResponse(
-        sw_path,
-        media_type='application/javascript',
-        headers={'Cache-Control': 'no-cache, no-store'},
-    )
 
 
 # ---------------------------------------------------------------------------
@@ -293,17 +268,6 @@ async def get_cron_logs(name: str, limit: int = 50):
 
 
 
-@app.get("/sql-subqueries-presentation/download")
-async def download_pptx():
-    """Download the SQL Subqueries PPTX presentation"""
-    pptx_path = STATIC_DIR / "sql-subqueries-presentation" / "SQL_Subqueries_Presentation.pptx"
-    if pptx_path.exists():
-        return FileResponse(
-            str(pptx_path),
-            media_type="application/vnd.openxmlformats-officedocument.presentationml.presentation",
-            filename="SQL_Subqueries_Presentation.pptx"
-        )
-    raise HTTPException(status_code=404, detail="PPTX file not found")
 
 
 def mount_static_dirs(app):
@@ -312,7 +276,7 @@ def mount_static_dirs(app):
     # These directories are served by their own routers (self-contained HTML),
     # so they must not also be mounted as raw static file trees.
     router_owned = {
-        "wayfinder", "pull-requests", "email-triage", "antigravity",
+        "wayfinder", "email-triage",
         "prompt-library",
     }
     for sub in sorted(STATIC_DIR.iterdir()):
