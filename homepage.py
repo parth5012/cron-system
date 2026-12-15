@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-ROUTER_OWNED_SLUGS = {"wayfinder", "email-triage", "prompt-library"}
+ROUTER_OWNED_SLUGS = {"wayfinder", "email-triage", "prompt-library", "twitter-drafts"}
 
 MAIN_PAGES = [
     {
