@@ -232,3 +232,8 @@ values instead of keeping the first hit. Regression tests:
 - User marked items from the 50-page keep-list. Deleted 39 dirs via git rm -rf: content posts #1-20, Marine x3, orca-rea-report, oss-research, freelance-projects-v2, job-applications-v2, mcp-probe, ml-paradigms, scratch-courses, sql-subqueries-presentation (+ its /download route in main.py), texure-pr424-demo, texure-pr465-demo, texure-state-machines, tree-pricing-interactive, video-ideas, jetbrains-glyphs, polybar-ghost-pacman, polybar-workspaces-v4.
 - Kept pages: content-youtube2x, pi-durable-research, bid-review, chat-design-patterns, comics-guide, comics-library, lint-masterclass, perfgym-lint-flow, prod-agents, system-design-plan, twitter-drafts. Non-page folders untouched (icons, uploads, JSON feeds, se-course-notes, agent-harness, vela-709-demo, fleet-new-profiles-setup) plus router apps.
 - Result: 22 dirs in static/ (19 on homepage grid), 3.1 MB. Verified: TestClient home 200, kept slugs present/deleted absent, sql download 404; pytest excl. e2e-wayfinder 98 passed.
+
+## 2026-12-15 Deletion round 3 (user-listed)
+- Deleted via git rm -rf: vela-709-demo, wiki-digest, se-course-notes, content-youtube2x, daily-digest, chat-design-patterns, comics-library, agent-harness.
+- twitter-drafts removed from the Static Files grid listing (added to ROUTER_OWNED_SLUGS in homepage.py); the page itself stays live behind the Twitter Posts Main Pages card.
+- Result: 14 dirs in static/ (1.1 MB), homepage grid 10 rows. Verified TestClient: deleted URLs 404, kept URLs redirect/200, homepage tests 25 passed. Not yet committed.
