@@ -1,6 +1,11 @@
 """
 Homepage rendering module for Cron System.
 Provides an organized, uncluttered hub separating Main Applications from Categorized Static Content and Asset Sharing.
+
+Design: variant 01 "Linear precision" (selected from 6 generated UI variants in
+.tmp/ui-variants/) with five switchable colour themes (mono / sky / emerald /
+amber / light) persisted in localStorage. Prompt Library and Twitter Posts are
+regular Main Pages cards (first in the grid), like every other application.
 """
 
 import html
@@ -9,9 +14,29 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-ROUTER_OWNED_SLUGS = {"wayfinder", "antigravity", "pull-requests", "email-triage", "pwa"}
+ROUTER_OWNED_SLUGS = {"wayfinder", "email-triage", "prompt-library"}
 
 MAIN_PAGES = [
+    {
+        "id": "prompt-library",
+        "title": "Prompt Library",
+        "badge": "Pinned",
+        "badge_color": "sky",
+        "icon": "✦",
+        "url": "/prompts",
+        "description": "Saved prompts, kept ready to reuse across every session.",
+        "category": "app",
+    },
+    {
+        "id": "twitter-posts",
+        "title": "Twitter Posts",
+        "badge": "Pinned",
+        "badge_color": "purple",
+        "icon": "✎",
+        "url": "/twitter-drafts",
+        "description": "Draft posts — review them here, then ship when they're ready.",
+        "category": "app",
+    },
     {
         "id": "wayfinder",
         "title": "Wayfinder",
@@ -20,26 +45,6 @@ MAIN_PAGES = [
         "icon": "🧭",
         "url": "/wayfinder",
         "description": "Project & execution navigator, roadmap milestones, and active initiative ticket tracking.",
-        "category": "app",
-    },
-    {
-        "id": "antigravity",
-        "title": "Antigravity Limits",
-        "badge": "Quota & Limits",
-        "badge_color": "amber",
-        "icon": "⚡",
-        "url": "/antigravity",
-        "description": "Multi-account LLM quota tracker, Google Cloud Code rate limits, cooldowns & token metrics.",
-        "category": "app",
-    },
-    {
-        "id": "pull-requests",
-        "title": "Pull Requests",
-        "badge": "Code Review",
-        "badge_color": "purple",
-        "icon": "🔀",
-        "url": "/pull-requests",
-        "description": "GitHub PR review dashboard, active branch monitoring, and automated diff inspection.",
         "category": "app",
     },
     {
@@ -53,16 +58,6 @@ MAIN_PAGES = [
         "category": "app",
     },
     {
-        "id": "pwa",
-        "title": "Cron App (PWA)",
-        "badge": "Mobile Shell",
-        "badge_color": "indigo",
-        "icon": "📱",
-        "url": "/pwa/",
-        "description": "Installable Progressive Web App shell with offline caching, mobile navigation, and app icons.",
-        "category": "app",
-    },
-    {
         "id": "cron-jobs",
         "title": "Engine & Cron Jobs",
         "badge": "Background Daemon",
@@ -73,6 +68,16 @@ MAIN_PAGES = [
         "category": "app",
     },
 ]
+
+# Badge dot colour per MAIN_PAGES badge_color, mapped to theme tokens.
+BADGE_DOT_VAR = {
+    "sky": "var(--info)",
+    "amber": "var(--warn)",
+    "purple": "var(--rose)",
+    "emerald": "var(--emerald)",
+    "indigo": "var(--muted)",
+    "slate": "var(--faint)",
+}
 
 CATEGORIES = [
     {"id": "all", "name": "All Files", "icon": "📂"},
@@ -106,15 +111,15 @@ def extract_dir_meta(sub_path: Path) -> Dict[str, Any]:
     slug = sub_path.name
     files = [f for f in sub_path.rglob("*") if f.is_file()]
     total_bytes = sum(f.stat().st_size for f in files)
-    
+
     size_mb = total_bytes / (1024 * 1024)
     size_kb = total_bytes / 1024
     formatted_size = (
         f"{size_mb:.2f} MB" if total_bytes > 1024 * 1024 else f"{size_kb:.2f} KB"
     )
-    
+
     cat_id, cat_name, cat_icon = categorize_slug(slug)
-    
+
     title = ""
     idx = sub_path / "index.html"
     if idx.exists():
@@ -131,7 +136,7 @@ def extract_dir_meta(sub_path: Path) -> Dict[str, Any]:
                 title = t
         except Exception:
             pass
-            
+
     if not title:
         title = slug.replace("content-", "").replace("-", " ").title()
 
@@ -152,11 +157,444 @@ def extract_dir_meta(sub_path: Path) -> Dict[str, Any]:
     }
 
 
+# ---------------------------------------------------------------------------
+# Styles — variant 01 "Linear precision" tokens × 5 themes.
+# Default (no data-theme / sky): deep slate + sky accent. Set
+# <html data-theme="mono|sky|emerald|amber|light"> to switch; the inline
+# script in <head> applies the saved choice before first paint.
+# ---------------------------------------------------------------------------
+CSS = r"""
+:root,[data-theme="sky"]{
+  color-scheme:dark;
+  --bg:#0a1120; --surface:#101a2e; --surface-2:#16233c; --surface-3:#1d2f4f;
+  --border:rgba(148,197,255,.14); --border-strong:rgba(148,197,255,.26);
+  --text:#eaf2ff; --muted:#9db4d4; --faint:#67809f;
+  --accent:#38bdf8; --accent-text:#082f49; --accent-hover:#7dd3fc;
+  --header-bg:rgba(10,17,32,.85); --nav-bg:rgba(13,22,40,.92);
+  --sel:rgba(56,189,248,.35);
+  --ok:#4ade80; --warn:#facc15; --info:#7dd3fc; --rose:#fda4af; --emerald:#6ee7b7;
+}
+[data-theme="mono"]{
+  color-scheme:dark;
+  --bg:#0a0a0b; --surface:#111113; --surface-2:#161618; --surface-3:#1c1c1f;
+  --border:rgba(255,255,255,.08); --border-strong:rgba(255,255,255,.14);
+  --text:#ededed; --muted:#a1a1aa; --faint:#71717a;
+  --accent:#ededed; --accent-text:#0a0a0b; --accent-hover:#ffffff;
+  --header-bg:rgba(10,10,11,.82); --nav-bg:rgba(16,16,18,.92);
+  --sel:rgba(255,255,255,.22);
+  --ok:#4ade80; --warn:#facc15; --info:#7dd3fc; --rose:#fda4af; --emerald:#6ee7b7;
+}
+[data-theme="emerald"]{
+  color-scheme:dark;
+  --bg:#07110d; --surface:#0c1a14; --surface-2:#12241b; --surface-3:#1a3325;
+  --border:rgba(110,231,183,.16); --border-strong:rgba(110,231,183,.3);
+  --text:#ecfdf5; --muted:#a3c4b2; --faint:#6b9080;
+  --accent:#34d399; --accent-text:#022c22; --accent-hover:#6ee7b7;
+  --header-bg:rgba(7,17,13,.85); --nav-bg:rgba(10,24,18,.92);
+  --sel:rgba(52,211,153,.35);
+  --ok:#4ade80; --warn:#facc15; --info:#7dd3fc; --rose:#fda4af; --emerald:#6ee7b7;
+}
+[data-theme="amber"]{
+  color-scheme:dark;
+  --bg:#140f08; --surface:#1d170e; --surface-2:#29200f; --surface-3:#362a16;
+  --border:rgba(251,191,36,.16); --border-strong:rgba(251,191,36,.3);
+  --text:#fff7e6; --muted:#cfbc96; --faint:#9a8a68;
+  --accent:#fbbf24; --accent-text:#451a03; --accent-hover:#fcd34d;
+  --header-bg:rgba(20,15,8,.85); --nav-bg:rgba(24,18,10,.92);
+  --sel:rgba(251,191,36,.35);
+  --ok:#4ade80; --warn:#facc15; --info:#7dd3fc; --rose:#fda4af; --emerald:#6ee7b7;
+}
+[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4f4f2; --surface:#ffffff; --surface-2:#ececea; --surface-3:#e2e2de;
+  --border:rgba(15,23,42,.12); --border-strong:rgba(15,23,42,.2);
+  --text:#111827; --muted:#4b5563; --faint:#8a94a6;
+  --accent:#2563eb; --accent-text:#ffffff; --accent-hover:#1d4ed8;
+  --header-bg:rgba(255,255,255,.85); --nav-bg:rgba(255,255,255,.94);
+  --sel:rgba(37,99,235,.25);
+  --ok:#16a34a; --warn:#d97706; --info:#0284c7; --rose:#e11d48; --emerald:#059669;
+}
+:root{
+  --r-lg:12px; --r-md:8px; --r-sm:6px;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.25);
+  --header-h:52px; --toolbar-h:49px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+:root[data-theme="light"]{--shadow:0 1px 2px rgba(15,23,42,.07),0 8px 24px rgba(15,23,42,.08)}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:400 14px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+::selection{background:var(--sel)}
+.skip{position:absolute;left:-9999px;top:0;background:var(--text);color:var(--accent-text);padding:8px 12px;z-index:99}
+.skip:focus{left:8px;top:8px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+
+/* Header */
+header{position:sticky;top:0;z-index:40;min-height:var(--header-h);display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;
+  padding:8px 20px;background:var(--header-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px;letter-spacing:-.01em;white-space:nowrap}
+.mark{width:24px;height:24px;border-radius:6px;background:var(--surface-3);border:1px solid var(--border-strong);
+  display:grid;place-items:center;font:600 11px var(--mono);color:var(--text)}
+.brand span{color:var(--faint);font-weight:400}
+header .spacer{flex:1}
+.hdr-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hint{display:flex;align-items:center;gap:6px;color:var(--faint);font-size:12px}
+kbd{font:11px var(--mono);color:var(--muted);background:var(--surface-2);border:1px solid var(--border-strong);
+  border-bottom-width:2px;border-radius:5px;padding:1px 5px;min-width:20px;text-align:center}
+.status-dot{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.status-dot i{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
+
+.wrap{max-width:1240px;margin:0 auto;padding:24px 20px 64px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.page-head h1{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0}
+.page-head p{margin:2px 0 0;color:var(--faint);font-size:13px}
+.page-head-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#resultCount{font:12px var(--mono);color:var(--faint)}
+.theme-pick{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.theme-pick select{min-height:32px;padding:0 10px;border-radius:var(--r-md);border:1px solid var(--border-strong);
+  background:var(--surface-2);color:var(--text);font:500 13px var(--font);cursor:pointer}
+.theme-pick select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 14px;
+  border-radius:var(--r-md);font-size:13px;font-weight:500;border:1px solid transparent;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.btn-primary{background:var(--accent);color:var(--accent-text)}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-ghost{background:var(--surface-2);border-color:var(--border-strong);color:var(--text)}
+.btn-ghost:hover{background:var(--surface-3)}
+.btn.copied{color:var(--ok);border-color:var(--ok)}
+
+/* Toolbar */
+.toolbar{position:sticky;top:var(--header-h);z-index:30;margin:0 -20px;padding:0 20px;
+  background:var(--header-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.toolbar-in{display:flex;align-items:center;gap:16px;min-height:var(--toolbar-h);max-width:1240px;margin:0 auto}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:6px 10px;font-size:13px;color:var(--muted);border-radius:6px;white-space:nowrap;min-height:36px;
+  display:inline-flex;align-items:center;transition:color .15s ease,background-color .15s ease}
+.tab:hover{color:var(--text)}
+.tab[aria-selected="true"]{color:var(--text);background:var(--surface-3);box-shadow:inset 0 0 0 1px var(--border-strong)}
+.search{margin-left:auto;position:relative;flex:none;width:280px}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--faint);pointer-events:none}
+.search input{width:100%;height:36px;background:var(--surface-2);border:1px solid var(--border-strong);border-radius:var(--r-md);
+  color:var(--text);font:400 14px var(--font);padding:0 34px 0 32px;transition:border-color .15s ease,background-color .15s ease}
+.search input::placeholder{color:var(--faint)}
+.search input:focus{outline:none;border-color:var(--accent);background:var(--surface-3)}
+.search kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%)}
+
+/* Sections */
+main{padding-top:24px}
+section{margin-bottom:32px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.sec-head h2{font-size:14px;font-weight:600;margin:0;letter-spacing:-.01em}
+.sec-head p{margin:0;color:var(--faint);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;
+  display:flex;flex-direction:column;gap:8px;transition:border-color .15s ease,background-color .15s ease}
+.card:hover{border-color:var(--border-strong);background:var(--surface-2)}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mini-icon{width:30px;height:30px;border-radius:7px;background:var(--surface-3);border:1px solid var(--border);
+  display:grid;place-items:center;font-size:15px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);border:1px solid var(--border);
+  border-radius:999px;padding:2px 8px;white-space:nowrap}
+.dot{width:6px;height:6px;border-radius:50%;flex:none}
+.card h3{font-size:14px;font-weight:600;margin:0;letter-spacing:-.005em}
+.card p{margin:0;color:var(--muted);font-size:13px}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px}
+.card-foot .url{font:12px var(--mono);color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icon-btn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:var(--r-sm);
+  border:1px solid var(--border-strong);background:var(--surface-2);color:var(--muted);font-size:12px;font-weight:500;flex:none;
+  transition:color .15s ease,border-color .15s ease,background-color .15s ease}
+.icon-btn:hover{color:var(--text);background:var(--surface-3)}
+.icon-btn.copied{color:var(--ok);border-color:var(--ok)}
+.open-link{font-size:12px;color:var(--muted);display:inline-flex;gap:4px;align-items:center;min-height:32px;padding:0 4px}
+.open-link:hover{color:var(--text)}
+
+/* Category pills + static list */
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.pill{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface-2);
+  color:var(--muted);font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:6px;
+  transition:color .15s ease,background-color .15s ease,border-color .15s ease}
+.pill:hover{color:var(--text)}
+.pill[aria-pressed="true"]{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.pill .n{font:11px var(--mono);opacity:.75}
+.rows{border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--surface-2)}
+.row-main{flex:1;min-width:0}
+.row-title{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-meta{font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-meta .mono{font-family:var(--mono)}
+
+/* Upload */
+.dropzone{border:1.5px dashed var(--border-strong);border-radius:var(--r-lg);background:var(--surface);
+  padding:36px 20px;text-align:center;cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
+.dropzone:hover,.dropzone.drag{border-color:var(--accent);background:var(--surface-2)}
+.dropzone h3{margin:10px 0 4px;font-size:14px;font-weight:600}
+.dropzone p{margin:0;color:var(--muted);font-size:13px}
+.dropzone .types{font-size:12px;color:var(--faint);margin-top:6px}
+.file-list{list-style:none;margin:12px 0 0;padding:0;text-align:left;display:none;flex-direction:column;gap:6px}
+.file-list.show{display:flex}
+.file-list li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface-2);border:1px solid var(--border);
+  border-radius:var(--r-md);padding:8px 12px;font-size:13px}
+.file-list .fname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-list .fsize{font:12px var(--mono);color:var(--faint)}
+.file-list .fstatus{font-size:12px;color:var(--muted)}
+.recent-head{font-size:14px;font-weight:600;margin:22px 0 4px}
+.empty{display:none;border:1px dashed var(--border-strong);border-radius:var(--r-lg);padding:32px 20px;text-align:center;color:var(--muted)}
+.empty.show{display:block}
+.empty strong{color:var(--text);display:block;margin-bottom:4px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);z-index:60;
+  background:var(--surface-3);border:1px solid var(--border-strong);color:var(--text);border-radius:999px;
+  padding:9px 16px;font-size:13px;box-shadow:var(--shadow);opacity:0;pointer-events:none;
+  transition:opacity .18s ease,transform .18s ease}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.bottom-nav{display:none}
+
+@media (max-width:1020px){ .grid{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:760px){
+  .wrap{padding:18px 16px 40px}
+  .toolbar{margin:0 -16px;padding:0 16px;top:0}
+  .toolbar-in{flex-wrap:wrap;padding:8px 0;row-gap:8px}
+  .tabs{order:2;width:100%}
+  .search{order:1;width:100%;margin-left:0}
+  .search input{height:44px;font-size:16px}
+  .pinned{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+  .btn,.icon-btn,.pill,.tab{min-height:44px}
+  .theme-pick select{min-height:44px}
+  .icon-btn{min-width:44px}
+  .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:var(--nav-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-top:1px solid var(--border-strong);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+  .bottom-nav button{flex:1;min-height:44px;border-radius:var(--r-md);color:var(--muted);font-size:12px;font-weight:500;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .bottom-nav button svg{width:17px;height:17px}
+  .bottom-nav button[aria-selected="true"]{color:var(--text);background:var(--surface-3)}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  .hint{display:none}
+  .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .row{gap:8px;padding:12px}
+}
+@media (max-width:400px){
+  .pin-actions .btn{flex:1}
+  .page-head h1{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+"""
+
+# Applied in <head> before first paint so the saved theme never flashes.
+THEME_BOOT_SCRIPT = r"""
+<script>
+(function(){try{var t=localStorage.getItem('cronTheme');if(!t){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'sky';}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='sky';}})();
+</script>
+"""
+
+JS = r"""
+(function(){
+  "use strict";
+  /* ---------- Theme picker ---------- */
+  var themeSelect=document.getElementById("themeSelect");
+  function setTheme(t,announce){
+    document.documentElement.dataset.theme=t;
+    try{localStorage.setItem("cronTheme",t);}catch(e){}
+    if(themeSelect) themeSelect.value=t;
+    if(announce) showToast("Theme: "+t);
+  }
+  if(themeSelect){
+    themeSelect.value=document.documentElement.dataset.theme||"sky";
+    themeSelect.addEventListener("change",function(){ setTheme(themeSelect.value,true); });
+  }
+
+  var view="all", cat="all";
+  var search=document.getElementById("searchInput");
+  var countEl=document.getElementById("resultCount");
+  var empty=document.getElementById("emptyState");
+  var toast=document.getElementById("toast");
+  var toastTimer=null;
+  function showToast(msg){
+    toast.textContent=msg; toast.classList.add("show");
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){toast.classList.remove("show");},1800);
+  }
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function apply(){
+    if(!search) return;
+    var q=search.value.trim().toLowerCase();
+    var visible=0;
+    document.querySelectorAll(".searchable").forEach(function(el){
+      var hay=(el.getAttribute("data-search")||"")+" "+el.textContent.toLowerCase();
+      var matchQ=!q||hay.indexOf(q)>-1;
+      var sec=el.closest("[data-section]");
+      var catOk=true;
+      if(sec&&sec.getAttribute("data-section")==="static"&&el.getAttribute("data-category")){
+        catOk=(cat==="all"||el.getAttribute("data-category")===cat);
+      }
+      var show=matchQ&&catOk;
+      el.hidden=!show;
+      if(show) visible++;
+    });
+    document.querySelectorAll("[data-section]").forEach(function(sec){
+      var name=sec.getAttribute("data-section");
+      var viewOk=(view==="all"||view===name);
+      var anyVisible=sec.querySelector(".searchable:not([hidden])")!==null;
+      var filtered=q||(name==="static"&&cat!=="all");
+      sec.hidden=!viewOk||(filtered&&!anyVisible&&viewOk);
+    });
+    empty.classList.toggle("show",visible===0);
+    countEl.textContent=(q||cat!=="all") ? visible+" result"+(visible===1?"":"s") : "";
+  }
+  function setView(v){
+    view=v;
+    document.querySelectorAll(".tabs .tab, .bottom-nav button").forEach(function(b){
+      if(b.getAttribute("data-view")) b.setAttribute("aria-selected", b.getAttribute("data-view")===v?"true":"false");
+    });
+    apply();
+  }
+  document.querySelectorAll("[data-view]").forEach(function(b){
+    b.addEventListener("click",function(){ setView(b.getAttribute("data-view")); });
+  });
+  if(location.hash){
+    var h=location.hash.replace("#","");
+    if(["all","main","static","upload"].indexOf(h)>-1) view=h;
+  }
+  document.querySelectorAll(".pill").forEach(function(p){
+    p.addEventListener("click",function(){
+      cat=p.getAttribute("data-cat");
+      document.querySelectorAll(".pill").forEach(function(x){x.setAttribute("aria-pressed",x===p?"true":"false");});
+      if(cat!=="all"&&view!=="static") setView("static"); else apply();
+    });
+  });
+  if(search) search.addEventListener("input",apply);
+  var clearBtn=document.getElementById("clearSearch");
+  if(clearBtn) clearBtn.addEventListener("click",function(){
+    search.value=""; cat="all";
+    document.querySelectorAll(".pill").forEach(function(x){x.setAttribute("aria-pressed",x.getAttribute("data-cat")==="all"?"true":"false");});
+    search.focus(); apply();
+  });
+  document.addEventListener("keydown",function(e){
+    var tag=(e.target&&e.target.tagName)||"";
+    var typing=tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT";
+    if(e.key==="/"&&!typing&&search){ e.preventDefault(); search.focus(); search.select(); }
+    if(e.key==="Escape"&&document.activeElement===search){ search.value=""; apply(); search.blur(); }
+  });
+
+  /* ---------- Copy link ---------- */
+  function copyText(text){
+    if(navigator.clipboard&&navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    return new Promise(function(res){
+      var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{document.execCommand("copy");}catch(_){}
+      document.body.removeChild(ta); res();
+    });
+  }
+  function bindCopy(scope){
+    (scope||document).querySelectorAll(".copy-btn").forEach(function(btn){
+      if(btn.dataset.bound) return; btn.dataset.bound="1";
+      btn.addEventListener("click",function(){
+        var path=btn.getAttribute("data-copy");
+        var url=path.charAt(0)==="/"?location.origin+path:path;
+        copyText(url).then(function(){
+          var old=btn.textContent; btn.textContent="Copied ✓"; btn.classList.add("copied");
+          showToast("Link copied — "+path);
+          setTimeout(function(){ btn.textContent=old; btn.classList.remove("copied"); },1600);
+        });
+      });
+    });
+  }
+  bindCopy(document);
+
+  /* ---------- Upload & share (real /admin/upload) ---------- */
+  var dz=document.getElementById("dropzone"), fi=document.getElementById("fileInput"),
+      list=document.getElementById("uploadList"), recentList=document.getElementById("recentList"),
+      recentEmpty=document.getElementById("recentEmpty"), statusEl=document.getElementById("uploadStatus");
+  function fmt(n){ if(n<1024) return n+" B"; if(n<1048576) return (n/1024).toFixed(1)+" KB"; return (n/1048576).toFixed(2)+" MB"; }
+  function fileActions(url){
+    return '<span style="display:flex;gap:6px;flex-wrap:wrap">'
+      +'<a class="btn btn-ghost" href="'+esc(url)+'" target="_blank" rel="noopener">View ↗</a>'
+      +'<a class="btn btn-ghost" href="'+esc(url)+'" download>Download</a>'
+      +'<button type="button" class="btn btn-ghost copy-btn" data-copy="'+esc(url)+'">Copy link</button></span>';
+  }
+  async function uploadOne(file,pwd){
+    var li=document.createElement("li");
+    li.className="searchable"; li.setAttribute("data-search",file.name);
+    li.innerHTML='<span class="fname">'+esc(file.name)+'</span><span class="fsize">'+fmt(file.size)+'</span><span class="fstatus">Uploading…</span>';
+    list.prepend(li); list.classList.add("show");
+    var fd=new FormData(); fd.append("file",file);
+    try{
+      var res=await fetch("/admin/upload",{method:"POST",headers:{"X-Admin-Secret":pwd},body:fd});
+      var data=await res.json();
+      if(res.ok){
+        li.innerHTML='<span class="fname">✓ '+esc(data.filename)+'</span>'+fileActions(data.url);
+        if(statusEl){statusEl.textContent="Uploaded — shareable URL ready.";}
+        showToast("Uploaded "+data.filename);
+      }else{
+        li.innerHTML='<span class="fname">'+esc(file.name)+'</span><span class="fstatus">'+esc(data.detail||("HTTP "+res.status))+'</span>';
+        if(res.status===401){ try{sessionStorage.removeItem("admin_secret");}catch(e){} }
+      }
+    }catch(e){
+      li.innerHTML='<span class="fname">'+esc(file.name)+'</span><span class="fstatus">Failed: '+esc(e.message)+'</span>';
+    }
+    bindCopy(li); apply();
+  }
+  async function uploadFiles(fileList){
+    var pwd=null;
+    try{ pwd=sessionStorage.getItem("admin_secret"); }catch(e){}
+    if(!pwd){
+      pwd=prompt("Enter admin secret:");
+      if(!pwd) return;
+      try{ sessionStorage.setItem("admin_secret",pwd); }catch(e){}
+    }
+    for(var i=0;i<fileList.length;i++) await uploadOne(fileList[i],pwd);
+    loadRecent();
+  }
+  async function loadRecent(){
+    if(!recentList) return;
+    try{
+      var res=await fetch("/admin/static/uploads/status");
+      if(!res.ok) return;
+      var data=await res.json();
+      var files=(data.files||[]).slice(0,15);
+      if(!files.length) return;
+      if(recentEmpty) recentEmpty.hidden=true;
+      recentList.innerHTML=files.map(function(f){
+        var url="/uploads/"+encodeURIComponent(f.name).replace(/%2F/g,"/");
+        return '<li class="searchable" data-search="'+esc(f.name)+'"><span class="fname">📄 '+esc(f.name)+'</span><span class="fsize">'+fmt(f.size)+'</span>'+fileActions(url)+'</li>';
+      }).join("");
+      recentList.classList.add("show");
+      bindCopy(recentList); apply();
+    }catch(e){}
+  }
+  if(dz&&fi){
+    dz.addEventListener("click",function(e){ if(!e.target.closest("a,button,li")) fi.click(); });
+    dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fi.click(); }});
+    fi.addEventListener("change",function(){ if(fi.files.length) uploadFiles(fi.files); fi.value=""; });
+    ["dragenter","dragover"].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.add("drag"); }); });
+    ["dragleave","drop"].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.remove("drag"); }); });
+    dz.addEventListener("drop",function(e){ if(e.dataTransfer&&e.dataTransfer.files.length) uploadFiles(e.dataTransfer.files); });
+  }
+  loadRecent();
+  apply();
+})();
+"""
+
+
 def render_homepage(static_dir: Path) -> str:
     directories: List[Dict[str, Any]] = []
     total_files = 0
     total_bytes_all = 0
-    
+
     if static_dir.exists():
         for sub in sorted(static_dir.iterdir()):
             if sub.is_dir() and sub.name not in ROUTER_OWNED_SLUGS:
@@ -171,930 +609,178 @@ def render_homepage(static_dir: Path) -> str:
         else f"{total_bytes_all / 1024:.2f} KB"
     )
 
-    # Category counts
     cat_counts: Dict[str, int] = {}
     for d in directories:
         cat_counts[d["category_id"]] = cat_counts.get(d["category_id"], 0) + 1
 
-    # Render Main Apps Cards
+    # Main app cards (Prompt Library + Twitter Posts first, like all others).
     main_cards_html = "".join([
         f"""
-        <div class="main-card" data-app-id="{html.escape(app['id'])}" data-search="{html.escape(app['title'])} {html.escape(app['description'])}">
-            <div class="main-card-header">
-                <span class="main-icon">{app['icon']}</span>
-                <span class="badge badge-{app['badge_color']}">{html.escape(app['badge'])}</span>
-            </div>
-            <h3 class="main-title">{html.escape(app['title'])}</h3>
-            <p class="main-desc">{html.escape(app['description'])}</p>
-            <div class="card-actions">
-                <a class="btn btn-primary" href="{html.escape(app['url'])}">Launch App ↗</a>
-                <button class="btn btn-ghost" data-copy-url="{html.escape(app['url'])}">Copy link</button>
-            </div>
-        </div>
+        <article class="card searchable" data-search="{html.escape(app['title'])} {html.escape(app['description'])} {html.escape(app['url'])}">
+          <div class="card-top">
+            <span class="mini-icon" aria-hidden="true">{app['icon']}</span>
+            <span class="badge"><span class="dot" style="background:{BADGE_DOT_VAR.get(app['badge_color'], 'var(--muted)')}"></span>{html.escape(app['badge'])}</span>
+          </div>
+          <h3>{html.escape(app['title'])}</h3>
+          <p>{html.escape(app['description'])}</p>
+          <div class="card-foot">
+            <span class="url">{html.escape(app['url'])}</span>
+            <span style="display:flex;gap:6px;align-items:center">
+              <button class="icon-btn copy-btn" type="button" data-copy="{html.escape(app['url'])}">Copy</button><a class="open-link" href="{html.escape(app['url'])}">Open →</a>
+            </span>
+          </div>
+        </article>
         """
         for app in MAIN_PAGES
     ])
 
-    # Render Static Directory Cards
+    # Static directory rows (real data).
     dirs_html = "".join([
         f"""
-        <div class="dir-card" data-slug="{html.escape(d['slug'])}" data-category="{html.escape(d['category_id'])}" data-search="{html.escape(d['title'])} {html.escape(d['slug'])} {html.escape(d['category_name'])}">
-            <div class="dir-card-header">
-                <span class="category-pill">{d['category_icon']} {html.escape(d['category_name'])}</span>
-                <span class="ext-pill">{html.escape(d['exts'])}</span>
-            </div>
-            <h3 class="dir-title"><a href="{html.escape(d['url'])}">{html.escape(d['title'])}</a></h3>
-            <div class="slug-badge"><code>/{html.escape(d['slug'])}</code></div>
-            <p class="dir-meta">{d['file_count']} files • {d['total_size']}</p>
-            <div class="card-actions">
-                <a class="btn" href="{html.escape(d['url'])}">Open ↗</a>
-                <button class="btn ghost" data-copy-url="{html.escape(d['url'])}">Copy link</button>
-            </div>
+        <div class="row searchable" data-category="{html.escape(d['category_id'])}" data-search="{html.escape(d['title'])} {html.escape(d['slug'])} {html.escape(d['category_name'])}">
+          <div class="row-main">
+            <div class="row-title">{d['category_icon']} {html.escape(d['title'])}</div>
+            <div class="row-meta">{html.escape(d['category_name'])} · <span class="mono">/{html.escape(d['slug'])}</span> · {d['file_count']} files · {html.escape(d['total_size'])} · {html.escape(d['exts'])}</div>
+          </div>
+          <button class="icon-btn copy-btn" type="button" data-copy="{html.escape(d['url'])}">Copy</button><a class="open-link" href="{html.escape(d['url'])}" aria-label="Open {html.escape(d['title'])}">Open →</a>
         </div>
         """
         for d in directories
-    ]) or "<p class='empty'>No hosted directories yet — upload assets below.</p>"
+    ]) or '<p style="padding:16px;color:var(--muted)">No hosted directories yet — upload assets below.</p>'
 
-    # Render Category Filter Pills
-    filter_pills_html = []
-    # All button
-    filter_pills_html.append(
-        f'<button class="filter-btn active" data-filter="all">All <span class="filter-count">{len(directories)}</span></button>'
-    )
+    # Category filter pills.
+    filter_pills_html = [
+        f'<button class="pill" type="button" data-cat="all" aria-pressed="true">All Files <span class="n">{len(directories)}</span></button>'
+    ]
     for cat in CATEGORIES:
         if cat["id"] == "all":
             continue
         count = cat_counts.get(cat["id"], 0)
         if count > 0:
             filter_pills_html.append(
-                f'<button class="filter-btn" data-filter="{cat["id"]}">{cat["icon"]} {html.escape(cat["name"])} <span class="filter-count">{count}</span></button>'
+                f'<button class="pill" type="button" data-cat="{cat["id"]}" aria-pressed="false">{html.escape(cat["name"])} <span class="n">{count}</span></button>'
             )
     categories_html = "".join(filter_pills_html)
 
+    theme_options = "".join([
+        f'<option value="{html.escape(t)}"{" selected" if t == "sky" else ""}>{label}</option>'
+        for t, label in [
+            ("sky", "Sky"),
+            ("mono", "Mono"),
+            ("emerald", "Emerald"),
+            ("amber", "Amber"),
+            ("light", "Light"),
+        ]
+    ])
+
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="sky">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>⚡ Cron System - AI-OS Hub & Content Gateway</title>
-    <link rel="icon" type="image/svg+xml" href="/icons/ghost.svg">
-    <style>
-        :root {{
-            --bg: #0b0f19;
-            --bg-surface: #111827;
-            --bg-elevated: #1a2234;
-            --border: #1f293d;
-            --border-hover: #38bdf8;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --text-dim: #64748b;
-            --primary: #38bdf8;
-            --primary-hover: #0284c7;
-            --primary-glow: rgba(56, 189, 248, 0.15);
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --radius-sm: 8px;
-            --radius-md: 12px;
-            --radius-lg: 16px;
-            --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        }}
-        @media (prefers-color-scheme: light) {{
-            :root {{
-                --bg: #f8fafc;
-                --bg-surface: #ffffff;
-                --bg-elevated: #f1f5f9;
-                --border: #e2e8f0;
-                --border-hover: #0284c7;
-                --text-main: #0f172a;
-                --text-muted: #64748b;
-                --text-dim: #94a3b8;
-                --primary: #0284c7;
-                --primary-hover: #0369a1;
-                --primary-glow: rgba(2, 132, 199, 0.12);
-            }}
-        }}
-        * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-        body {{
-            font-family: var(--font);
-            background: var(--bg);
-            color: var(--text-main);
-            min-height: 100vh;
-            padding: 24px 16px;
-            line-height: 1.5;
-        }}
-        .container {{
-            max-width: 1120px;
-            margin: 0 auto;
-        }}
-
-        /* Header */
-        header.top-header {{
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            padding-bottom: 20px;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 24px;
-        }}
-        .brand-group {{
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }}
-        .brand-icon {{
-            font-size: 2rem;
-            background: var(--bg-surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            width: 52px;
-            height: 52px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-        }}
-        .brand-text h1 {{
-            font-size: 1.65rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            color: var(--text-main);
-        }}
-        .brand-text p {{
-            font-size: 0.88rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }}
-        .header-meta {{
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            align-items: center;
-        }}
-        .status-badge {{
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(16, 185, 129, 0.1);
-            color: var(--success);
-            border: 1px solid rgba(16, 185, 129, 0.25);
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 0.82rem;
-            font-weight: 600;
-        }}
-        .status-pulse {{
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--success);
-            box-shadow: 0 0 8px var(--success);
-        }}
-        .stats-summary {{
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            background: var(--bg-surface);
-            border: 1px solid var(--border);
-            padding: 6px 14px;
-            border-radius: 999px;
-        }}
-
-        /* Navigation Switcher Tabs */
-        .view-switcher {{
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
-            padding: 4px;
-            background: var(--bg-surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            width: fit-content;
-        }}
-        .view-tab {{
-            background: transparent;
-            border: none;
-            color: var(--text-muted);
-            padding: 8px 16px;
-            border-radius: var(--radius-sm);
-            font-size: 0.9rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }}
-        .view-tab:hover {{
-            color: var(--text-main);
-            background: rgba(255, 255, 255, 0.05);
-        }}
-        .view-tab.active {{
-            background: var(--primary);
-            color: #000;
-            box-shadow: 0 2px 8px var(--primary-glow);
-        }}
-
-        /* Search Toolbar */
-        .toolbar {{
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 28px;
-            position: relative;
-        }}
-        .search-wrapper {{
-            position: relative;
-            flex: 1;
-        }}
-        .search-icon {{
-            position: absolute;
-            left: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-dim);
-            pointer-events: none;
-            font-size: 1rem;
-        }}
-        input[type="search"] {{
-            width: 100%;
-            font-size: 0.95rem;
-            padding: 12px 14px 12px 42px;
-            border-radius: var(--radius-md);
-            border: 1px solid var(--border);
-            background: var(--bg-surface);
-            color: var(--text-main);
-            outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }}
-        input[type="search"]:focus {{
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px var(--primary-glow);
-        }}
-        .search-hint {{
-            position: absolute;
-            right: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 0.75rem;
-            color: var(--text-dim);
-            background: var(--bg-elevated);
-            border: 1px solid var(--border);
-            padding: 2px 6px;
-            border-radius: 4px;
-            pointer-events: none;
-        }}
-
-        /* Sections */
-        .section-block {{
-            margin-bottom: 36px;
-        }}
-        .section-header {{
-            display: flex;
-            flex-wrap: wrap;
-            align-items: baseline;
-            justify-content: space-between;
-            gap: 8px;
-            margin-bottom: 16px;
-        }}
-        .section-title {{
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--text-main);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }}
-        .section-subtitle {{
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }}
-
-        /* Main Applications Grid */
-        .main-grid {{
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 16px;
-        }}
-        .main-card {{
-            background: var(--bg-surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-            position: relative;
-            overflow: hidden;
-        }}
-        .main-card:hover {{
-            transform: translateY(-2px);
-            border-color: var(--primary);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-        }}
-        .main-card-header {{
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 12px;
-        }}
-        .main-icon {{
-            font-size: 1.75rem;
-            width: 44px;
-            height: 44px;
-            border-radius: var(--radius-sm);
-            background: var(--bg-elevated);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 1px solid var(--border);
-        }}
-        .badge {{
-            font-size: 0.72rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            padding: 4px 10px;
-            border-radius: 999px;
-            border: 1px solid transparent;
-        }}
-        .badge-sky {{ background: rgba(56, 189, 248, 0.12); color: #38bdf8; border-color: rgba(56, 189, 248, 0.3); }}
-        .badge-amber {{ background: rgba(245, 158, 11, 0.12); color: #f59e0b; border-color: rgba(245, 158, 11, 0.3); }}
-        .badge-purple {{ background: rgba(168, 85, 247, 0.12); color: #c084fc; border-color: rgba(168, 85, 247, 0.3); }}
-        .badge-emerald {{ background: rgba(16, 185, 129, 0.12); color: #34d399; border-color: rgba(16, 185, 129, 0.3); }}
-        .badge-indigo {{ background: rgba(99, 102, 241, 0.12); color: #818cf8; border-color: rgba(99, 102, 241, 0.3); }}
-        .badge-slate {{ background: rgba(148, 163, 184, 0.12); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.3); }}
-
-        .main-title {{
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: var(--text-main);
-            margin-bottom: 6px;
-        }}
-        .main-desc {{
-            font-size: 0.88rem;
-            color: var(--text-muted);
-            line-height: 1.45;
-            margin-bottom: 16px;
-            flex-grow: 1;
-        }}
-
-        /* Buttons & Actions */
-        .card-actions {{
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-top: auto;
-        }}
-        .btn {{
-            appearance: none;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            background: var(--bg-elevated);
-            color: var(--text-main);
-            padding: 8px 14px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            transition: all 0.15s ease;
-        }}
-        .btn:hover {{
-            border-color: var(--primary);
-            color: var(--primary);
-            background: var(--bg-surface);
-        }}
-        .btn-primary {{
-            background: var(--primary);
-            color: #000;
-            border-color: var(--primary);
-        }}
-        .btn-primary:hover {{
-            background: var(--primary-hover);
-            border-color: var(--primary-hover);
-            color: #fff;
-        }}
-        .btn.ghost, .btn-ghost {{
-            background: transparent;
-            color: var(--text-muted);
-        }}
-        .btn.ghost:hover, .btn-ghost:hover {{
-            color: var(--text-main);
-            border-color: var(--border);
-            background: var(--bg-elevated);
-        }}
-
-        /* Category Filter Pills */
-        .category-filter {{
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 18px;
-        }}
-        .filter-btn {{
-            background: var(--bg-surface);
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 0.82rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }}
-        .filter-btn:hover {{
-            border-color: var(--primary);
-            color: var(--text-main);
-        }}
-        .filter-btn.active {{
-            background: rgba(56, 189, 248, 0.12);
-            border-color: var(--primary);
-            color: var(--primary);
-            font-weight: 600;
-        }}
-        .filter-count {{
-            font-size: 0.75rem;
-            opacity: 0.8;
-            background: var(--bg-elevated);
-            padding: 1px 6px;
-            border-radius: 999px;
-        }}
-
-        /* Static Directories Grid */
-        .grid {{
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 14px;
-        }}
-        .dir-card {{
-            background: var(--bg-surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: border-color 0.15s ease, transform 0.15s ease;
-        }}
-        .dir-card:hover {{
-            border-color: var(--primary);
-            transform: translateY(-2px);
-        }}
-        .dir-card-header {{
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-bottom: 8px;
-        }}
-        .category-pill {{
-            font-size: 0.72rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            background: var(--bg-elevated);
-            padding: 2px 8px;
-            border-radius: 6px;
-        }}
-        .ext-pill {{
-            font-size: 0.68rem;
-            font-family: var(--font-mono);
-            color: var(--primary);
-            opacity: 0.85;
-            font-weight: 600;
-        }}
-        .dir-title {{
-            font-size: 0.96rem;
-            font-weight: 600;
-            line-height: 1.35;
-            margin-bottom: 4px;
-            overflow-wrap: anywhere;
-        }}
-        .dir-title a {{
-            color: var(--text-main);
-            text-decoration: none;
-            transition: color 0.15s ease;
-        }}
-        .dir-title a:hover {{
-            color: var(--primary);
-        }}
-        .slug-badge {{
-            margin-bottom: 8px;
-        }}
-        .slug-badge code {{
-            font-family: var(--font-mono);
-            font-size: 0.75rem;
-            color: var(--text-dim);
-            background: rgba(0, 0, 0, 0.2);
-            padding: 2px 6px;
-            border-radius: 4px;
-        }}
-        .dir-meta {{
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-bottom: 14px;
-        }}
-
-        /* Dropzone & Upload */
-        #dropzone {{
-            border: 2px dashed var(--border);
-            border-radius: var(--radius-md);
-            padding: 32px 20px;
-            text-align: center;
-            background: var(--bg-surface);
-            cursor: pointer;
-            transition: border-color 0.2s, background-color 0.2s;
-        }}
-        #dropzone:hover, #dropzone.dragover {{
-            border-color: var(--primary);
-            background: var(--bg-elevated);
-        }}
-        #status {{
-            margin-top: 12px;
-            font-weight: 600;
-            font-size: 0.9rem;
-        }}
-        #uploadList, #recentList {{
-            list-style: none;
-            padding: 0;
-            margin: 14px 0;
-            display: grid;
-            gap: 10px;
-        }}
-        #uploadList li, #recentList li {{
-            background: var(--bg-surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            padding: 10px 14px;
-            font-size: 0.88rem;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            align-items: center;
-            justify-content: space-between;
-        }}
-        .file-name {{
-            overflow-wrap: anywhere;
-            flex: 1 1 220px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-weight: 500;
-        }}
-        .file-actions {{
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }}
-        .empty {{
-            opacity: 0.7;
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            margin: 8px 0;
-        }}
-
-        /* Responsive Adjustments */
-        @media (max-width: 768px) {{
-            body {{ padding: 16px 12px; }}
-            .brand-text h1 {{ font-size: 1.4rem; }}
-            .main-grid {{ grid-template-columns: 1fr; }}
-            .grid {{ grid-template-columns: 1fr; }}
-            .view-switcher {{ width: 100%; }}
-            .view-tab {{ flex: 1; justify-content: center; }}
-        }}
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Cron System — Home</title>
+<link rel="icon" type="image/svg+xml" href="/icons/ghost.svg">
+{THEME_BOOT_SCRIPT}
+<style>{CSS}</style>
 </head>
 <body>
-    <div class="container">
-        <!-- Top Header -->
-        <header class="top-header">
-            <div class="brand-group">
-                <div class="brand-icon">⚡</div>
-                <div class="brand-text">
-                    <h1>Cron System Hub</h1>
-                    <p>AI-OS Central Orchestrator &amp; Static Gateway</p>
-                </div>
-            </div>
-            <div class="header-meta">
-                <span class="status-badge"><span class="status-pulse"></span> Online</span>
-                <span class="stats-summary">{len(directories)} Static Folders • {total_files} Files • {total_label}</span>
-            </div>
-        </header>
+<a class="skip" href="#content">Skip to content</a>
 
-        <!-- View Navigation Tabs -->
-        <nav class="view-switcher" role="tablist">
-            <button class="view-tab active" data-view="all" role="tab">🌟 All Overview</button>
-            <button class="view-tab" data-view="main" role="tab">🚀 Main Pages ({len(MAIN_PAGES)})</button>
-            <button class="view-tab" data-view="static" role="tab">📁 Static Files ({len(directories)})</button>
-            <button class="view-tab" data-view="upload" role="tab">☁️ Upload &amp; Share</button>
-        </nav>
+<header>
+  <a class="brand" href="/" aria-label="Cron System home"><span class="mark" aria-hidden="true">~/</span>Cron <span>System</span></a>
+  <div class="spacer"></div>
+  <div class="hdr-actions">
+    <span class="status-dot"><i aria-hidden="true"></i>Online</span>
+    <span class="hint">Press <kbd>/</kbd> to search</span>
+    <a class="btn btn-ghost" href="/api/jobs" style="min-height:32px">Engine</a>
+  </div>
+</header>
 
-        <!-- Search Toolbar -->
-        <div class="toolbar">
-            <div class="search-wrapper">
-                <span class="search-icon">🔍</span>
-                <input type="search" id="dirSearch" placeholder="Search main apps, static reports, articles, uploads…" aria-label="Search folders and recent uploads">
-                <span class="search-hint">/</span>
-            </div>
-        </div>
-
-        <!-- Section 1: Main Pages -->
-        <section id="mainPagesSection" class="section-block">
-            <div class="section-header">
-                <h2 class="section-title">🚀 Main Applications &amp; Core Pages</h2>
-                <span class="section-subtitle">Interactive dashboards, decision engines, and limit trackers</span>
-            </div>
-            <div class="main-grid" id="mainGrid">
-                {main_cards_html}
-            </div>
-        </section>
-
-        <!-- Section 2: Static Files & Hosted Content -->
-        <section id="staticFilesSection" class="section-block">
-            <div class="section-header">
-                <h2 class="section-title">📁 Static Files &amp; Hosted Content</h2>
-                <span class="section-subtitle">Slide decks, articles, research reports, and static UI assets</span>
-            </div>
-
-            <!-- Category Filter Pills -->
-            <div class="category-filter" id="categoryFilter">
-                {categories_html}
-            </div>
-
-            <!-- Directories Grid -->
-            <div class="grid" id="dirGrid">
-                {dirs_html}
-            </div>
-        </section>
-
-        <!-- Section 3: Upload & Share -->
-        <section id="uploadSection" class="section-block">
-            <div class="section-header">
-                <h2 class="section-title">☁️ Upload &amp; Share Assets</h2>
-                <span class="section-subtitle">Instantly host and share presentation decks, images, and documents</span>
-            </div>
-
-            <div id="dropzone">
-                <p><strong>Drag &amp; drop files here or click to select</strong> (multiple allowed)</p>
-                <p style="font-size: 0.85em; opacity: 0.75; margin-top: 6px;">
-                    Max 50MB each. HTML, PDF, PPT / PPTX, DOC / DOCX, XLS / XLSX, CSV, TXT, Images, Audio, Video, ZIP
-                </p>
-                <input type="file" id="fileInput" style="display: none;" multiple>
-            </div>
-            <div id="status" role="status"></div>
-            <ul id="uploadList"></ul>
-
-            <h2 style="font-size: 1.15rem; font-weight: 700; margin-top: 24px; margin-bottom: 8px;">Recent uploads</h2>
-            <p class="empty" id="recentEmpty">Latest shareable files from /uploads — View, Download, or Copy link to share anywhere.</p>
-            <ul id="recentList"></ul>
-        </section>
+<div class="wrap" id="content">
+  <div class="page-head">
+    <div>
+      <h1>Home</h1>
+      <p>Main apps, hosted files, and shared assets — one place. {len(directories)} static folders · {total_files} files · {total_label}.</p>
     </div>
+    <div class="page-head-right">
+      <span id="resultCount" role="status" aria-live="polite"></span>
+      <label class="theme-pick">Theme
+        <select id="themeSelect" aria-label="Colour theme">
+          {theme_options}
+        </select>
+      </label>
+    </div>
+  </div>
 
-    <script>
-        const dropzone = document.getElementById('dropzone');
-        const fileInput = document.getElementById('fileInput');
-        const status = document.getElementById('status');
-        const uploadList = document.getElementById('uploadList');
-        const recentList = document.getElementById('recentList');
-        const recentEmpty = document.getElementById('recentEmpty');
-        const dirSearch = document.getElementById('dirSearch');
-        const viewTabs = document.querySelectorAll('.view-tab');
-        const filterBtns = document.querySelectorAll('.filter-btn');
-        const mainSection = document.getElementById('mainPagesSection');
-        const staticSection = document.getElementById('staticFilesSection');
-        const uploadSection = document.getElementById('uploadSection');
+  <div class="toolbar">
+    <div class="toolbar-in">
+      <nav class="tabs" role="tablist" aria-label="View">
+        <button class="tab" role="tab" data-view="all" aria-selected="true">All Overview</button>
+        <button class="tab" role="tab" data-view="main" aria-selected="false">Main Pages ({len(MAIN_PAGES)})</button>
+        <button class="tab" role="tab" data-view="static" aria-selected="false">Static Files ({len(directories)})</button>
+        <button class="tab" role="tab" data-view="upload" aria-selected="false">Upload &amp; Share</button>
+      </nav>
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="sr-only">Search pages and files</span>
+        <input id="searchInput" type="search" placeholder="Search pages, files…" autocomplete="off" aria-label="Search pages and files">
+        <kbd aria-hidden="true">/</kbd>
+      </label>
+    </div>
+  </div>
 
-        let currentView = 'all';
-        let currentFilter = 'all';
+  <main>
+    <section data-section="main" aria-labelledby="mainH">
+      <div class="sec-head"><h2 id="mainH">Main Pages</h2><p>The apps you open every day.</p></div>
+      <div class="grid">
+        {main_cards_html}
+      </div>
+    </section>
 
-        function esc(s) {{
-            return String(s).replace(/[&<>"']/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c]));
-        }}
+    <section data-section="static" aria-labelledby="staticH">
+      <div class="sec-head"><h2 id="staticH">Static Files</h2><p>Hosted folders — decks, articles, research, and assets.</p></div>
+      <div class="pills" role="group" aria-label="Filter static files by category">
+        {categories_html}
+      </div>
+      <div class="rows" id="staticRows">
+        {dirs_html}
+      </div>
+    </section>
 
-        // Copy Link Helper with Visual Toast
-        async function copyText(text, btn) {{
-            try {{
-                await navigator.clipboard.writeText(text);
-            }} catch (e) {{
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                ta.remove();
-            }}
-            if (btn) {{
-                const old = btn.textContent;
-                btn.textContent = 'Copied!';
-                btn.style.color = '#10b981';
-                setTimeout(() => {{
-                    btn.textContent = old;
-                    btn.style.color = '';
-                }}, 1500);
-            }}
-        }}
+    <section data-section="upload" aria-labelledby="uploadH">
+      <div class="sec-head"><h2 id="uploadH">Upload &amp; Share</h2><p>Drop a file to share it by link.</p></div>
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose files to upload">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="margin:0 auto;color:var(--faint)"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <h3>Drag files here, or click to browse</h3>
+        <p>Max 50MB each. HTML, PDF, PPT / PPTX, DOC / DOCX, XLS / XLSX, CSV, TXT, images, audio, video, ZIP.</p>
+        <input id="fileInput" type="file" multiple class="sr-only" aria-label="Choose files">
+        <ul class="file-list" id="uploadList" aria-live="polite"></ul>
+        <p id="uploadStatus" role="status" style="margin-top:10px;font-size:12px;color:var(--faint)"></p>
+      </div>
+      <h2 class="recent-head">Recent uploads</h2>
+      <p id="recentEmpty" style="color:var(--faint);font-size:13px;margin:4px 0 0">Latest shareable files from /uploads — View, Download, or Copy link to share anywhere.</p>
+      <ul class="file-list" id="recentList"></ul>
+    </section>
 
-        document.addEventListener('click', (e) => {{
-            const btn = e.target.closest('[data-copy-url]');
-            if (btn) {{
-                const rel = btn.getAttribute('data-copy-url');
-                copyText(new URL(rel, location.origin).href, btn);
-            }}
-        }});
+    <div class="empty" id="emptyState">
+      <strong>Nothing matches that search.</strong>
+      Try a different word, or press <kbd>Esc</kbd> to clear.
+      <div style="margin-top:14px"><button class="btn btn-ghost" type="button" id="clearSearch">Clear search</button></div>
+    </div>
+  </main>
+</div>
 
-        // View Mode Switcher
-        function setView(view) {{
-            currentView = view;
-            viewTabs.forEach(t => t.classList.toggle('active', t.getAttribute('data-view') === view));
-            
-            if (view === 'all') {{
-                mainSection.style.display = '';
-                staticSection.style.display = '';
-                uploadSection.style.display = '';
-            }} else if (view === 'main') {{
-                mainSection.style.display = '';
-                staticSection.style.display = 'none';
-                uploadSection.style.display = 'none';
-            }} else if (view === 'static') {{
-                mainSection.style.display = 'none';
-                staticSection.style.display = '';
-                uploadSection.style.display = 'none';
-            }} else if (view === 'upload') {{
-                mainSection.style.display = 'none';
-                staticSection.style.display = 'none';
-                uploadSection.style.display = '';
-            }}
-            applyFilters();
-        }}
+<nav class="bottom-nav" role="tablist" aria-label="View (mobile)">
+  <button type="button" data-view="all" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>All</button>
+  <button type="button" data-view="main" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>Main</button>
+  <button type="button" data-view="static" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Files</button>
+  <button type="button" data-view="upload" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Upload</button>
+</nav>
 
-        viewTabs.forEach(tab => {{
-            tab.addEventListener('click', () => {{
-                const view = tab.getAttribute('data-view');
-                setView(view);
-                if (history.replaceState) {{
-                    history.replaceState(null, null, '#' + view);
-                }}
-            }});
-        }});
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-        // URL hash sync
-        if (location.hash) {{
-            const h = location.hash.replace('#', '');
-            if (['all', 'main', 'static', 'upload'].includes(h)) {{
-                setView(h);
-            }}
-        }}
-
-        // Category Filter
-        filterBtns.forEach(btn => {{
-            btn.addEventListener('click', () => {{
-                filterBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                currentFilter = btn.getAttribute('data-filter');
-                applyFilters();
-            }});
-        }});
-
-        // Search & Filter Application
-        function applyFilters() {{
-            const q = dirSearch ? dirSearch.value.trim().toLowerCase() : '';
-
-            // Main cards
-            document.querySelectorAll('#mainGrid .main-card').forEach(card => {{
-                const searchTxt = (card.getAttribute('data-search') || card.textContent).toLowerCase();
-                const matchesSearch = !q || searchTxt.includes(q);
-                card.style.display = matchesSearch ? '' : 'none';
-            }});
-
-            // Static directory cards
-            document.querySelectorAll('#dirGrid .dir-card').forEach(card => {{
-                const searchTxt = (card.getAttribute('data-search') || card.textContent).toLowerCase();
-                const category = card.getAttribute('data-category');
-                const matchesSearch = !q || searchTxt.includes(q);
-                const matchesCategory = currentFilter === 'all' || category === currentFilter;
-                card.style.display = (matchesSearch && matchesCategory) ? '' : 'none';
-            }});
-
-            // Recent and upload lists
-            document.querySelectorAll('#recentList li, #uploadList li').forEach(li => {{
-                const matchesSearch = !q || li.textContent.toLowerCase().includes(q);
-                li.style.display = matchesSearch ? '' : 'none';
-            }});
-        }}
-
-        if (dirSearch) {{
-            dirSearch.addEventListener('input', applyFilters);
-        }}
-
-        // Shortcut: '/' focuses search
-        document.addEventListener('keydown', (e) => {{
-            if (e.key === '/' && document.activeElement !== dirSearch && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {{
-                e.preventDefault();
-                dirSearch.focus();
-            }}
-        }});
-
-        // Load Recent Uploads
-        async function loadRecent() {{
-            try {{
-                const res = await fetch('/admin/static/uploads/status');
-                if (!res.ok) return;
-                const data = await res.json();
-                const files = (data.files || []).slice(0, 15);
-                if (!files.length) return;
-                if (recentEmpty) recentEmpty.style.display = 'none';
-                recentList.innerHTML = files.map(f => {{
-                    const url = '/uploads/' + encodeURIComponent(f.name).replace(/%2F/g, '/');
-                    return '<li><span class=\"file-name\">📄 ' + esc(f.name) + '</span>'
-                        + '<span class=\"file-actions\">'
-                        + '<a class=\"btn\" href=\"' + esc(url) + '\" target=\"_blank\" rel=\"noopener\">View ↗</a>'
-                        + '<a class=\"btn ghost\" href=\"' + esc(url) + '\" download>Download</a>'
-                        + '<button class=\"btn ghost\" data-copy-url=\"' + esc(url) + '\">Copy link</button>'
-                        + '</span></li>';
-                }}).join('');
-            }} catch (e) {{}}
-        }}
-        loadRecent();
-
-        // Drag & Drop File Upload
-        dropzone.addEventListener('click', () => fileInput.click());
-        dropzone.addEventListener('dragover', (e) => {{
-            e.preventDefault();
-            dropzone.classList.add('dragover');
-        }});
-        dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-        dropzone.addEventListener('drop', (e) => {{
-            e.preventDefault();
-            dropzone.classList.remove('dragover');
-            if (e.dataTransfer.files.length) uploadFiles(e.dataTransfer.files);
-        }});
-        fileInput.addEventListener('change', () => {{
-            if (fileInput.files.length) uploadFiles(fileInput.files);
-            fileInput.value = '';
-        }});
-
-        async function uploadFiles(fileList) {{
-            let pwd = sessionStorage.getItem('admin_secret');
-            if (!pwd) {{
-                pwd = prompt("Enter admin secret:");
-                if (!pwd) return;
-                sessionStorage.setItem('admin_secret', pwd);
-            }}
-            for (const file of fileList) {{
-                await uploadOne(file, pwd);
-            }}
-            loadRecent();
-        }}
-
-        async function uploadOne(file, pwd) {{
-            const li = document.createElement('li');
-            li.innerHTML = '<span class="file-name">⏳ ' + esc(file.name) + '</span><span>Uploading…</span>';
-            uploadList.prepend(li);
-
-            const formData = new FormData();
-            formData.append('file', file);
-
-            status.textContent = 'Uploading ' + file.name + '…';
-
-            try {{
-                const res = await fetch('/admin/upload', {{
-                    method: 'POST',
-                    headers: {{ 'X-Admin-Secret': pwd }},
-                    body: formData
-                }});
-                const data = await res.json();
-                if (res.ok) {{
-                    li.innerHTML = '<span class="file-name">✅ ' + esc(data.filename) + '</span>'
-                        + '<span class="file-actions">'
-                        + '<a class="btn" href="' + esc(data.url) + '" target="_blank" rel="noopener">View ↗</a>'
-                        + '<a class="btn ghost" href="' + esc(data.url) + '" download>Download</a>'
-                        + '<button class="btn ghost" data-copy-url="' + esc(data.url) + '">Copy link</button>'
-                        + '</span>';
-                    status.textContent = 'Success! File uploaded and shareable URL ready.';
-                    status.style.color = '#10b981';
-                }} else {{
-                    li.innerHTML = '<span class="file-name">❌ ' + esc(file.name) + '</span><span>' + esc(data.detail || ('HTTP ' + res.status)) + '</span>';
-                    status.textContent = 'Error: ' + (data.detail || ('HTTP ' + res.status));
-                    status.style.color = '#ef4444';
-                    if (res.status === 401) sessionStorage.removeItem('admin_secret');
-                }}
-            }} catch (e) {{
-                li.innerHTML = '<span class="file-name">❌ ' + esc(file.name) + '</span><span>' + esc(e.message) + '</span>';
-                status.textContent = 'Upload failed: ' + e.message;
-                status.style.color = '#ef4444';
-            }}
-        }}
-    </script>
+<script>{JS}</script>
 </body>
 </html>
 """
