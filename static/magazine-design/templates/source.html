@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Magazine page templates — source sheets</title>
+<style>
+:root{
+  --paper:#fbf8f0;--ink:#1b1d22;--navy:#2b3b5f;--cyan:#b2e9ed;
+  --line:#c9c2b2;--muted:#8a8578;--accent:#d6543f;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:Inter,"Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e4d8;font-family:var(--sans);padding:24px}
+.sheet{
+  position:relative;width:600px;height:848px;margin:0 0 40px;
+  background:var(--paper);border:1px solid var(--line);
+  overflow:hidden;color:var(--ink);
+}
+.ph{
+  background:repeating-linear-gradient(45deg,#e7e2d6 0 9px,#f2eee3 9px 18px);
+  border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font:700 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;
+}
+.tx{background:repeating-linear-gradient(180deg,#c7c1b4 0 2px,transparent 2px 9px)}
+.lab{font:700 9px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.hd{font-family:var(--serif);font-weight:700;letter-spacing:-.02em;line-height:1}
+.rule{height:3px;background:var(--navy)}
+.hair{height:1px;background:var(--navy)}
+.folio{position:absolute;bottom:22px;right:28px;font:700 12px var(--sans);color:var(--navy)}
+.mast{position:absolute;top:26px;left:30px;font:700 38px/1 var(--serif);letter-spacing:-.03em}
+
+/* 01 cover */
+#t01 .big{position:absolute;right:30px;top:86px;width:250px;bottom:88px}
+#t01 .kicker{position:absolute;left:30px;top:92px;font:700 12px var(--sans);letter-spacing:.18em;color:var(--accent)}
+#t01 h1{position:absolute;left:30px;bottom:190px;margin:0;font:700 58px/.92 var(--serif);letter-spacing:-.04em}
+#t01 .deck{position:absolute;left:30px;bottom:130px;width:270px;height:42px}
+#t01 .issue{position:absolute;right:30px;top:30px;font:600 10px var(--sans);letter-spacing:.14em;color:var(--navy)}
+#t01 .rule{position:absolute;left:30px;top:75px;width:540px}
+
+/* 02 contents */
+#t02 .hd{position:absolute;left:30px;top:30px;font-size:46px}
+#t02 .sub{position:absolute;left:30px;top:86px;width:300px;height:12px}
+#t02 .list{position:absolute;left:30px;right:30px;top:125px;bottom:80px}
+#t02 .row{display:flex;align-items:center;gap:12px;height:118px;border-top:1px solid var(--line)}
+#t02 .n{font:700 34px var(--serif);color:var(--cyan);-webkit-text-stroke:1px var(--navy);width:44px}
+#t02 .th{width:92px;height:78px}
+#t02 .tt{flex:1}
+#t02 .tt .tx{height:12px;margin:8px 0}
+#t02 .pg{font:700 14px var(--sans);color:var(--navy)}
+
+/* 03 quiet luxury feature */
+#t03 .mast{font-size:26px}
+#t03 .img{position:absolute;left:30px;right:30px;top:78px;height:350px}
+#t03 h2{position:absolute;left:30px;right:50px;top:452px;margin:0;font:700 40px/1.05 var(--serif)}
+#t03 .body{position:absolute;left:30px;width:240px;top:530px;bottom:80px}
+#t03 .quote{position:absolute;right:30px;width:230px;top:530px;font:italic 22px/1.35 var(--serif);color:var(--navy);border-left:3px solid var(--cyan);padding-left:14px}
+#t03 .hair{position:absolute;left:30px;right:30px;top:520px}
+
+/* 04 two-column editorial */
+#t04 .mast{font-size:32px}
+#t04 .rule{position:absolute;left:30px;right:30px;top:72px;height:4px}
+#t04 .hair{position:absolute;left:30px;right:30px;top:79px}
+#t04 .divider{position:absolute;left:306px;top:100px;bottom:80px;width:1px;background:var(--line)}
+#t04 .lead{position:absolute;left:30px;top:100px;width:256px;height:210px}
+#t04 h2{position:absolute;left:30px;top:330px;width:256px;margin:0;font:700 34px/1.02 var(--serif)}
+#t04 .body{position:absolute;left:30px;top:410px;width:256px;bottom:80px}
+#t04 .im1{position:absolute;right:30px;top:100px;width:264px;height:160px}
+#t04 .im2{position:absolute;right:30px;top:300px;width:264px;height:160px}
+#t04 .cap1{position:absolute;right:30px;top:264px;width:264px;height:20px}
+#t04 .cap2{position:absolute;right:30px;top:464px;width:264px;height:20px}
+#t04 .body2{position:absolute;right:30px;top:500px;width:264px;bottom:80px}
+
+/* 05 photo essay mosaic */
+#t05 .mast{font-size:28px}
+#t05 .a{position:absolute;left:30px;top:80px;width:350px;height:430px}
+#t05 .b{position:absolute;right:30px;top:80px;width:190px;height:205px}
+#t05 .c{position:absolute;right:30px;top:305px;width:190px;height:205px}
+#t05 .cap{position:absolute;font-size:11px;color:var(--muted);letter-spacing:.04em}
+#t05 .cap1{left:30px;top:516px;width:350px}
+#t05 .cap2{right:30px;top:291px;width:190px}
+#t05 .cap3{right:30px;top:516px;width:190px}
+#t05 h2{position:absolute;left:30px;bottom:120px;margin:0;font:700 36px var(--serif)}
+#t05 .body{position:absolute;left:30px;right:30px;bottom:56px;height:72px}
+
+/* 06 interview */
+#t06 .mast{font-size:30px}
+#t06 .portrait{position:absolute;left:30px;top:90px;width:200px;height:270px}
+#t06 h2{position:absolute;left:30px;top:382px;width:200px;margin:0;font:700 30px var(--serif)}
+#t06 .aside{position:absolute;left:30px;top:456px;width:200px;bottom:80px}
+#t06 .divider{position:absolute;left:252px;top:90px;bottom:80px;width:1px;background:var(--line)}
+#t06 .qa{position:absolute;right:30px;top:90px;width:288px;bottom:80px}
+#t06 .q{font:700 17px var(--serif);color:var(--navy);margin:0 0 8px}
+#t06 .a{height:54px;margin-bottom:26px}
+#t06 .tag{font:700 10px var(--sans);letter-spacing:.18em;color:var(--accent);margin-bottom:6px}
+
+/* 07 how-to */
+#t07 .mast{font-size:30px}
+#t07 h2{position:absolute;left:30px;top:84px;font:700 40px var(--serif);margin:0}
+#t07 .gridwrap{position:absolute;left:30px;right:30px;top:160px;bottom:90px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:16px}
+#t07 .panel{border:1px solid var(--line);padding:12px;position:relative;background:#fffdf7}
+#t07 .panel .num{font:700 40px var(--serif);color:var(--cyan);-webkit-text-stroke:1px var(--navy);position:absolute;right:12px;top:8px}
+#t07 .panel .img{width:100%;height:62%}
+#t07 .panel .tx{height:10px;margin-top:8px}
+
+/* 08 back cover */
+#t08 .bleed{position:absolute;inset:0}
+#t08 .block{position:absolute;left:0;bottom:0;width:100%;height:210px;background:var(--navy);padding:28px 30px;color:#fff}
+#t08 .block .hd{font-size:34px;margin-bottom:12px}
+#t08 .block .tx{background:repeating-linear-gradient(180deg,#8f9ab4 0 2px,transparent 2px 9px);width:330px;height:36px}
+#t08 .logo{position:absolute;right:30px;bottom:30px;font:700 13px var(--sans);letter-spacing:.2em}
+
+/* 09 brutalist */
+#t09{background:var(--navy);color:#fff}
+#t09 .word{position:absolute;left:22px;top:70px;font:700 128px/.82 var(--sans);letter-spacing:-.06em;text-transform:uppercase}
+#t09 .word2{position:absolute;left:22px;top:190px;font:700 128px/.82 var(--sans);letter-spacing:-.06em;text-transform:uppercase;color:var(--cyan)}
+#t09 .halftone{position:absolute;left:30px;right:30px;top:330px;height:250px;background:radial-gradient(circle,#fff 1.5px,transparent 1.6px) 0 0/7px 7px,var(--navy);border:2px solid var(--cyan)}
+#t09 .halftone .ph{height:100%;background:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 9px,transparent 9px 18px);color:#fff;border:0}
+#t09 .cap{position:absolute;left:30px;bottom:96px;font:700 12px var(--sans);letter-spacing:.16em}
+#t09 .folio{color:var(--cyan)}
+
+/* 10 data editorial */
+#t10 .mast{font-size:28px}
+#t10 h2{position:absolute;left:30px;top:82px;font:700 38px var(--serif);margin:0;width:400px}
+#t10 .chart{position:absolute;left:30px;right:30px;top:170px;height:250px;border:1px solid var(--line);padding:18px;display:flex;align-items:flex-end;gap:16px}
+#t10 .bar{flex:1;background:var(--cyan);border:1px solid var(--navy)}
+#t10 .stats{position:absolute;left:30px;right:30px;top:440px;display:flex;gap:16px}
+#t10 .stat{flex:1;border-top:3px solid var(--navy);padding-top:10px}
+#t10 .stat b{font:700 34px var(--serif);color:var(--navy)}
+#t10 .body{position:absolute;left:30px;right:30px;top:530px;bottom:80px;column-count:2;column-gap:24px}
+
+/* 11 screen-to-print */
+#t11{background:linear-gradient(135deg,#dff3f5 0%,#c7d6eb 45%,#efd7e6 100%)}
+#t11 .glass{position:absolute;left:30px;right:30px;top:120px;bottom:120px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);border-radius:18px;padding:24px;backdrop-filter:blur(4px)}
+#t11 h2{font:700 42px var(--serif);margin:0 0 14px}
+#t11 .img{height:300px;margin-bottom:18px}
+#t11 .tx{height:14px;margin-bottom:10px}
+#t11 .qr{position:absolute;right:54px;bottom:146px;width:70px;height:70px;background:repeating-conic-gradient(#1b1d22 0 25%,#fff 0 50%) 0 0/10px 10px;border:6px solid #fff}
+#t11 .lab{position:absolute;left:54px;bottom:146px;color:var(--navy)}
+
+/* 12 gallery grid */
+#t12 .mast{font-size:30px}
+#t12 h2{position:absolute;left:30px;top:84px;font:700 38px var(--serif);margin:0}
+#t12 .g{position:absolute;left:30px;right:30px;top:160px;bottom:100px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:18px}
+#t12 .cell{display:flex;flex-direction:column}
+#t12 .cell .img{flex:1}
+#t12 .cell .tx{height:10px;margin-top:8px}
+</style>
+</head>
+<body>
+
+<section class="sheet" id="t01">
+  <div class="issue">ISSUE 01 / 2026</div>
+  <div class="mast" style="font-size:44px">MAGAZINE</div>
+  <div class="rule"></div>
+  <div class="kicker">THE NEW ISSUE</div>
+  <div class="big ph">Place cover image</div>
+  <h1>THE NEW<br>MAGAZINE</h1>
+  <div class="deck tx"></div>
+  <div class="lab" style="position:absolute;left:30px;bottom:96px">Headline · 58 pt · display serif</div>
+  <div class="folio">01</div>
+</section>
+
+<section class="sheet" id="t02">
+  <div class="hd">Contents</div>
+  <div class="sub tx"></div>
+  <div class="list">
+    <div class="row"><div class="n">01</div><div class="th ph">Thumb</div><div class="tt"><div class="lab">Feature</div><div class="tx"></div><div class="tx" style="width:70%"></div></div><div class="pg">06</div></div>
+    <div class="row"><div class="n">02</div><div class="th ph">Thumb</div><div class="tt"><div class="lab">Interview</div><div class="tx"></div><div class="tx" style="width:80%"></div></div><div class="pg">12</div></div>
+    <div class="row"><div class="n">03</div><div class="th ph">Thumb</div><div class="tt"><div class="lab">Photo essay</div><div class="tx"></div><div class="tx" style="width:60%"></div></div><div class="pg">18</div></div>
+    <div class="row"><div class="n">04</div><div class="th ph">Thumb</div><div class="tt"><div class="lab">How-to</div><div class="tx"></div><div class="tx" style="width:75%"></div></div><div class="pg">24</div></div>
+  </div>
+  <div class="folio">02</div>
+</section>
+
+<section class="sheet" id="t03">
+  <div class="mast">QUIET LUXURY</div>
+  <div class="img ph">Full-width photograph</div>
+  <h2>A slower kind<br>of storytelling</h2>
+  <div class="hair"></div>
+  <div class="body"><div class="lab">Body copy · 10/16 pt</div><div class="tx" style="height:200px"></div></div>
+  <div class="quote">“Leave room for the page to breathe.”</div>
+  <div class="folio">03</div>
+</section>
+
+<section class="sheet" id="t04">
+  <div class="mast">THE FEATURE</div>
+  <div class="rule"></div><div class="hair"></div>
+  <div class="divider"></div>
+  <div class="lead ph">Lead photograph</div>
+  <h2>The two-column feature</h2>
+  <div class="body"><div class="tx" style="height:300px"></div></div>
+  <div class="im1 ph">Image 01</div>
+  <div class="cap1 tx"></div>
+  <div class="im2 ph">Image 02</div>
+  <div class="cap2 tx"></div>
+  <div class="body2"><div class="tx" style="height:220px"></div></div>
+  <div class="folio">04</div>
+</section>
+
+<section class="sheet" id="t05">
+  <div class="mast">PHOTO ESSAY</div>
+  <div class="a ph">Hero image</div>
+  <div class="b ph">Detail 01</div>
+  <div class="c ph">Detail 02</div>
+  <div class="cap cap1 tx"></div><div class="cap cap2 tx"></div><div class="cap cap3 tx"></div>
+  <h2>Mosaic spread</h2>
+  <div class="body tx"></div>
+  <div class="folio">05</div>
+</section>
+
+<section class="sheet" id="t06">
+  <div class="mast">IN CONVERSATION</div>
+  <div class="portrait ph">Portrait</div>
+  <h2>The long read</h2>
+  <div class="aside tx" style="height:180px"></div>
+  <div class="divider"></div>
+  <div class="qa">
+    <div class="tag">QUESTION</div><p class="q">What changed first?</p><div class="a tx"></div>
+    <div class="tag">ANSWER</div><p class="q">We started with the grid.</p><div class="a tx"></div>
+    <div class="tag">QUESTION</div><p class="q">And then?</p><div class="a tx"></div>
+  </div>
+  <div class="folio">06</div>
+</section>
+
+<section class="sheet" id="t07">
+  <div class="mast">HOW-TO</div>
+  <h2>Four steps</h2>
+  <div class="gridwrap">
+    <div class="panel"><div class="num">01</div><div class="img ph">Step image</div><div class="tx"></div></div>
+    <div class="panel"><div class="num">02</div><div class="img ph">Step image</div><div class="tx"></div></div>
+    <div class="panel"><div class="num">03</div><div class="img ph">Step image</div><div class="tx"></div></div>
+    <div class="panel"><div class="num">04</div><div class="img ph">Step image</div><div class="tx"></div></div>
+  </div>
+  <div class="folio">07</div>
+</section>
+
+<section class="sheet" id="t08">
+  <div class="bleed ph">Full-bleed back-cover image</div>
+  <div class="block"><div class="hd">Closing spread</div><div class="tx"></div><div class="lab" style="color:#b2e9ed;margin-top:16px">Small print / credits / barcode zone</div></div>
+  <div class="logo">MAGAZINE · 2026</div>
+</section>
+
+<section class="sheet" id="t09">
+  <div class="word">TYPE</div><div class="word2">LED</div>
+  <div class="halftone"><div class="ph">Halftone image zone</div></div>
+  <div class="cap">REVERSED TYPE · HARD SHADOW · SPOT COLOUR</div>
+  <div class="folio">09</div>
+</section>
+
+<section class="sheet" id="t10">
+  <div class="mast">BY THE NUMBERS</div>
+  <h2>Data-led feature</h2>
+  <div class="chart">
+    <div class="bar" style="height:45%"></div><div class="bar" style="height:70%"></div>
+    <div class="bar" style="height:55%"></div><div class="bar" style="height:90%"></div>
+    <div class="bar" style="height:38%"></div><div class="bar" style="height:64%"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>68%</b><div class="tx" style="height:10px"></div></div>
+    <div class="stat"><b>12k</b><div class="tx" style="height:10px"></div></div>
+    <div class="stat"><b>4.2</b><div class="tx" style="height:10px"></div></div>
+  </div>
+  <div class="body"><div class="tx" style="height:150px"></div></div>
+  <div class="folio">10</div>
+</section>
+
+<section class="sheet" id="t11">
+  <div class="glass">
+    <div class="lab">SCREEN TO PRINT</div>
+    <h2>Scroll, translated</h2>
+    <div class="img ph">Glass-panel image</div>
+    <div class="tx" style="width:80%"></div><div class="tx" style="width:65%"></div><div class="tx" style="width:72%"></div>
+  </div>
+  <div class="qr"></div>
+  <div class="lab">SCAN FOR THE DIGITAL STORY</div>
+  <div class="folio">11</div>
+</section>
+
+<section class="sheet" id="t12">
+  <div class="mast">GALLERY</div>
+  <h2>Four-image grid</h2>
+  <div class="g">
+    <div class="cell"><div class="img ph">Image 01</div><div class="tx"></div></div>
+    <div class="cell"><div class="img ph">Image 02</div><div class="tx"></div></div>
+    <div class="cell"><div class="img ph">Image 03</div><div class="tx"></div></div>
+    <div class="cell"><div class="img ph">Image 04</div><div class="tx"></div></div>
+  </div>
+  <div class="folio">12</div>
+</section>
+
+</body>
+</html>
