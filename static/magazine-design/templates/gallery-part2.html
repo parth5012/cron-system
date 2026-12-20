@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magazine page templates — visual gallery</title>
+<style>
+:root{
+  --paper:#f7f3ea;--card:#fffdf7;--ink:#1b1d22;--muted:#5d6470;
+  --navy:#2b3b5f;--cyan:#b2e9ed;--line:#dcd6c8;--accent:#d6543f;
+  --serif:Georgia,"Times New Roman",serif;--sans:Inter,"Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+header{background:var(--navy);color:#fff;padding:58px 0 46px}
+header .eyebrow{font:700 11px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--cyan)}
+header h1{font:700 clamp(36px,6vw,62px)/1.03 var(--serif);margin:12px 0 14px;letter-spacing:-.02em}
+header p{max-width:760px;color:#e4e9f4;font-size:18px;margin:0}
+.tip{background:var(--cyan);color:var(--navy);border-radius:14px;padding:18px 20px;margin:26px 0 6px;font-size:14.5px}
+.tip b{font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:13px}
+.legend span{display:flex;align-items:center;gap:7px}
+.sw{width:18px;height:18px;border:1px solid #b8b0a0;display:inline-block}
+.sw.ph{background:repeating-linear-gradient(45deg,#e7e2d6 0 5px,#f2eee3 5px 10px)}
+.sw.tx{background:repeating-linear-gradient(180deg,#c7c1b4 0 2px,transparent 2px 5px)}
+h2{font:700 30px var(--serif);margin:46px 0 6px}
+p.sub{color:var(--muted);margin:0 0 24px;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(27,29,34,.07)}
+.card img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}
+.card .body{padding:16px 18px 18px}
+.card .num{font:700 11px var(--mono,monospace);letter-spacing:.12em;color:var(--accent)}
+.card h3{font:700 20px var(--serif);margin:5px 0 6px}
+.card p{font-size:13.5px;color:var(--muted);margin:0}
+.card .use{margin-top:10px;font-size:12.5px;color:var(--navy);font-weight:600}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:30px 0 60px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Crafts MCP · Visual template pack · 20 Dec 2026</div>
+    <h1>Twelve magazine pages, ready to fill</h1>
+    <p>Each image is a real page layout rendered at 1200 × 1696 px. Drop your own photographs into the hatched boxes and replace the grey text lines with your copy.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="tip">
+    <b>How to use:</b> open a template PNG in PhotoCraft, place your photo into a hatched image zone, delete the grey line placeholders, and set your type. Grid rules, mastheads, folios and colour blocks are already in place.
+    <div class="legend">
+      <span><i class="sw ph"></i> Hatched box = your photograph</span>
+      <span><i class="sw tx"></i> Grey lines = your text</span>
+      <span><i class="sw"></i> Solid block = colour or type zone</span>
+    </div>
+  </div>
+
+  <h2>Templates 7–12</h2>
+  <p class="sub">A4 portrait at 300 ppi: 2480 × 3508 px. Add 3 mm bleed when imposing. These previews are shown at half size.</p>
+
+  <div class="grid">
+    <div class="card"><img src="D:/work/projects/crafts-mcp/magazine-starter-kit/templates/t07.png" alt="How-to template"><div class="body"><div class="num">T07</div><h3>Four-step how-to</h3><p>Numbered grid of four panels, each with an image and short caption.</p><div class="use">Use: tutorial · modular grid</div></div></div>
+    <div class="card"><img src="D:/work/projects/crafts-mcp/magazine-starter-kit/templates/t08.png" alt="Back cover template"><div class="body"><div class="num">T08</div><h3>Back cover</h3><p>Full-bleed image with a navy credit block and barcode zone.</p><div class="use">Use: back cover · full-bleed art</div></div></div>
+    <div class="card"><img src="D:/work/projects/crafts-mcp/magazine-starter-kit/templates/t09.png" alt="Brutalist type-led template"><div class="body"><div class="num">T09</div><h3>Brutalist type-led</h3><p>Oversized reversed wordmark, cyan accent and halftone image strip.</p><div class="use">Use: statement spread · bold type</div></div></div>
+    <div class="card"><img src="D:/work/projects/crafts-mcp/magazine-starter-kit/templates/t10.png" alt="Data editorial template"><div class="body"><div class="num">T10</div><h3>Data editorial</h3><p>Bar-chart field, three stat callouts and two-column analysis copy.</p><div class="use">Use: research story · info design</div></div></div>
+    <div class="card"><img src="D:/work/projects/crafts-mcp/magazine-starter-kit/templates/t11.png" alt="Screen-to-print template"><div class="body"><div class="num">T11</div><h3>Screen-to-print</h3><p>Gradient field, translucent glass panel, image zone and QR trigger.</p><div class="use">Use: digital tie-in · modern finish</div></div></div>
+    <div class="card"><img src="D:/work/projects/crafts-mcp/magazine-starter-kit/templates/t12.png" alt="Gallery grid template"><div class="body"><div class="num">T12</div><h3>Four-image gallery</h3><p>Even 2 × 2 photo grid with caption lines under each frame.</p><div class="use">Use: portfolio page · image matrix</div></div></div>
+  
+  </div>
+</div>
+
+<footer><div class="wrap">Source artwork: magazine-starter-kit/templates/source.html · PNGs rendered at 2× scale from A4-proportion sheets. Non-sensitive, safe to share.</div></footer>
+</body>
+</html>
