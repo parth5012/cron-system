@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Magazine templates v2 — derived from the existing album</title>
+<style>
+:root{
+  --paper:#f7f3ea;--ink:#1b1d22;--muted:#8a8578;--navy:#2b3b5f;
+  --cyan:#b2e9ed;--pink:#e9a0bd;--line:#c9c2b2;--accent:#a9442f;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:Inter,"Segoe UI",Arial,sans-serif;
+  --script:"Segoe Script","Brush Script MT",cursive;
+  --G:'file:///D:/work/projects/crafts-mcp/projects/26-12/birthday-album-psd/scratch/generated/';
+}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e4d8;padding:24px;font-family:var(--sans)}
+.sheet{position:relative;width:600px;height:848px;margin:0 0 40px;background:var(--paper);overflow:hidden;color:var(--ink)}
+.ph{background:repeating-linear-gradient(45deg,#ded8c9 0 10px,#f4f0e6 10px 20px);border:1px solid #bfb7a4;display:flex;align-items:center;justify-content:center;color:#8a8578;font:700 10px var(--sans);letter-spacing:.14em;text-transform:uppercase;text-align:center}
+.tx{background:repeating-linear-gradient(180deg,#c7c1b4 0 2px,transparent 2px 9px)}
+.lab{font:700 9px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.hd{font-family:var(--serif);font-weight:700;letter-spacing:-.02em;line-height:1}
+.script{font-family:var(--script);font-weight:700}
+.outline{font-family:var(--serif);font-weight:700;color:var(--paper);-webkit-text-stroke:2px var(--navy);letter-spacing:-.03em}
+.folio{position:absolute;bottom:20px;right:26px;font:700 12px var(--sans);color:var(--navy)}
+.st{position:absolute;background-repeat:no-repeat;background-size:contain}
+.cat{background-image:url('file:///D:/work/projects/crafts-mcp/projects/26-12/birthday-album-psd/scratch/generated/p01_source_SOURCE_cat_Blue_Berry_Cat.png')}
+.bunny{background-image:url('file:///D:/work/projects/crafts-mcp/projects/26-12/birthday-album-psd/scratch/generated/p01_source_SOURCE_bunny_Miffy.png')}
+.flower{background-image:url('file:///D:/work/projects/crafts-mcp/projects/26-12/birthday-album-psd/scratch/generated/p01_source_SOURCE_flower_flores_reales.png')}
+.bow{background-image:url('file:///D:/work/projects/crafts-mcp/projects/26-12/birthday-album-psd/scratch/generated/p02_source_SOURCE_gingham_bow.png')}
+.disco{background-image:url('file:///D:/work/projects/crafts-mcp/projects/26-12/birthday-album-psd/scratch/generated/p07_source_SOURCE_disco_ball.png')}
+.ca{background-image:url('file:///D:/work/projects/crafts-mcp/projects/26-12/birthday-album-psd/scratch/generated/p07_source_SOURCE_chrome_A.png')}
+.cy{background-image:url('file:///D:/work/projects/crafts-mcp/projects/26-12/birthday-album-psd/scratch/generated/p07_source_SOURCE_chrome_Y.png')}
+.cu{background-image:url('file:///D:/work/projects/crafts-mcp/projects/26-12/birthday-album-psd/scratch/generated/p07_source_SOURCE_chrome_U.png')}
+.lace{background-image:url('file:///D:/work/projects/crafts-mcp/projects/26-12/birthday-album-psd/scratch/generated/p07_source_SOURCE_lace_strip.png')}
+.hearts{background-image:url('file:///D:/work/projects/crafts-mcp/projects/26-12/birthday-album-psd/scratch/generated/p03_source_SOURCE_hearts_blue.png')}
+.waves{background-image:url('file:///D:/work/projects/crafts-mcp/projects/26-12/birthday-album-psd/scratch/generated/p05_Waves bottom.png')}
+.gingham{background-image:url('file:///D:/work/projects/crafts-mcp/projects/26-12/birthday-album-psd/scratch/generated/p01_Gingham band.png')}
+.grain{background-image:url('file:///D:/work/projects/crafts-mcp/projects/26-12/birthday-album-psd/scratch/generated/p06_News paper grain.png')}
+.crumple{background-image:url('file:///D:/work/projects/crafts-mcp/projects/26-12/birthday-album-psd/scratch/generated/p01_Crumpled paper.png')}
+.denim{background-image:url('file:///D:/work/projects/crafts-mcp/projects/26-12/birthday-album-psd/scratch/generated/p07_Sky denim.png')}
+.player{background:#a9442f;color:#fff;border-radius:6px;padding:14px 16px;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.player.teal{background:#1f4f4c}.player.brown{background:#8a5a34}
+.player .track{font:700 12px/1.35 var(--sans);margin-bottom:10px}
+.wave{display:flex;align-items:center;gap:3px;height:22px}
+.wave i{display:block;width:3px;background:#fff;border-radius:2px}
+.dot{width:9px;height:9px;border-radius:50%;background:#4ade80;margin-right:8px;flex:none}
+.playerrow{display:flex;align-items:center}
+.torn{clip-path:polygon(0 2%,8% 0,18% 3%,28% 0,40% 3%,52% 0,64% 3%,76% 0,88% 3%,100% 0,100% 98%,90% 100%,78% 97%,66% 100%,54% 97%,42% 100%,30% 97%,18% 100%,8% 97%,0 100%)}
+.torn-bottom{clip-path:polygon(0 0,100% 0,100% 94%,88% 98%,76% 94%,64% 98%,52% 94%,40% 98%,28% 94%,16% 98%,0 94%)}
+.torn-top{clip-path:polygon(0 4%,14% 0,28% 4%,42% 0,56% 4%,70% 0,84% 4%,100% 0,100% 100%,0 100%)}
+
+/* V01 — happy birthday torn cover */
+#v01{background:#f7f3ea}
+#v01 .crumple-bg{position:absolute;inset:0;background-size:cover;opacity:.28;mix-blend-mode:multiply}
+#v01 .navy{position:absolute;left:0;right:0;bottom:0;height:210px;background:var(--navy)}
+#v01 .check{position:absolute;left:0;right:0;bottom:0;height:66px;background-size:600px 120px;background-repeat:repeat-x}
+#v01 .flower{width:130px;height:130px;left:14px;bottom:120px;opacity:.85}
+#v01 .cat{width:150px;height:140px;right:16px;top:22px}
+#v01 .bunny{width:72px;height:104px;right:22px;bottom:180px}
+#v01 .script{position:absolute;left:28px;top:30px;font-size:74px;color:#1b1d22;transform:rotate(-6deg)}
+#v01 .outline{position:absolute;left:28px;top:132px;font-size:56px;letter-spacing:.02em}
+#v01 .photo{position:absolute;left:150px;top:232px;width:300px;height:400px;background:#fff;padding:14px;box-shadow:0 10px 24px rgba(0,0,0,.16)}
+#v01 .photo .ph{width:100%;height:100%}
+
+/* V02 — wavy navy feature */
+#v02{background:var(--navy)}
+#v02 .paper{position:absolute;left:22px;right:22px;top:110px;height:560px;background:#fbf8f0;padding:22px}
+#v02 .photo{position:absolute;left:52px;top:150px;width:496px;height:330px}
+#v02 .script{position:absolute;left:52px;top:496px;font-size:30px;color:var(--navy)}
+#v02 .body{position:absolute;left:52px;top:548px;width:430px;height:100px}
+#v02 .flow{position:absolute;left:0;right:0;bottom:24px;height:120px;background-size:cover;background-position:center}
+#v02 .flower{width:120px;height:120px;right:16px;top:36px}
+#v02 .bunny{width:70px;height:100px;left:20px;bottom:80px}
+
+/* V03 — polaroid timeline */
+#v03{background:#dbe8f5}
+#v03 .inner{position:absolute;inset:20px 22px;background:#edf5fc;padding:20px}
+#v03 .pol{position:absolute;background:#fff;padding:12px 12px 40px;box-shadow:0 8px 20px rgba(0,0,0,.12)}
+#v03 .p1{left:50px;top:90px;width:220px;transform:rotate(-4deg)}
+#v03 .p2{right:46px;top:330px;width:220px;transform:rotate(5deg)}
+#v03 .pol .mat{height:150px;background:#dbe9e4;border:6px solid #cfded8;padding:6px}
+#v03 .cap{position:absolute;font:italic 16px var(--serif);color:#1b1d22;width:230px;line-height:1.25}
+#v03 .c1{left:56px;top:350px}#v03 .c2{left:60px;bottom:180px}
+#v03 .bow{width:120px;height:96px;right:60px;top:298px;transform:rotate(12deg)}
+#v03 .cat{width:130px;height:120px;left:30px;bottom:54px}
+#v03 .flower{width:120px;height:120px;right:44px;top:40px}
+#v03 .hearts{width:110px;height:66px;left:60px;top:52px}
+
+/* V04 — newspaper */
+#v04{background:#f4f0e6}
+#v04 .grainbg{position:absolute;inset:0;background-size:cover;opacity:.22;mix-blend-mode:multiply}
+#v04 .edition{position:absolute;left:30px;top:20px;font:600 12px var(--sans)}
+#v04 .year{position:absolute;right:30px;top:20px;font:600 12px var(--sans)}
+#v04 .mast{position:absolute;left:30px;right:30px;top:46px;text-align:center;font:700 44px var(--serif);letter-spacing:-.03em}
+#v04 .r1{position:absolute;left:30px;right:30px;top:110px;height:3px;background:#1b1d22}
+#v04 .r2{position:absolute;left:30px;right:30px;top:116px;height:1px;background:#1b1d22}
+#v04 .div{position:absolute;left:322px;top:140px;bottom:70px;width:1px;background:#9a9487}
+#v04 .lead{position:absolute;left:30px;top:140px;width:274px;height:250px}
+#v04 .story{position:absolute;left:30px;top:406px;width:274px;bottom:80px}
+#v04 .side1{position:absolute;right:30px;top:140px;width:248px;height:170px}
+#v04 .side2{position:absolute;right:30px;top:360px;width:248px;height:170px}
+#v04 .cap{position:absolute;font:italic 14px var(--serif);width:248px;right:30px}
+#v04 .c1{top:314px}#v04 .c2{top:534px}
+#v04 .tail{position:absolute;right:30px;top:570px;width:248px;height:150px}
+
+/* V05 — mixtape / spotify cards */
+#v05{background-size:cover;background-position:center}
+#v05 .tint{position:absolute;inset:0;background:rgba(47,96,145,.42)}
+#v05 .p1{position:absolute;left:36px;top:52px;width:270px}
+#v05 .p2{position:absolute;right:36px;top:262px;width:290px}
+#v05 .p3{position:absolute;left:36px;top:500px;width:240px}
+#v05 .disco{width:190px;height:190px;right:14px;top:14px}
+#v05 .ca{width:120px;height:116px;left:290px;top:200px;transform:rotate(-8deg)}
+#v05 .cy{width:120px;height:116px;left:70px;top:400px;transform:rotate(9deg)}
+#v05 .cu{width:120px;height:116px;right:80px;bottom:70px}
+#v05 .lace{width:48px;height:320px;right:8px;top:430px;opacity:.85}
+#v05 .heart{position:absolute;left:280px;bottom:230px;width:60px;height:40px;background:#f3a8c4;clip-path:polygon(50% 100%,0 35%,20% 0,50% 25%,80% 0,100% 35%)}
+
+/* V06 — photo mosaic */
+#v06{background:#fbf8f0}
+#v06 .grid{position:absolute;left:24px;right:24px;top:80px;bottom:90px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.3fr 1fr;gap:10px}
+#v06 .grid .ph{width:100%;height:100%}
+#v06 .script{position:absolute;left:30px;top:26px;font-size:48px;color:var(--navy)}
+#v06 .bow{width:130px;height:104px;right:26px;top:18px;transform:rotate(-10deg)}
+#v06 .bunny{width:66px;height:96px;left:18px;bottom:18px}
+#v06 .flower{width:100px;height:100px;right:20px;bottom:20px}
+
+/* V07 — wave letter */
+#v07{background:var(--navy)}
+#v07 .top{position:absolute;left:0;right:0;top:0;height:150px;background:var(--navy)}
+#v07 .paper{position:absolute;left:24px;right:24px;top:170px;height:480px;background:#fbf8f0;padding:20px}
+#v07 .photo{position:absolute;left:46px;top:190px;width:508px;height:320px}
+#v07 .script{position:absolute;left:50px;top:526px;font-size:30px;color:var(--navy)}
+#v07 .body{position:absolute;left:50px;top:574px;width:420px;height:56px}
+#v07 .waves{position:absolute;left:0;right:0;bottom:18px;height:120px;background-size:cover}
+#v07 .flower{width:110px;height:110px;right:20px;top:186px}
+
+/* V08 — scrapbook collage */
+#v08{background:#f3efe4}
+#v08 .crumple{position:absolute;inset:0;background-size:cover;opacity:.35;mix-blend-mode:multiply}
+#v08 .p1{position:absolute;left:34px;top:60px;width:250px;height:210px;transform:rotate(-6deg);background:#fff;padding:10px;box-shadow:0 8px 16px rgba(0,0,0,.12)}
+#v08 .p2{position:absolute;right:34px;top:210px;width:250px;height:220px;transform:rotate(7deg);background:#fff;padding:10px;box-shadow:0 8px 16px rgba(0,0,0,.12)}
+#v08 .p3{position:absolute;left:70px;bottom:110px;width:280px;height:200px;transform:rotate(3deg);background:#fff;padding:10px;box-shadow:0 8px 16px rgba(0,0,0,.12)}
+#v08 .p1 .ph,#v08 .p2 .ph,#v08 .p3 .ph{width:100%;height:100%}
+#v08 .script{position:absolute;right:34px;top:60px;width:210px;font-size:24px;color:var(--navy);line-height:1.2}
+#v08 .body{position:absolute;left:34px;top:298px;width:210px;height:120px}
+#v08 .cat{width:120px;height:110px;right:50px;bottom:120px}
+#v08 .bow{width:110px;height:88px;left:60px;top:272px;transform:rotate(18deg)}
+#v08 .hearts{width:100px;height:60px;right:230px;top:190px}
+
+/* V09 — gingham memory strip */
+#v09{background:#fbf8f0}
+#v09 .band{position:absolute;left:0;right:0;top:300px;height:150px;background-size:600px 150px}
+#v09 .photo{position:absolute;left:50px;top:70px;width:500px;height:210px;background:#fff;padding:12px;box-shadow:0 8px 18px rgba(0,0,0,.12)}
+#v09 .photo2{position:absolute;left:90px;top:490px;width:420px;height:200px;background:#fff;padding:12px;box-shadow:0 8px 18px rgba(0,0,0,.12)}
+#v09 .script{position:absolute;left:50px;top:704px;font-size:28px;color:var(--navy)}
+#v09 .bunny{width:74px;height:106px;right:40px;top:186px}
+#v09 .flower{width:110px;height:110px;left:26px;top:456px}
+#v09 .lace{width:46px;height:300px;right:6px;top:520px;opacity:.9}
+
+/* V10 — disco finale */
+#v10{background:var(--navy)}
+#v10 .disco{width:250px;height:250px;right:-20px;top:60px}
+#v10 .cu{width:150px;height:145px;left:40px;top:70px}
+#v10 .player{position:absolute;left:40px;top:300px;width:340px}
+#v10 .hd{position:absolute;left:40px;top:470px;width:470px;font-size:52px;color:#fff}
+#v10 .lace{width:48px;height:300px;left:8px;top:500px;opacity:.7}
+#v10 .body{position:absolute;left:40px;top:560px;width:440px;height:120px;background:repeating-linear-gradient(180deg,#7d89a8 0 2px,transparent 2px 9px)}
+#v10 .heart{position:absolute;right:90px;bottom:150px;width:70px;height:46px;background:var(--pink);clip-path:polygon(50% 100%,0 35%,20% 0,50% 25%,80% 0,100% 35%)}
+</style>
+</head>
+<body>
+
+<section class="sheet" id="v01">
+  <div class="crumple-bg crumple"></div>
+  <div class="navy torn-top"></div>
+  <div class="check gingham"></div>
+  <div class="cat st"></div><div class="flower st"></div><div class="bunny st"></div>
+  <div class="script">Happy</div>
+  <div class="outline">BIRTHDAY</div>
+  <div class="photo"><div class="ph">Your photograph</div></div>
+  <div class="lab" style="position:absolute;left:30px;bottom:88px;color:#fff">Outline display type · script headline · sticker corner</div>
+  <div class="folio" style="color:#fff">01</div>
+</section>
+
+<section class="sheet" id="v02">
+  <div class="paper torn"></div>
+  <div class="flower st"></div><div class="bunny st"></div>
+  <div class="photo ph">Your photograph</div>
+  <div class="script">a little note of us</div>
+  <div class="body tx"></div>
+  <div class="flow waves"></div>
+  <div class="lab" style="position:absolute;left:52px;top:120px;color:#fff">Torn paper · wave band · navy field</div>
+  <div class="folio" style="color:#fff">02</div>
+</section>
+
+<section class="sheet" id="v03">
+  <div class="inner torn"></div>
+  <div class="flower st"></div><div class="hearts st"></div><div class="bow st"></div><div class="cat st"></div>
+  <div class="pol p1"><div class="mat"><div class="ph" style="height:100%">Photo 01</div></div></div>
+  <div class="pol p2"><div class="mat"><div class="ph" style="height:100%">Photo 02</div></div></div>
+  <div class="cap c1">If we had met as kids, I know we would still find our way.</div>
+  <div class="cap c2">A little what-if from another timeline.</div>
+  <div class="folio">03</div>
+</section>
+
+<section class="sheet" id="v04">
+  <div class="grainbg grain"></div>
+  <div class="edition">Special Edition</div><div class="year">2026</div>
+  <div class="mast">THE NEW TIMES</div>
+  <div class="r1"></div><div class="r2"></div><div class="div"></div>
+  <div class="lead ph">Lead photograph</div>
+  <div class="story tx" style="height:260px"></div>
+  <div class="side1 ph">Detail 01</div><div class="side2 ph">Detail 02</div>
+  <div class="cap c1">Cheers to more laughs and adventures.</div>
+  <div class="cap c2">So glad the world got you.</div>
+  <div class="tail tx" style="height:120px"></div>
+  <div class="folio">04</div>
+</section>
+
+<section class="sheet" id="v05">
+  <div class="denim" style="position:absolute;inset:0;background-size:cover"></div>
+  <div class="tint"></div>
+  <div class="disco st"></div><div class="ca st"></div><div class="cy st"></div><div class="cu st"></div><div class="lace st"></div><div class="heart"></div>
+  <div class="player p1"><div class="playerrow"><span class="dot"></span><div class="track">un se milee nazar ki mere<br>hos hud gae</div></div><div class="wave" id="w1"></div></div>
+  <div class="player teal p2"><div class="playerrow"><span class="dot"></span><div class="track">aajkal tere mere pyaar ke<br>charche har zabaam par</div></div><div class="wave" id="w2"></div></div>
+  <div class="player brown p3"><div class="playerrow"><span class="dot"></span><div class="track">ye shaam mastaani<br>madhosh kiye jae</div></div><div class="wave" id="w3"></div></div>
+  <div class="lab" style="position:absolute;left:36px;bottom:22px;color:#fff">Music cards · chrome letters · disco ball</div>
+  <div class="folio" style="color:#fff">05</div>
+</section>
+
+<section class="sheet" id="v06">
+  <div class="script">My sunshine</div><div class="bow st"></div>
+  <div class="grid"><div class="ph">Photo 01</div><div class="ph">Photo 02</div><div class="ph">Photo 03</div><div class="ph">Photo 04</div></div>
+  <div class="bunny st"></div><div class="flower st"></div>
+  <div class="folio">06</div>
+</section>
+
+<section class="sheet" id="v07">
+  <div class="top"></div><div class="paper torn"></div><div class="flower st"></div>
+  <div class="photo ph">Your photograph</div>
+  <div class="script">a little note of us</div>
+  <div class="body tx"></div>
+  <div class="waves"></div>
+  <div class="lab" style="position:absolute;left:50px;top:120px;color:#fff">Navy cap · torn paper · wave footer</div>
+  <div class="folio" style="color:#fff">07</div>
+</section>
+
+<section class="sheet" id="v08">
+  <div class="crumple"></div>
+  <div class="p1"><div class="ph">Photo 01</div></div>
+  <div class="p2"><div class="ph">Photo 02</div></div>
+  <div class="p3"><div class="ph">Photo 03</div></div>
+  <div class="script">little things,<br>kept forever</div>
+  <div class="body tx"></div>
+  <div class="cat st"></div><div class="bow st"></div><div class="hearts st"></div>
+  <div class="folio">08</div>
+</section>
+
+<section class="sheet" id="v09">
+  <div class="band gingham"></div>
+  <div class="photo"><div class="ph">Wide photograph</div></div>
+  <div class="bunny st"></div><div class="flower st"></div><div class="lace st"></div>
+  <div class="photo2"><div class="ph">Second photograph</div></div>
+  <div class="script">the gingham memory page</div>
+  <div class="folio">09</div>
+</section>
+
+<section class="sheet" id="v10">
+  <div class="disco st"></div><div class="cu st"></div><div class="lace st"></div><div class="heart"></div>
+  <div class="player"><div class="playerrow"><span class="dot"></span><div class="track">one more song,<br>one more memory</div></div><div class="wave" id="w4"></div></div>
+  <div class="hd">Disco<br>finale</div>
+  <div class="body"></div>
+  <div class="lab" style="position:absolute;left:40px;bottom:22px;color:#fff">Dark close · chrome · one spot colour</div>
+  <div class="folio" style="color:#fff">10</div>
+</section>
+
+<script>
+for (var i=1;i<=4;i++){
+  var el=document.getElementById('w'+i); if(!el) continue;
+  for(var j=0;j<34;j++){var b=document.createElement('i');b.style.height=(5+((j*7+i*11)%17))+'px';el.appendChild(b);}
+}
+</script>
+</body>
+</html>

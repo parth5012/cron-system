@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The New Magazine — Design Research & Starter Kit</title>
+<style>
+  :root{
+    --paper:#f7f3ea;
+    --paper-2:#fffdf7;
+    --ink:#1b1d22;
+    --muted:#5d6470;
+    --navy:#2b3b5f;
+    --cyan:#b2e9ed;
+    --line:#dcd6c8;
+    --accent:#d6543f;
+    --green:#3f7d5a;
+    --shadow:0 10px 30px rgba(27,29,34,.08);
+    --radius:14px;
+    --serif:Georgia,"Times New Roman",serif;
+    --sans:Inter,"Segoe UI",Arial,sans-serif;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font:16px/1.6 var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  a{color:var(--navy);text-underline-offset:3px}
+  a:hover{color:var(--accent)}
+  .eyebrow{
+    font:700 11px/1.2 var(--sans);
+    letter-spacing:.18em;text-transform:uppercase;color:var(--navy);
+  }
+  /* ---------- hero ---------- */
+  header.hero{
+    position:relative;overflow:hidden;
+    background:var(--navy);color:#fff;
+    padding:74px 0 62px;
+  }
+  header.hero:after{
+    content:"";position:absolute;right:-120px;top:-120px;
+    width:460px;height:460px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,rgba(178,233,237,.35),rgba(178,233,237,0) 65%);
+  }
+  header.hero .eyebrow{color:var(--cyan)}
+  header.hero h1{
+    font:700 clamp(40px,7vw,76px)/1.02 var(--serif);
+    margin:14px 0 18px;letter-spacing:-.02em;
+  }
+  header.hero p.lede{
+    max-width:720px;font-size:19px;color:#e7ecf6;margin:0 0 26px;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{
+    border:1px solid rgba(255,255,255,.28);border-radius:999px;
+    padding:7px 14px;font-size:13px;color:#fff;background:rgba(255,255,255,.06);
+  }
+  /* ---------- nav ---------- */
+  nav.toc{
+    position:sticky;top:0;z-index:20;
+    background:rgba(247,243,234,.94);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+  nav.toc a{
+    white-space:nowrap;text-decoration:none;color:var(--muted);
+    font-size:13px;font-weight:600;padding:7px 12px;border-radius:8px;
+  }
+  nav.toc a:hover{background:#eae4d5;color:var(--navy)}
+  /* ---------- sections ---------- */
+  section{padding:58px 0 6px}
+  section + section{border-top:1px solid var(--line);margin-top:42px}
+  h2{
+    font:700 clamp(27px,4vw,40px)/1.15 var(--serif);
+    margin:0 0 10px;letter-spacing:-.01em;
+  }
+  h3{font:700 19px/1.3 var(--serif);margin:0 0 8px}
+  p.sub{color:var(--muted);max-width:760px;margin:0 0 28px}
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  @media(max-width:860px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:620px){.g2,.g3,.g4{grid-template-columns:1fr}}
+  .card{
+    background:var(--paper-2);border:1px solid var(--line);
+    border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);
+  }
+  .card p{margin:6px 0 0;color:var(--muted);font-size:14.5px}
+  .stat{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;box-shadow:var(--shadow);
+  }
+  .stat b{display:block;font:700 38px/1 var(--serif);color:var(--navy)}
+  .stat span{display:block;margin-top:7px;font-size:13px;color:var(--muted)}
+  .badge{
+    display:inline-block;border-radius:999px;padding:3px 10px;
+    font:700 10.5px/1.5 var(--sans);letter-spacing:.06em;text-transform:uppercase;
+  }
+  .badge.paid{background:#f3dfda;color:#933526}
+  .badge.free{background:#dceee1;color:#2c6544}
+  .badge.mix{background:#e7e9f0;color:var(--navy)}
+  .num{
+    font:700 12px/1 var(--mono);color:var(--accent);
+    letter-spacing:.1em;margin-bottom:9px;
+  }
+  /* ---------- template cards ---------- */
+  .tpl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+  .filters{display:flex;gap:6px;flex-wrap:wrap}
+  .filters button{
+    font:600 13px var(--sans);border:1px solid var(--line);background:var(--paper-2);
+    color:var(--muted);border-radius:999px;padding:7px 14px;cursor:pointer;
+  }
+  .filters button:hover{border-color:var(--navy);color:var(--navy)}
+  .tpl{display:flex;flex-direction:column;gap:8px}
+  .tpl h3{margin:0;font-size:17px}
+  .tpl .meta{font-size:12.5px;color:var(--muted)}
+  .tpl .fit{font-size:14px;color:var(--ink);margin-top:2px}
+  .tpl a.src{font-size:13px;font-weight:600;margin-top:auto;word-break:break-all}
+  .tpl.hidden{display:none}
+  /* ---------- concepts ---------- */
+  .concept{border-top:5px solid var(--navy)}
+  .concept .letter{
+    float:right;font:700 42px/1 var(--serif);color:var(--cyan);
+    -webkit-text-stroke:1px var(--navy);
+  }
+  .spec{display:grid;grid-template-columns:78px 1fr;gap:6px 10px;margin-top:14px;font-size:13.5px}
+  .spec dt{font-weight:700;color:var(--navy)}
+  .spec dd{margin:0;color:var(--muted)}
+  /* ---------- code / lists ---------- */
+  pre{
+    background:#1e2430;color:#e8edf6;border-radius:12px;
+    padding:16px 18px;overflow:auto;font:12.5px/1.65 var(--mono);margin:12px 0 0;
+  }
+  code{font-family:var(--mono)}
+  p code,li code{background:#eae4d5;border-radius:5px;padding:1px 5px;font-size:13px}
+  ul.clean{margin:8px 0 0;padding-left:20px}
+  ul.clean li{margin:5px 0}
+  .note{
+    border-left:4px solid var(--accent);background:#f9ece8;
+    border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0;
+  }
+  .note p{margin:0;font-size:14px}
+  .file{
+    font:13px var(--mono);word-break:break-all;
+    background:var(--paper);border:1px dashed var(--line);border-radius:8px;padding:8px 10px;
+  }
+  footer{padding:44px 0 60px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:50px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Crafts MCP · Design research · 20 Dec 2026</div>
+    <h1>The New Magazine</h1>
+    <p class="lede">Fifteen curated template sources, six original layout directions, and a working CLI recipe book — distilled from four isolated research threads and your existing magazine artwork.</p>
+    <div class="chips">
+      <span class="chip">4 research threads</span>
+      <span class="chip">15 template sources</span>
+      <span class="chip">6 layout concepts</span>
+      <span class="chip">6 ready-to-use artifacts</span>
+      <a class="chip" href="templates/" style="text-decoration:none;background:var(--cyan);color:var(--navy);font-weight:700">12 visual page templates →</a>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#found">Prior designs</a>
+    <a href="#templates">Template library</a>
+    <a href="#concepts">Concept directions</a>
+    <a href="#style">Type, colour &amp; finish</a>
+    <a href="#recipes">Build recipes</a>
+    <a href="#artifacts">Artifacts</a>
+    <a href="#caveats">Caveats</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="found">
+  <h2>What your previous magazines already know</h2>
+  <p class="sub">The "legendary" material is the 26-12 birthday album set and the manual saddle-stitch proofs. These are the structures worth carrying forward.</p>
+  <div class="grid g4" style="margin-bottom:20px">
+    <div class="stat"><b>8</b><span>editable final pages at 1024×1365</span></div>
+    <div class="stat"><b>13</b><span>native fonts with an exact text map</span></div>
+    <div class="stat"><b>111</b><span>indexed texture and sticker sources</span></div>
+    <div class="stat"><b>4</b><span>manual proof sheets, 18×12 in</span></div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Production philosophy</h3>
+      <p>Rebuild from scratch. Decoration lives as native Type and Shape layers or generated texture Smart Objects. Real photos are the only raster Smart Objects. No copied full-page render.</p>
+    </div>
+    <div class="card">
+      <h3>Best editorial model</h3>
+      <p><code>page-06-scratch.psd</code>: masthead, double rule, corner labels, then a two-column grid split by a vertical rule — lead photo and serif article left, two stacked captioned photos right.</p>
+    </div>
+    <div class="card">
+      <h3>Colour system</h3>
+      <p>Cream base with crumpled-paper multiply, navy <code>#2b3b5f</code>, cyan <code>#b2e9ed</code>, sky/denim blue, pink/red accents, black type. Four text colours in the manifest.</p>
+    </div>
+    <div class="card">
+      <h3>Recurring motifs</h3>
+      <p>Torn-paper edges, gingham checks, flower and heart stickers, chrome balloon letters, disco ball, lace strip, and Spotify-style cards with waveforms.</p>
+    </div>
+  </div>
+  <div class="note"><p><strong>Reuse shortlist:</strong> final page set <code>projects/26-12/birthday-album-psd/scratch/psd/</code>, editorial page 6, <code>birthday-album-psd/assets/manifest.json</code>, texture library, and the imposition toolchain <code>scripts/booklet_impose.py</code> + <code>scripts/craft-deck.py</code>.</p></div>
+</section>
+
+<section id="templates">
+  <h2>Template library</h2>
+  <p class="sub">Fifteen sources covering full editorial systems, quick PSD layouts, and 3D-style proof scenes. Filter by licence model. Verify licence terms on the vendor page before purchase or reuse.</p>
+  <div class="tpl-head">
+    <div class="filters">
+      <button data-f="all">All 15</button>
+      <button data-f="paid">Paid</button>
+      <button data-f="free">Free</button>
+      <button data-f="mix">Mixed</button>
+    </div>
+  </div>
+  <div class="grid g3" id="tpl-grid">
+
+    <div class="card tpl" data-c="paid"><div class="num">01</div><h3>Envato Elements</h3><span class="badge paid">Subscription</span><div class="meta">A4 / Letter · InDesign, PSD</div><div class="fit">Largest paid INDD library. Best source for full multi-page editorial systems.</div><a class="src" href="https://elements.envato.com/magazine-templates" target="_blank" rel="noopener">elements.envato.com/magazine-templates ↗</a></div>
+    <div class="card tpl" data-c="paid"><div class="num">02</div><h3>Creative Market</h3><span class="badge paid">Per item</span><div class="meta">A4 / Letter · INDD, PSD</div><div class="fit">Design-led boutique and indie covers with strong visual character.</div><a class="src" href="https://creativemarket.com/templates/magazine" target="_blank" rel="noopener">creativemarket.com/templates/magazine ↗</a></div>
+    <div class="card tpl" data-c="paid"><div class="num">03</div><h3>GraphicRiver</h3><span class="badge paid">Per item</span><div class="meta">A4 / Letter · INDD, PSD</div><div class="fit">Low-cost one-off print-ready layouts. No subscription needed.</div><a class="src" href="https://graphicriver.net/magazine-templates" target="_blank" rel="noopener">graphicriver.net/magazine-templates ↗</a></div>
+
+    <div class="card tpl" data-c="paid"><div class="num">04</div><h3>Adobe Stock</h3><span class="badge paid">Stock licence</span><div class="meta">A4 / Letter · InDesign</div><div class="fit">Tight Creative Cloud integration for an InDesign-native workflow.</div><a class="src" href="https://stock.adobe.com/search?k=magazine%20template" target="_blank" rel="noopener">stock.adobe.com — magazine template ↗</a></div>
+    <div class="card tpl" data-c="mix"><div class="num">05</div><h3>Adobe InDesign gallery</h3><span class="badge mix">Free / subscription</span><div class="meta">A4 / Letter · INDD</div><div class="fit">Official baseline layouts. Good neutral starting point.</div><a class="src" href="https://www.adobe.com/creativecloud/templates/indesign.html" target="_blank" rel="noopener">adobe.com/creativecloud/templates/indesign.html ↗</a></div>
+    <div class="card tpl" data-c="mix"><div class="num">06</div><h3>Canva</h3><span class="badge mix">Free + Pro</span><div class="meta">Digital A4 ratio</div><div class="fit">Fast digital issues and lookbooks. Export PDF/PNG, then composite in PhotoCraft.</div><a class="src" href="https://www.canva.com/templates/search/magazine/" target="_blank" rel="noopener">canva.com/templates/search/magazine ↗</a></div>
+
+    <div class="card tpl" data-c="free"><div class="num">07</div><h3>Figma Community</h3><span class="badge free">Free*</span><div class="meta">Screen A4 ratio · Figma</div><div class="fit">Fast collaborative remixing before print handoff. Author licence varies.</div><a class="src" href="https://www.figma.com/community/search?resource_type=templates&q=magazine" target="_blank" rel="noopener">figma.com/community — magazine ↗</a></div>
+    <div class="card tpl" data-c="mix"><div class="num">08</div><h3>Affinity templates</h3><span class="badge mix">Free + paid</span><div class="meta">A4 / Letter · Publisher</div><div class="fit">No subscription. Natural fit for a non-Adobe studio pipeline.</div><a class="src" href="https://affinity.serif.com/en-us/templates/" target="_blank" rel="noopener">affinity.serif.com/templates ↗</a></div>
+    <div class="card tpl" data-c="free"><div class="num">09</div><h3>Freepik</h3><span class="badge free">Free* / Premium</span><div class="meta">A4 · PSD, AI</div><div class="fit">Large free tier for quick layouts. Attribution required on the free plan.</div><a class="src" href="https://www.freepik.com/free-photos-vectors/magazine-template" target="_blank" rel="noopener">freepik.com — magazine template ↗</a></div>
+
+    <div class="card tpl" data-c="free"><div class="num">10</div><h3>Behance</h3><span class="badge free">Free / varies</span><div class="meta">A4 / Letter · reference</div><div class="fit">Strong inspiration source and designer giveaways. Confirm reuse rights per post.</div><a class="src" href="https://www.behance.net/search/projects?search=magazine%20template" target="_blank" rel="noopener">behance.net — magazine template ↗</a></div>
+    <div class="card tpl" data-c="paid"><div class="num">11</div><h3>TemplateMonster</h3><span class="badge paid">Per template</span><div class="meta">A4 / Letter · InDesign</div><div class="fit">Turnkey corporate and business issue structures. Fast fill-in.</div><a class="src" href="https://www.templatemonster.com/indesign-templates/magazine/" target="_blank" rel="noopener">templatemonster.com/indesign-templates/magazine ↗</a></div>
+    <div class="card tpl" data-c="free"><div class="num">12</div><h3>Mockup World</h3><span class="badge free">Mostly free</span><div class="meta">PSD scenes</div><div class="fit">Realistic proof presentations with smart layers. Licence varies by author.</div><a class="src" href="https://www.mockupworld.co/free-magazine-mockups/" target="_blank" rel="noopener">mockupworld.co/free-magazine-mockups ↗</a></div>
+
+    <div class="card tpl" data-c="free"><div class="num">13</div><h3>GraphicBurger</h3><span class="badge free">Free*</span><div class="meta">PSD scenes</div><div class="fit">Clean high-resolution physical-book proof scenes. Restrictions apply.</div><a class="src" href="https://graphicburger.com/category/mock-ups/" target="_blank" rel="noopener">graphicburger.com/category/mock-ups ↗</a></div>
+    <div class="card tpl" data-c="paid"><div class="num">14</div><h3>Placeit</h3><span class="badge paid">Subscription / item</span><div class="meta">Browser render</div><div class="fit">Fastest client-facing proof. No 3D skill required; raster output.</div><a class="src" href="https://placeit.net/magazine-mockups" target="_blank" rel="noopener">placeit.net/magazine-mockups ↗</a></div>
+    <div class="card tpl" data-c="mix"><div class="num">15</div><h3>Smartmockups</h3><span class="badge mix">Freemium</span><div class="meta">Browser render</div><div class="fit">Quick social and print teaser images.</div><a class="src" href="https://smartmockups.com/mockups/magazine" target="_blank" rel="noopener">smartmockups.com/mockups/magazine ↗</a></div>
+  </div>
+  <div class="note"><p><strong>Licence cautions.</strong> Adobe Stock and Envato cover the end product, not resale of the source template. Freepik's free tier needs attribution. Figma and Behance files are author-controlled. Google Fonts are SIL OFL: free commercial use, no standalone font resale.</p></div>
+</section>
+
+<section id="concepts">
+  <h2>Six original layout directions</h2>
+  <p class="sub">Each direction is a complete starting specification: page size, grid, type scale, cover treatment, and one signature visual move. All use 3&nbsp;mm bleed for A4 and 0.125&nbsp;in for US Letter.</p>
+  <div class="grid g2">
+
+    <div class="card concept"><span class="letter">A</span><h3>Neo-Swiss Grid</h3>
+      <dl class="spec"><dt>Page</dt><dd>A4, 210×297 mm, 3 mm bleed</dd><dt>Grid</dt><dd>12 columns, 3 mm gutters; 18 mm top/bottom, 15 mm sides</dd><dt>Type</dt><dd>72 / 24 / 10.5–15 / 8 pt · Inter + Source Serif 4</dd><dt>Cover</dt><dd>One cropped word at trim edge; one high-contrast photo quadrant</dd><dt>Signature</dt><dd>Hairline rules and oversized numeric folios</dd></dl>
+    </div>
+    <div class="card concept"><span class="letter">B</span><h3>Editorial Maximalist</h3>
+      <dl class="spec"><dt>Page</dt><dd>US Letter, 8.5×11 in, 0.125 in bleed</dd><dt>Grid</dt><dd>6 dense columns, 12 pt gutters; 0.6 in margins</dd><dt>Type</dt><dd>96 / 32 / 10–14 / 7.5 pt</dd><dt>Cover</dt><dd>Full-bleed photo; outlined display type over the subject</dd><dt>Signature</dt><dd>Rotated 2–4° images, taped captions, type-on-image blend</dd></dl>
+    </div>
+    <div class="card concept"><span class="letter">C</span><h3>Quiet Luxury</h3>
+      <dl class="spec"><dt>Page</dt><dd>A4, 3 mm bleed</dd><dt>Grid</dt><dd>2 columns, wide outside margin: 24 mm top, 40 mm outside, 24 mm inside</dd><dt>Type</dt><dd>48 / 18 / 10–16 / 8 pt; serif display throughout</dd><dt>Cover</dt><dd>60% negative space, small serif masthead, one still-life image</dd><dt>Signature</dt><dd>Extreme whitespace and a muted paper palette</dd></dl>
+    </div>
+    <div class="card concept"><span class="letter">D</span><h3>Brutalist Type-Led</h3>
+      <dl class="spec"><dt>Page</dt><dd>US Letter, 0.125 in bleed</dd><dt>Grid</dt><dd>4 columns, 6 mm gutters; 12 mm margins</dd><dt>Type</dt><dd>120 pt condensed / 40 / 11–13 / 8 pt mono</dd><dt>Cover</dt><dd>Oversized black condensed type on one solid colour with halftone photo</dd><dt>Signature</dt><dd>Reversed type blocks and hard offset shadows</dd></dl>
+    </div>
+    <div class="card concept"><span class="letter">E</span><h3>Data / Info Editorial</h3>
+      <dl class="spec"><dt>Page</dt><dd>A4, 3 mm bleed</dd><dt>Grid</dt><dd>8-column modular, 12 pt baseline; 16 mm margins</dd><dt>Type</dt><dd>54 / 20 / 9.5–13 / 8 pt tabular figures</dd><dt>Cover</dt><dd>Data-visualisation strip across the top third, title below</dd><dt>Signature</dt><dd>Isometric icons, monospaced labels, one spot colour</dd></dl>
+    </div>
+    <div class="card concept"><span class="letter">F</span><h3>Screen-to-Print "Scroll"</h3>
+      <dl class="spec"><dt>Page</dt><dd>A4, 3 mm bleed</dd><dt>Grid</dt><dd>6 flexible columns, 4 mm gutters; 18 mm margins</dd><dt>Type</dt><dd>64 / 22 / 11–17 / 8.5 pt</dd><dt>Cover</dt><dd>Gradient-mesh background with an AR/QR trigger</dd><dt>Signature</dt><dd>Translucent glass panels and stepped two-page panels</dd></dl>
+    </div>
+  </div>
+</section>
+
+<section id="style">
+  <h2>Type, colour &amp; finish</h2>
+  <p class="sub">Pairings and finishes worth borrowing. Verify font licences before embedding.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Type pairings</h3>
+      <ul class="clean">
+        <li>Playfair Display + Inter — classic editorial contrast</li>
+        <li>Bodoni Moda + IBM Plex Mono — Didone with technical captions</li>
+        <li>Source Serif 4 + Source Code — long-form plus data</li>
+        <li>Fraunces or Newsreader + Space Grotesk — soft-serif revival</li>
+        <li>Variable fonts: Roboto Flex, Fraunces — one family across display and body</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Print finishes</h3>
+      <ul class="clean">
+        <li>Soft-touch lamination, spot UV, foil, emboss/deboss</li>
+        <li>Die-cut, edge gilding, uncoated high-bulk stock</li>
+        <li>One Pantone spot ink as a signature accent</li>
+        <li>Keep 3 mm bleed; use 5–6 mm for complex die-cuts</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>3D proof routes</h3>
+      <ul class="clean">
+        <li>Blender / Three.js / Adobe Dimension: render first, finish in PhotoCraft</li>
+        <li>Placeit / Smartmockups: hosted raster proofs</li>
+        <li>Mockup World / GraphicBurger: editable PSD scenes</li>
+        <li>PhotoCraft local 2.5D: perspective transforms, soft shadows, paper texture, gradient light</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Grid rules</h3>
+      <ul class="clean">
+        <li>12-column modular grid remains the default for dense features</li>
+        <li>Asymmetric Swiss: grid, sans serif, left alignment, empty space</li>
+        <li>Baseline grids suit multi-column newspaper-style pages</li>
+        <li>Simple grids and visual judgement beat mathematical ratios</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="recipes">
+  <h2>Build recipes</h2>
+  <p class="sub">Command ids verified against the installed Crafts CLIs. A4 at 300&nbsp;ppi is 2480×3508&nbsp;px; 2572×3800&nbsp;px with 3&nbsp;mm bleed.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>1 · Multi-page PSD</h3>
+      <p>Build with artboards — no magazine page template exists in <code>assets/templates/</code>.</p>
+<pre>PHOTO=D:/Crafts/PhotoCraft/photocraft-cli.exe
+"$PHOTO" run --new '{"width":2572,"height":3800,
+  "mode":"rgb","resolution":300,"name":"Magazine"}' \
+  --cmd layer.new.artboard \
+  --params '{"rect":[0,0,2572,3800],"name":"Cover"}'
+  --cmd file.placeEmbedded \
+  --params '{"path":".../background.jpg","fit":true,
+             "smartObject":true,"center":[1286,1900]}' \
+  --out .tmp/magazine.psd</pre>
+    </div>
+    <div class="card">
+      <h3>2 · 3D-style mockup</h3>
+      <p>Register a finished page PNG into a perspective mockup PSD.</p>
+<pre>"$PHOTO" run assets/templates/designbolts_polaroid_mockup.psd \
+  --cmd layer.smartObjects.replaceContents \
+  --params '{"layer":&lt;ID&gt;,"path":".tmp/pages/page_1.png"}' \
+  --cmd layer.smartObjects.updateAllModifiedContent \
+  --params '{}' \
+  --cmd file.export.quickExport \
+  --params '{"path":".tmp/magazine_mockup.png"}' \
+  --approve-high-memory</pre>
+    </div>
+    <div class="card">
+      <h3>3 · Print-ready imposed PDF</h3>
+      <p>Add boxes and marks, then impose as a saddle-stitch booklet.</p>
+<pre>PDF=D:/Crafts/PdfCraft/pdfcraft-cli.exe
+"$PDF" run doc_open path=.tmp/editorial.pdf
+"$PDF" run page_set_box doc=1 box=trim margins\[0\]=8.5 \
+  margins\[1\]=8.5 margins\[2\]=8.5 margins\[3\]=8.5
+"$PDF" run doc_printer_marks doc=1 trim=true bleed=true \
+  registration=true color_bars=true make_room=36
+"$PDF" run doc_print doc=1 layout=booklet paper=A4 \
+  orientation=landscape duplex=short-edge creep=0 \
+  path=.tmp/imposed_duplex.pdf</pre>
+      <p>8 pages: sheet 1 front <code>8,1</code>, back <code>2,7</code>; sheet 2 front <code>6,3</code>, back <code>4,5</code>.</p>
+    </div>
+    <div class="card">
+      <h3>4 · Typeset text</h3>
+      <p>WordCraft for vector text, then export to PDF.</p>
+<pre>WC=D:/Crafts/WordCraft/wordcraft-cli.exe
+"$WC" run --template blank \
+  --cmd 'text.insert={"text":"THE LONG READ","paragraphs":true}' \
+  --cmd 'para.style={"style":"Heading 1"}' \
+  --cmd 'format.font={"name":"Georgia"}' \
+  --cmd 'format.size={"size":11}' \
+  --save .tmp/editorial.docx --save .tmp/editorial.pdf</pre>
+      <p>Set <code>WORDCRAFT_REGION=en-US</code> for Letter paper.</p>
+    </div>
+  </div>
+  <div class="note"><p><strong>Important:</strong> <code>actions/*.json</code> are UI action descriptors, not CLI engine step lists. Do not pass them to <code>photocraft-cli batch --actions</code>; that flag takes a JSON array of <code>[commandId, params]</code> steps. Full recipes live in <code>magazine-starter-kit/RESEARCH.md</code>.</p></div>
+</section>
+
+<section id="artifacts">
+  <h2>Ready-to-use artifacts</h2>
+  <p class="sub">Copied into your main workspace. No tracked repository files were modified.</p>
+  <div class="grid g2">
+    <div class="card"><h3>README.md</h3><p>Usage, required assets, verified CLI commands.</p><div class="file">D:/work/projects/crafts-mcp/magazine-starter-kit/README.md</div></div>
+    <div class="card"><h3>SPECS.md</h3><p>A4/Letter specs, 12- and 6-column grids, type scale, 8 layout recipes.</p><div class="file">D:/work/projects/crafts-mcp/magazine-starter-kit/SPECS.md</div></div>
+    <div class="card"><h3>magazine-build.json</h3><p>Imposition and preflight action definition with inline parameter docs.</p><div class="file">D:/work/projects/crafts-mcp/magazine-starter-kit/actions/magazine-build.json</div></div>
+    <div class="card"><h3>magazine-3d-proof.json</h3><p>Mockup and 3D-proof action definition with inline parameter docs.</p><div class="file">D:/work/projects/crafts-mcp/magazine-starter-kit/actions/magazine-3d-proof.json</div></div>
+    <div class="card"><h3>prompts.md</h3><p>10 paste-ready prompts: 8 page types plus full build and preflight/proof.</p><div class="file">D:/work/projects/crafts-mcp/magazine-starter-kit/prompts.md</div></div>
+    <div class="card"><h3>RESEARCH.md</h3><p>Full four-thread catalog and copy-pasteable CLI recipes.</p><div class="file">D:/work/projects/crafts-mcp/magazine-starter-kit/RESEARCH.md</div></div>
+  </div>
+</section>
+
+<section id="caveats">
+  <h2>Caveats before you build</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Research limits</h3><p>Web search returned HTTP 402 and most vendor sites blocked the fetcher. Wikipedia (page layout, bleed, Swiss Style) and Practical Typography (grids, free fonts) were fetched directly. All other licence terms need confirmation on the vendor page.</p></div>
+    <div class="card"><h3>Missing assets</h3><p><code>assets/mockups.json</code> and any <code>template.json</code> are absent, so <code>mockup-studio.json</code> and <code>album-autofill.json</code> cannot run as declared.</p></div>
+    <div class="card"><h3>3D proof</h3><p><code>StageSlot.tsx</code> is a placeholder. Real folded-book rendering is not implemented; <code>Deck.tsx</code> only syncs sheet, fold and page state through Craft Web.</p></div>
+    <div class="card"><h3>Print output</h3><p><code>file.export.artboardsToPdf</code> writes raster pages. Use WordCraft or PdfCraft vector PDF for print-quality text. Real bleed must be built into the art; printer marks only draw marks.</p></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">Compiled 20 Dec 2026 from four isolated T3 research threads. All links open in a new tab. This report is non-sensitive and safe to share.</div>
+</footer>
+
+<script>
+  document.querySelectorAll('.filters button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var f = btn.getAttribute('data-f');
+      document.querySelectorAll('.filters button').forEach(function(b){ b.style.background=''; b.style.color=''; });
+      btn.style.background = '#2b3b5f'; btn.style.color = '#fff';
+      document.querySelectorAll('#tpl-grid .tpl').forEach(function(card){
+        card.classList.toggle('hidden', f !== 'all' && card.getAttribute('data-c') !== f);
+      });
+    });
+  });
+</script>
+</body>
+</html>

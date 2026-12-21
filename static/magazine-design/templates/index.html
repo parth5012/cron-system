@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magazine templates v2 — built from your existing album</title>
+<style>
+:root{
+  --paper:#f7f3ea;--card:#fffdf7;--ink:#1b1d22;--muted:#5d6470;
+  --navy:#2b3b5f;--cyan:#b2e9ed;--line:#dcd6c8;--accent:#a9442f;
+  --serif:Georgia,"Times New Roman",serif;--sans:Inter,"Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+header{background:var(--navy);color:#fff;padding:56px 0 44px}
+header .eyebrow{font:700 11px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--cyan)}
+header h1{font:700 clamp(36px,6vw,60px)/1.03 var(--serif);margin:12px 0 14px;letter-spacing:-.02em}
+header p{max-width:800px;color:#e4e9f4;font-size:18px;margin:0}
+.note{background:var(--cyan);color:var(--navy);border-radius:14px;padding:18px 20px;margin:26px 0 0;font-size:14.5px}
+.note b{font-weight:700}
+h2{font:700 30px var(--serif);margin:44px 0 6px}
+p.sub{color:var(--muted);margin:0 0 24px;max-width:820px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(27,29,34,.07)}
+.card img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}
+.card .body{padding:16px 18px 18px}
+.card .num{font:700 11px monospace;letter-spacing:.12em;color:var(--accent)}
+.card h3{font:700 21px var(--serif);margin:5px 0 8px}
+.card p{font-size:13.5px;color:var(--muted);margin:0}
+.lineage{display:inline-block;margin-top:10px;background:#e8edf6;color:var(--navy);border-radius:999px;padding:4px 11px;font:700 11px var(--sans)}
+.swap{margin-top:8px;font-size:12.5px;color:var(--accent);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:13px}
+.legend span{display:flex;align-items:center;gap:7px}
+.sw{width:18px;height:18px;border:1px solid #b8b0a0;display:inline-block}
+.sw.ph{background:repeating-linear-gradient(45deg,#e7e2d6 0 5px,#f2eee3 5px 10px)}
+.sw.tx{background:repeating-linear-gradient(180deg,#c7c1b4 0 2px,transparent 2px 5px)}
+footer{border-top:1px solid var(--line);margin-top:46px;padding:30px 0 60px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Crafts MCP · Visual template pack v2 · 20 Dec 2026</div>
+    <h1>Ten pages built from your own album</h1>
+    <p>I opened the real 26-12 birthday album artwork, not just its file names. These new layouts reuse its exact devices — torn paper, gingham bands, sticker characters, chrome letters, disco ball, music cards, newsprint rules, polaroid mats and wave bands.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="note">
+    <b>What changed:</b> the first pack was a generic grid set. This pack inherits the actual visual language of <code>projects/26-12/birthday-album-psd/</code>. Each card below names the original page it borrows from.
+    <div class="legend">
+      <span><i class="sw ph"></i> Hatched box = place your photograph</span>
+      <span><i class="sw tx"></i> Grey lines = replace with your copy</span>
+    </div>
+  </div>
+
+  <h2>The new templates</h2>
+  <p class="sub">A4 portrait at 300 ppi. Each PNG is 1200 × 1696 px. The sticker artwork is the real PNG asset from your project, so the look carries across directly into PhotoCraft.</p>
+
+  <div class="grid">
+    <div class="card"><img src="./v01.png" alt="Torn birthday cover"><div class="body"><div class="num">V01</div><h3>Torn birthday cover</h3><p>Script over outline display type, sticker cat, torn navy field and gingham band.</p><span class="lineage">From page 01 — Happy Birthday cover</span><div class="swap">Swap: photo, script name, outline headline</div></div></div>
+    <div class="card"><img src="./v02.png" alt="Wavy note feature"><div class="body"><div class="num">V02</div><h3>Wavy note feature</h3><p>Torn cream paper on navy, one large photograph, script note and wave footer.</p><span class="lineage">From pages 05 &amp; 08 — navy + wave pages</span><div class="swap">Swap: hero photo, handwritten note, body</div></div></div>
+    <div class="card"><img src="./v03.png" alt="Polaroid timeline"><div class="body"><div class="num">V03</div><h3>Polaroid timeline</h3><p>Two tilted framed photos on pale blue torn paper, with hearts, flower and cat sticker.</p><span class="lineage">From page 03 — what-if timeline</span><div class="swap">Swap: two photos, italic captions</div></div></div>
+    <div class="card"><img src="./v04.png" alt="Newsroom feature"><div class="body"><div class="num">V04</div><h3>Newsroom feature</h3><p>Masthead, double rule, vertical column divider, lead photo, detail shots and script captions.</p><span class="lineage">From page 06 — TIMES OF INDIA spread</span><div class="swap">Swap: masthead, three photos, article copy</div></div></div>
+    <div class="card"><img src="./v05.png" alt="Mixtape spread"><div class="body"><div class="num">V05</div><h3>Mixtape spread</h3><p>Blue wash with three music cards, waveform bars, chrome letters, disco ball and lace strip.</p><span class="lineage">From page 07 — Spotify cards + chrome letters</span><div class="swap">Swap: song lines, card colours, letter</div></div></div>
+    <div class="card"><img src="./v06.png" alt="Sunshine mosaic"><div class="body"><div class="num">V06</div><h3>Sunshine mosaic</h3><p>Four-photo grid with a gingham bow, large script headline, bunny and flower stickers.</p><span class="lineage">From page 04 — My Sunshine collage</span><div class="swap">Swap: four photos, script title</div></div></div>
+    <div class="card"><img src="./v07.png" alt="Wave letter cover"><div class="body"><div class="num">V07</div><h3>Wave letter cover</h3><p>Navy cap, torn photo paper, single script line and a printed wave band at the foot.</p><span class="lineage">From pages 05 &amp; 08 — wave footer pages</span><div class="swap">Swap: photo, script line, short note</div></div></div>
+    <div class="card"><img src="./v08.png" alt="Scrapbook collage"><div class="body"><div class="num">V08</div><h3>Scrapbook collage</h3><p>Three rotated prints on crumpled paper with stickers, bows and handwritten notes.</p><span class="lineage">From pages 01 &amp; 03 — mixed sticker collage</span><div class="swap">Swap: three photos, script notes</div></div></div>
+    <div class="card"><img src="./v09.png" alt="Gingham memory page"><div class="body"><div class="num">V09</div><h3>Gingham memory page</h3><p>Wide photo above a full-width gingham strip, second photo below, bunny and lace.</p><span class="lineage">From page 01 — gingham band and flower</span><div class="swap">Swap: two photos, script caption</div></div></div>
+    <div class="card"><img src="./v10.png" alt="Disco finale"><div class="body"><div class="num">V10</div><h3>Disco finale</h3><p>Dark closing page with disco ball, chrome letter, one music card and a pink heart.</p><span class="lineage">From page 07 — disco ball and chrome type</span><div class="swap">Swap: song line, closing headline</div></div></div>
+  </div>
+</div>
+
+<footer><div class="wrap">Source artwork: magazine-starter-kit/templates/source-v2.html · sticker and texture PNGs from projects/26-12/birthday-album-psd/scratch/generated/. Non-sensitive, safe to share.</div></footer>
+</body>
+</html>
